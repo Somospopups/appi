@@ -1,5 +1,13 @@
 # APPI
 
+## v927 · Control de datos de equipo PSA
+
+- La Línea descendente actual reemplaza la anterior, incluidas categorías que bajaron y personas que ya no figuran en el informe recibido. No se afirma que la ausencia pruebe una baja del sistema PSA.
+- Controla el período solicitado, la columna de categoría y la consistencia de PB; si el equipo se reduce por debajo de la mitad y tenía al menos diez personas, conserva la copia anterior y avisa para revisión. El informe por sí solo no garantiza que PSA lo haya entregado completo.
+- Muestra fecha de consulta y fallos de Línea. Una consulta parcial, credenciales guardadas o un fallo ya no deben actualizar artificialmente todas las fechas; Campus prioriza la categoría más recientemente consultada entre sus fuentes.
+- Incluye el historial de tareas de v926. Sin acceso a las cuentas individuales no se ha verificado la situación real de cada distribuidor.
+- Versión **v927 · Segura**, caché `appi-v927-datos-psa`.
+
 ## v926 · Historial de tareas
 
 - Cada jornada conserva una fotografía de las tareas y datos disponibles; el historial permite elegir fecha, consultar resultados y abrir el detalle.

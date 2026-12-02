@@ -141,12 +141,12 @@ window.openStock=function(){
 <script src="./appi-popup-effects.js?v=865"></script>
 <script src="./appi-notif.js?v=894"></script>
 <script src="./recordatorios-app.js?v=618"></script>
-<script src="./appi-onboarding.js?v=898"></script>
+<script src="./appi-onboarding.js?v=927"></script>
 <script src="./telefono.js?v=639"></script>
 <script src="./whatsapp-app.js?v=618"></script>
 <script src="./auth-client.js?v=920"></script>
 <script src="./prueba-banner.js?v=618"></script>
-<script src="./data-sync.js?v=926"></script>
+<script src="./data-sync.js?v=927"></script>
 <script src="./js/membership-admin.js?v=618"></script>
 <script src="./admin-panel.js?v=920"></script>
 <script src="./js/compromiso-pago.js?v=618"></script>
@@ -160,15 +160,15 @@ window.openStock=function(){
 <script src="./tarjetas-promos.js?v=618"></script>
 <script src="./usuarios-botones.js?v=639"></script>
 <script src="./mensajes-hielo.js?v=618"></script>
-<script src="./mensajes-usuarios.js?v=926"></script>
+<script src="./mensajes-usuarios.js?v=927"></script>
   <script src="./campus-preguntas.js?v=646"></script>
-  <script src="./campus-psa.js?v=926"></script>
+  <script src="./campus-psa.js?v=927"></script>
 <script src="./reactivacion.js?v=618"></script>
 
 <script src="./escalera-suenos.js?v=618"></script>
 <script src="./demo-guia.js?v=618"></script>
 <script src="./tablero-negocio.js?v=618"></script>
-<script src="./lista-precios.js?v=926"></script>
+<script src="./lista-precios.js?v=927"></script>
 <script src="./canillas-adaptadores.js?v=618"></script>
 <script src="./stock-personal.js?v=920"></script>
 
@@ -1952,7 +1952,7 @@ body.dark .hs-ranking-entry,body.dark .hs-ranking-card{background:#fffdf8!import
   .btn-upload:active { transform: scale(0.96); }
 
   .equipo-meta, #equipoMetaBar {
-    display: none !important;
+    display: flex; align-items:center; gap:10px; padding:10px 12px; margin:4px 0 12px; border-radius:14px; background:rgba(91,141,239,.09); border:1px solid rgba(91,141,239,.18);
   }
   .eq-meta-fecha {
     flex: 1; font-size: 11px; font-weight: 600; color: #65676b;
@@ -4784,7 +4784,7 @@ html body .lp-fab{
     <button class="ds-btn" data-ds="view-grabadora" onclick="openGrabadora()"><span>🎙️</span> Grabadora</button>
     <button class="ds-btn" data-ds="view-notas" onclick="showView('view-notas')"><span>📝</span> Notas Keep</button>
   </nav>
-  <div class="ds-foot">APPI · v926 · Segura</div>
+  <div class="ds-foot">APPI · v927 · Segura</div>
 </aside>
 <!-- Botón flotante para reabrir la barra (cuando está oculta) - oculto, reemplazado por nuevo -->
 <button class="ds-reopen" style="display:none !important" id="dsReopenBtn" onclick="toggleSidebar()" title="Abrir barra lateral" aria-label="Abrir barra lateral">☰</button>
@@ -9204,7 +9204,7 @@ function procesarExcel(rows){
 
   const idx = {
     nombre: findCol(['nombre']),
-    cat: findCol(['cat.','categ','cat ']),
+    cat: headers.findIndex(h=>/^cat\.?$/.test(h) || /^categ/.test(h)),
     tel: findCol(['tel']),
     estado: findCol(['estado']),
     pnAct: findCol(['pb mes','pn mes','mes actual']),
@@ -9318,6 +9318,7 @@ function procesarExcel(rows){
   return {
     titular, raices, personas,
     pbDataVersion: 2,
+    categoriaDetectada: idx.cat >= 0 && headers[idx.cat] && (/^cat\.?$/.test(headers[idx.cat]) || /^categ/.test(headers[idx.cat])),
     pbOrigen: {
       filas: filasPBOrigen,
       total: filasPBOrigen.reduce((sum,item)=>sum + (Number(item.pb)||0), 0)
@@ -9349,6 +9350,7 @@ function validarIntegridadPBEquipo(teamData,dataset){
     throw new Error(`La Línea Descendente repite ${repetidos.size===1?'el DIP':'los DIPs'} ${lista}. APPI no la guardó para evitar sumar puntos dos veces.`);
   }
   const sourceRows=Array.isArray(dataset&&dataset.par)?dataset.par.filter(item=>item&&item.n!=null):[];
+  if(dataset && !sourceRows.length) throw new Error('La Línea no incluye datos suficientes para contrastar el reporte. No se reemplazó el equipo.');
   if(!sourceRows.length)return {ok:true,count:filas.length,total:filas.reduce((sum,item)=>sum+(Number(item.pb)||0),0)};
   if(sourceRows.length!==filas.length){
     throw new Error(`PSA informó ${sourceRows.length} personas con PB, pero la Línea Descendente permitió verificar ${filas.length}. APPI no guardó datos incompletos.`);
@@ -9420,36 +9422,17 @@ function renderEquipo(){
   const fileInfoEl = document.getElementById('equipoFileInfo');
   if(fileInfoEl) fileInfoEl.style.display = 'none';
   if(metaBar){
-    metaBar.style.display = 'none';
+    metaBar.style.display = 'flex';
     const fechaEl = document.getElementById('equipoMetaFecha');
     if(fechaEl){
-      const d = new Date(equipoData.fechaCarga);
-      const fechaTxt = isNaN(d.getTime()) ? '' : d.toLocaleString('es-AR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
-      const lastOrg = localStorage.getItem('lastUpdate_garantiasOrg');
-      let orgTxt = '';
-      if(lastOrg){
-        const od = new Date(parseInt(lastOrg));
-        orgTxt = isNaN(od.getTime()) ? '' : od.toLocaleString('es-AR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
-      }
-      const lineas = [];
-      if(fechaTxt) lineas.push('<span class="eq-line">LÍNEA DESCENDENTE · ' + fechaTxt + '</span>');
-      if(orgTxt) lineas.push('<span class="eq-line">GARANTÍAS ORG · ' + orgTxt + '</span>');
-      if(!orgTxt){
-        const autoSync = localStorage.getItem('appsi_psa_lastSync');
-        const filesStr = localStorage.getItem('appsi_psa_files');
-        let files = {garantiasOrg:true};
-        try{ if(filesStr) files=JSON.parse(filesStr); }catch(e){}
-        if(files.garantiasOrg && autoSync){
-          const ad = new Date(autoSync);
-          const atxt = isNaN(ad.getTime()) ? '' : ad.toLocaleString('es-AR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
-          if(atxt) lineas.push('<span class="eq-line">GARANTÍAS ORG · ' + atxt + '</span>');
-        }
-      }
-      if(lineas.length){
-        fechaEl.innerHTML = lineas.join('<span class="eq-sep"> · </span>');
-      } else {
-        fechaEl.textContent = 'Última carga';
-      }
+      const prueba = equipoData.verificadaPSA || null;
+      const d = prueba && new Date(prueba.fecha);
+      const valida = d && !isNaN(d.getTime());
+      const fechaTxt = valida ? d.toLocaleString('es-AR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+      const reciente = valida && Date.now() - d.getTime() < 24*60*60*1000;
+      const estado = localStorage.getItem('appi_linea_estado') || '';
+      fechaEl.textContent = fechaTxt ? 'Línea PSA consultada: ' + fechaTxt + (prueba.periodo ? ' · período solicitado ' + prueba.periodo : '') + (reciente && !estado ? '' : ' · Puede estar desactualizada') : 'Sin fecha de verificación confiable · Actualizá desde PSA';
+      if(estado) fechaEl.textContent += ' · Último intento: ' + estado;
     }
   }
   if(equipoActiveTab === 'dashboard') renderEquipoDashboard();
@@ -14652,8 +14635,8 @@ function cerrarToolsMenu(){
   // con archivos viejos en pantalla.
   if ('serviceWorker' in navigator) {
     (async () => {
-    const swVersion='926';
-    const CACHE_NAME='appi-v926-historial-jornada';
+    const swVersion='927';
+    const CACHE_NAME='appi-v927-datos-psa';
       const _hv=document.getElementById('homeAppVer');
       if(_hv) _hv.textContent=' · '+swVersion;
       try{ document.querySelectorAll('.ds-foot').forEach(function(el){ el.textContent='APPI · v'+swVersion+' · Segura'; }); }catch(e){}
@@ -20592,7 +20575,6 @@ function actualizarUsuariosMetaBar(){
     const fechaEl=document.getElementById('usuariosMetaFecha');
     if(!bar || !fechaEl) return;
     const lastGarantias=localStorage.getItem('lastUpdate_garantias') || localStorage.getItem('lastUpdate_usuarios');
-    const autoSync=localStorage.getItem('appsi_psa_lastSync');
     const filesStr=localStorage.getItem('appsi_psa_files');
     let files={garantias:true};
     try{ if(filesStr) files=JSON.parse(filesStr); }catch(e){}
@@ -20601,9 +20583,6 @@ function actualizarUsuariosMetaBar(){
     if(lastGarantias){
       const d=new Date(parseInt(lastGarantias));
       txt=isNaN(d.getTime())? lastGarantias : d.toLocaleString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
-    } else if(autoSync){
-      const d=new Date(autoSync);
-      txt=isNaN(d.getTime())? '' : d.toLocaleString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
     }
     if(!txt) txt='—';
     fechaEl.textContent='GARANTÍAS · '+txt;
@@ -20639,7 +20618,7 @@ function psaRender(){
     const last=localStorage.getItem('appsi_psa_lastSync');
     if(lastEl){
       if(last){
-        try{ const d=new Date(last); lastEl.textContent='Última actualización: '+d.toLocaleString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}); lastEl.style.display='block'; }catch(e){ lastEl.textContent='Última actualización: '+last; lastEl.style.display='block'; }
+        try{ const d=new Date(last); lastEl.textContent='Último informe recibido (puede ser parcial): '+d.toLocaleString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}); lastEl.style.display='block'; }catch(e){ lastEl.textContent='Último informe recibido (puede ser parcial): '+last; lastEl.style.display='block'; }
       } else {
         lastEl.textContent='Última actualización: — nunca'; lastEl.style.display='block';
       }
@@ -20658,7 +20637,6 @@ function psaGuardar(){
   const creds={center,number,password,remember,ts:Date.now()};
   try{
     localStorage.setItem('appsi_psa_creds', JSON.stringify(creds));
-    localStorage.setItem('appsi_psa_lastSync', new Date().toISOString());
     try{ localStorage.removeItem('appsi_psa_desconectado'); }catch(e){}
     psaSetStatus('✓ Guardado. '+ (remember?'Auto-actualizará al abrir APPI.':'No auto-actualizará hasta que marques la casilla.'), 'ok');
     try{ showToast('MI PSA guardado ✓'); }catch(e){}
@@ -20710,28 +20688,6 @@ async function psaAbrir(url){
   }catch(e){
     window.open(url,'_blank');
   }
-}
-function psaActualizarTimestampsLocal(){
-  try{
-    const ts=Date.now().toString();
-    const files=psaGetFiles();
-    // Si LÍNEA está tildada, actualizar fechaCarga del equipo para que cambie el LÍNEA DESCENDENTE
-    if(files.linea){
-      try{
-        if(typeof equipoData!=='undefined' && equipoData && equipoData.personas){
-          equipoData.fechaCarga=parseInt(ts);
-          localStorage.setItem('equipoData', JSON.stringify(equipoData));
-        }
-      }catch(e){}
-      localStorage.setItem('lastUpdate_equipo', ts);
-    }
-    if(files.garantias) localStorage.setItem('lastUpdate_garantias', ts);
-    if(files.garantiasOrg) localStorage.setItem('lastUpdate_garantiasOrg', ts);
-    localStorage.setItem('lastUpdate_usuarios', ts);
-    localStorage.setItem('appsi_psa_lastSync', new Date().toISOString());
-    setTimeout(()=>{ try{ if(typeof renderEquipo==='function') renderEquipo(); }catch(e){} try{ actualizarUsuariosMetaBar(); }catch(e){} try{ psaRender(); }catch(e){} }, 320);
-    return ts;
-  }catch(e){ return null; }
 }
 function psaMapearGarantias(filas){
   return filas.map((f, idx) => {
@@ -20925,19 +20881,28 @@ async function sincronizarTodoPSA(creds, opts){
   if(typeof psaSetStatus === 'function') psaSetStatus('Sincronizando los 3 archivos de MI PSA…', '');
   try{
     const j = await psaConsultaEdge(body);
+    const periodoEsperado = typeof window.appiPeriodoBA === 'function' ? window.appiPeriodoBA() : '';
+    const periodoLineaValido = !!(j && j.periodo && periodoEsperado && j.periodo === periodoEsperado);
     const serverIdx=(j&&j.idx&&typeof j.idx==='object')?j.idx:{};
     const nuevos = {};
     const errores = [];
-    let alguno = false;
+    let alguno = false, lineaAplicada = false;
     window.__appiSilentPSA = true;
     try{
       /* Línea descendente → archivo del equipo (Mi gente / Mi negocio). */
       if(j.linea && Array.isArray(j.linea.filas)){
         try{
+          if(!periodoLineaValido) throw new Error('El período del informe no coincide con el mes actual; no se reemplazó el equipo.');
           const eq = procesarExcel(j.linea.filas);
           if(eq && eq.personas && eq.personas.length){
+            if(!eq.categoriaDetectada) throw new Error('No se identificó la columna de categoría. No se reemplazó el equipo.');
             validarIntegridadPBEquipo(eq,j.linea);
+            const anterior = equipoData && Array.isArray(equipoData.personas) ? equipoData.personas.length : 0;
+            if(anterior >= 10 && eq.personas.length < anterior * 0.5) throw new Error('La nueva línea tiene menos de la mitad de las personas anteriores. No se reemplazó por seguridad; revisá el informe de PSA.');
+            eq.verificadaPSA = {fecha:new Date().toISOString(), periodo:j.periodo};
             equipoData = eq;
+            localStorage.removeItem('appi_linea_estado');
+            lineaAplicada = true;
             saveEquipoToStorage();
             try{ if(window.appiGuardarLinea) window.appiGuardarLinea(j.linea.par || []); }catch(e){}
             try{ localStorage.setItem('appi_linea_lastFetch', String(Date.now())); }catch(e){}
@@ -20948,8 +20913,8 @@ async function sincronizarTodoPSA(creds, opts){
             errores.push('Línea: no se pudo leer el archivo de PSA');
           }
         }catch(e){ errores.push('Línea: ' + String((e && e.message) || e)); }
-      } else if(serverIdx.linea){
-        errores.push('Línea: el informe salió vacío');
+      } else if(files.linea){
+        errores.push('Línea: el informe salió vacío o no llegó');
       }
 
       /* Garantías por organización → cruce por DIP contra el equipo. */
@@ -20982,7 +20947,7 @@ async function sincronizarTodoPSA(creds, opts){
             errores.push('Garantías por organización: no se pudo leer el archivo');
           }
         }catch(e){ errores.push('Garantías por org: ' + String((e && e.message) || e)); }
-      } else if(serverIdx.garantiasOrg){
+      } else if(files.garantiasOrg){
         if(!equipoData || !equipoData.personas) errores.push('Garantías por organización: cargá primero la Línea descendente');
         else errores.push('Garantías por organización: el informe salió vacío');
       }
@@ -20995,7 +20960,7 @@ async function sincronizarTodoPSA(creds, opts){
           nuevos.garantias = serverIdx.garantias || (prev&&prev.garantias) || '';
           alguno = true;
         }catch(e){ errores.push('Garantías: ' + String((e && e.message) || e)); }
-      } else if(serverIdx.garantias){
+      } else if(files.garantias){
         errores.push('Garantías: el reporte salió vacío');
       }
     } finally {
@@ -21003,21 +20968,26 @@ async function sincronizarTodoPSA(creds, opts){
     }
 
     psaGuardarIdx(nuevos);
+    const problemas = [...new Set([...(j.errores || []).filter(Boolean), ...errores])];
+    if(files.linea && !lineaAplicada) localStorage.setItem('appi_linea_estado', problemas.filter(e=>/^Línea/i.test(e)).join(' · ') || 'No se pudo verificar la línea');
     if(alguno){
-      const pendientes = (j.errores || []).filter(Boolean).join(' · ');
-      if(typeof psaSetStatus === 'function') psaSetStatus('✓ Sincronizados de MI PSA' + (pendientes ? ' · ' + pendientes : ''), 'ok');
-      try{ showToast((pendientes ? 'Sincronizado parcial ✓' : 'Los 3 archivos de MI PSA están al día ✓'), 2600); }catch(e){}
+      localStorage.setItem('appsi_psa_lastSync', new Date().toISOString());
+      const pendientes = problemas.join(' · ');
+      if(typeof psaSetStatus === 'function') psaSetStatus(pendientes ? 'Actualización parcial · ' + pendientes : '✓ Informes seleccionados sincronizados con MI PSA', pendientes ? 'err' : 'ok');
+      try{ showToast((pendientes ? 'Actualización parcial: revisá los informes' : 'Informes seleccionados actualizados ✓'), 2600); }catch(e){}
       if(typeof opts.done === 'function') opts.done(true, pendientes || 'ok');
       try{ renderEquipo(); }catch(e){}
       try{ psaRender(); }catch(e){}
     } else {
-      const errMsgs = (j.errores && j.errores.length) ? j.errores.join(' · ') : errores.join(' · ');
+      const errMsgs = problemas.join(' · ');
       if(typeof psaSetStatus === 'function') psaSetStatus('No se pudo sincronizar: ' + (errMsgs || 'sin datos'), 'err');
       if(typeof opts.done === 'function') opts.done(false, errMsgs || 'sin datos');
+      try{ renderEquipo(); }catch(e){}
     }
     return alguno;
   }catch(e){
     const msg=String((e&&e.message)||e||'Error de conexión con PSA.');
+    if(files.linea) try{ localStorage.setItem('appi_linea_estado', 'No se pudo actualizar; revisá la conexión'); renderEquipo(); }catch(_){}
     if(typeof psaSetStatus === 'function') psaSetStatus(msg, 'err');
     if(typeof opts.done === 'function') opts.done(false, msg);
     return false;
@@ -21072,7 +21042,6 @@ async function sincronizarGarantiasPSA(creds, done){
 
       }
 
-      psaActualizarTimestampsLocal();
       try{ actualizarUsuariosMetaBar(); }catch(e){}
       try{
         if(window.APPIMensajes && typeof window.APPIMensajes.invalidarJornada === 'function'){
@@ -21090,12 +21059,10 @@ async function sincronizarGarantiasPSA(creds, done){
     } else {
       const err = (j && j.error) || 'No se pudo conectar a PSA. Verificá Centro/Número/Clave.';
       if(typeof psaSetStatus === 'function') psaSetStatus(err, 'err');
-      psaActualizarTimestampsLocal();
       if(typeof done === 'function') done(false, err);
       return false;
     }
   }catch(e){
-    psaActualizarTimestampsLocal();
     const errMsg = String((e&&e.message)||e||'Error de conexión con PSA.');
     if(typeof psaSetStatus === 'function') psaSetStatus(errMsg, 'err');
     if(typeof done === 'function') done(false, errMsg);
@@ -21773,7 +21740,7 @@ setTimeout(()=>{ try{ psaRender(); }catch(e){} }, 800);
     try{ last = Number(localStorage.getItem('appi_linea_lastFetch') || 0); }catch(e){}
     if(!opts.force && tieneHoy && (Date.now() - last) < 3*60*1000) return { ok:true, cached:true };
     const res = await appiFetchLinea();
-    if(res && res.error !== 'no_creds'){ try{ localStorage.setItem('appi_linea_lastFetch', String(Date.now())); }catch(e){} }
+    if(res && res.ok){ try{ localStorage.setItem('appi_linea_lastFetch', String(Date.now())); }catch(e){} }
     return res;
   };
   window.actualizarLineaPBManual = async function(btn){
@@ -22035,7 +22002,6 @@ body.dark .modal-overlay.psa-popup-blur .modal{background:rgba(28,29,46,0.96);bo
     const creds={center:centro, number:numero, password:clave, remember:!!recordar, ts:Date.now()};
     try{
       localStorage.setItem('appsi_psa_creds', JSON.stringify(creds));
-      localStorage.setItem('appsi_psa_lastSync', new Date().toISOString());
       localStorage.removeItem('appsi_psa_desconectado');
       try{
         sessionStorage.removeItem('psaPopupYaMostrado');

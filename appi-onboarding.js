@@ -233,7 +233,6 @@
     }
     try {
       localStorage.setItem('appsi_psa_creds', JSON.stringify({ center: center, number: number, password: password, remember: true, ts: Date.now() }));
-      localStorage.setItem('appsi_psa_lastSync', new Date().toISOString());
       localStorage.removeItem('appsi_psa_desconectado');
       state.psa = true;
       setStatus('Los datos quedaron guardados correctamente ✓', false);

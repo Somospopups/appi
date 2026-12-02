@@ -139,7 +139,7 @@ test.describe('Sincronización automática de MI PSA y tareas garantizadas', () 
           headers: cors,
           body: JSON.stringify({
             ok: true,
-            periodo: '2026-09',
+            periodo: new Date().toLocaleDateString('sv-SE', {timeZone:'America/Argentina/Buenos_Aires'}).slice(0,7),
             idx: { linea: '100', garantiasOrg: '101', garantias: '88' },
             errores: [],
             menu: {},
@@ -915,4 +915,59 @@ test('la sincronización histórica prioriza las URL directas de PSA y conserva 
   expect(deploy).toContain('-g "URL directas"');
   expect(deploy).toContain('supabase functions deploy consulta-serial');
   expect(deploy).not.toContain('workflow_run:');
+});
+
+test('v927: línea válida actualiza categorías hacia abajo y reemplaza ausentes; errores no falsean fecha', async ({page}) => {
+  await page.goto('/index.html', {waitUntil:'domcontentloaded'});
+  const result=await page.evaluate(async () => {
+    window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};
+    localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:false,garantiasOrg:false}));
+    const rows=(cat, includeOther) => [
+      ['DIP Nro : 2-98020174 Nombre y Apellido : TITULAR Categoría : 5 - Líder de Equipo País : Argentina'],
+      ['','Nivel','Nombre','Cat.','Teléfono','Estado','PB Mes Actual','Alta'],
+      ['','1','[3515551001] ANA PRUEBA',cat,'3515551111','C','10','01/02/2020'],
+      ...(includeOther ? [['','1','[3515551002] JUAN PRUEBA','D','3515552222','C','4','01/02/2020']] : [])
+    ];
+    let resp=(cat,other,period) => ({ok:true,periodo:period||window.appiPeriodoBA(),idx:{linea:'69'},errores:[],linea:{filas:rows(cat,other),par:[{n:'ANA PRUEBA',pb:10},...(other?[{n:'JUAN PRUEBA',pb:4}]:[])],pb:other?14:10}});
+    let reply=resp('L',true); window.psaConsultaEdge=async()=>reply;
+    const creds={center:'02',number:'98020174',password:'dummy'};
+    const first=await window.sincronizarTodoPSA(creds);
+    reply=resp('D',false); const second=await window.sincronizarTodoPSA(creds);
+    const updated=JSON.parse(localStorage.getItem('equipoData'));
+    const before=JSON.stringify(updated), date=localStorage.getItem('lastUpdate_equipo');
+    reply=resp('L',true,'2001-01'); const invalid=await window.sincronizarTodoPSA(creds);
+    return {first,second,cat:updated.personas[0].cat,names:updated.personas.map(x=>x.nombre),verified:updated.verificadaPSA,invalid,unchanged:before===localStorage.getItem('equipoData'),sameDate:date===localStorage.getItem('lastUpdate_equipo'),error:localStorage.getItem('appi_linea_estado')};
+  });
+  expect(result.first).toBe(true); expect(result.second).toBe(true); expect(result.cat).toBe('D');
+  expect(result.names).toEqual(['ANA PRUEBA']); expect(result.verified.periodo).toMatch(/^\d{4}-\d{2}$/);
+  expect(result.invalid).toBe(false); expect(result.unchanged).toBe(true); expect(result.sameDate).toBe(true);
+  expect(result.error).toContain('período');
+});
+
+test('v927: una descarga parcial avisa y no presenta línea como actualizada', async ({page}) => {
+  await page.goto('/index.html', {waitUntil:'domcontentloaded'});
+  const result=await page.evaluate(async () => {
+    window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};
+    localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:true,garantiasOrg:false}));
+    window.psaConsultaEdge=async()=>({ok:true,periodo:window.appiPeriodoBA(),idx:{},errores:[],linea:null,garantias:{filas:[{u:'CLIENTE PRUEBA',s:'ABC123',t:'3515551111'}]}});
+    let info=''; const ok=await window.sincronizarTodoPSA({center:'02',number:'98020174',password:'dummy'},{done:(_ok,s)=>info=s});
+    return {ok,info,estado:localStorage.getItem('appi_linea_estado')};
+  });
+  expect(result.ok).toBe(true); expect(result.info).toContain('Línea:'); expect(result.estado).toContain('Línea:');
+});
+
+test('v927: una caída masiva sospechosa conserva el equipo anterior y muestra alerta', async ({page}) => {
+  await page.goto('/index.html', {waitUntil:'domcontentloaded'});
+  const r=await page.evaluate(async()=>{
+    window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};
+    localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:false,garantiasOrg:false}));
+    const equipo={titular:{nombre:'Titular'},personas:Array.from({length:20},(_,i)=>({nombre:'Persona '+i,codigo:String(i),nivel:1,cat:'D'})),raices:[],fechaCarga:1};
+    localStorage.setItem('equipoData',JSON.stringify(equipo)); window.loadEquipoFromStorage();
+    const filas=[['DIP Nro : 2-98020174 Nombre y Apellido : TITULAR Categoría : 5 - Líder País : Argentina'],['','Nivel','Nombre','Cat.','Teléfono','Estado','PB Mes Actual','Alta'],['','1','[3515551001] ANA PRUEBA','D','3515551111','C','10','01/02/2020']];
+    window.psaConsultaEdge=async()=>({ok:true,periodo:window.appiPeriodoBA(),idx:{linea:'69'},errores:[],linea:{filas,par:[{n:'ANA PRUEBA',pb:10}],pb:10}});
+    const ok=await window.sincronizarTodoPSA({center:'02',number:'98020174',password:'dummy'});
+    window.showView('view-equipo'); window.renderEquipo();
+    return {ok,count:JSON.parse(localStorage.getItem('equipoData')).personas.length,alerta:localStorage.getItem('appi_linea_estado'),meta:document.querySelector('#equipoMetaFecha').textContent};
+  });
+  expect(r.ok).toBe(false);expect(r.count).toBe(20);expect(r.alerta).toContain('menos de la mitad');expect(r.meta).toContain('Sin fecha de verificación confiable');
 });

@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "926.0.0",
-  "cacheName": "appi-v926-historial-jornada",
+  "version": "927.0.0",
+  "cacheName": "appi-v927-datos-psa",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {

@@ -57,14 +57,20 @@
   function perfilPSA(){
     try {
       var raw = JSON.parse(localStorage.getItem('appi_dip_perfil_v1') || 'null');
-      if (raw && raw.perfil && typeof raw.perfil === 'object') return raw.perfil;
-      // El Reporte de Bonos también trae la categoría comercial y suele
-      // cargarse antes que la Lista de precios. Es una copia local de APPI,
-      // no una consulta ni una credencial de PSA Campus.
       var bonos = JSON.parse(localStorage.getItem('appi_bonos_v1') || 'null');
-      var categoriaBonos = bonos && bonos.bonos && bonos.bonos.categoria;
-      if (!categoriaBonos && bonos) categoriaBonos = bonos.categoria;
-      return categoriaBonos ? { categoria:categoriaBonos } : {};
+      var equipo = JSON.parse(localStorage.getItem('equipoData') || 'null');
+      var perfil = raw && raw.perfil && typeof raw.perfil === 'object' ? Object.assign({}, raw.perfil) : {};
+      var candidatos = [];
+      if (perfil.categoria) candidatos.push({categoria:perfil.categoria, ts:Number(raw.ts)||0});
+      var categoriaBonos = bonos && ((bonos.bonos && bonos.bonos.categoria) || bonos.categoria);
+      if (categoriaBonos) candidatos.push({categoria:categoriaBonos, ts:Number(bonos.ts)||0});
+      if (equipo && equipo.verificadaPSA && equipo.titular && equipo.titular.categoria){
+        var t = Date.parse(equipo.verificadaPSA.fecha || '');
+        if (isFinite(t)) candidatos.push({categoria:equipo.titular.categoria, ts:t});
+      }
+      candidatos.sort(function(a,b){return b.ts-a.ts;});
+      if (candidatos.length) perfil.categoria = candidatos[0].categoria;
+      return perfil;
     } catch(e){ return {}; }
   }
   function categoriaNormalizada(){

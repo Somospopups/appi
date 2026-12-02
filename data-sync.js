@@ -292,6 +292,13 @@ function merge(local,remote,preferLocal=false){
       if(localAlive&&remoteAlive){
         let useLocal=preferLocal||lt>rt;
         if(!preferLocal&&lt===rt)useLocal=String(local.values[key]).length>=String(remote.values[key]).length;
+        // Para dos copias comprobadas de Línea, gana la consulta PSA más
+        // reciente, no el dispositivo que haya editado después una garantía.
+        if(key==='equipoData'){
+          const l=parseJsonObj(local.values[key]),r=parseJsonObj(remote.values[key]);
+          const lf=Date.parse(l.verificadaPSA&&l.verificadaPSA.fecha||''),rf=Date.parse(r.verificadaPSA&&r.verificadaPSA.fecha||'');
+          if(Number.isFinite(lf)&&Number.isFinite(rf)&&lf!==rf)useLocal=lf>rf;
+        }
         if(useLocal){values[key]=local.values[key];changedAt[key]=lt||Date.now();if(local.values[key]!==remote.values[key])dirty.push(key)}
         else {values[key]=remote.values[key];changedAt[key]=rt}
       }else if(localAlive){
