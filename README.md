@@ -1,5 +1,11 @@
 # APPI
 
+## v930 · Identificación del titular
+
+- El cotejo reconoce los mismos nombres y apellidos en distinto orden para la fila del titular; si existe DIP, debe coincidir. No se ignora una persona diferente ni se relajan los controles de PB.
+- Probado con datos simulados. No se dispone del informe original del caso reportado, por lo que no se puede garantizar que este sea el motivo de su diferencia de conteo.
+- Versión **v930 · Segura**, caché `appi-v930-identidad-titular`.
+
 ## v929 · Validación de Línea y titular
 
 - El cotejo tolera que la fila del titular, de nivel cero y con identidad corroborada, aparezca en una lectura pero no en la otra. Los demás integrantes y PB deben seguir coincidiendo.

@@ -162,13 +162,13 @@ window.openStock=function(){
 <script src="./mensajes-hielo.js?v=618"></script>
 <script src="./mensajes-usuarios.js?v=927"></script>
   <script src="./campus-preguntas.js?v=646"></script>
-  <script src="./campus-psa.js?v=929"></script>
+  <script src="./campus-psa.js?v=930"></script>
 <script src="./reactivacion.js?v=618"></script>
 
 <script src="./escalera-suenos.js?v=618"></script>
 <script src="./demo-guia.js?v=618"></script>
 <script src="./tablero-negocio.js?v=618"></script>
-<script src="./lista-precios.js?v=929"></script>
+<script src="./lista-precios.js?v=930"></script>
 <script src="./canillas-adaptadores.js?v=618"></script>
 <script src="./stock-personal.js?v=920"></script>
 
@@ -4784,7 +4784,7 @@ html body .lp-fab{
     <button class="ds-btn" data-ds="view-grabadora" onclick="openGrabadora()"><span>🎙️</span> Grabadora</button>
     <button class="ds-btn" data-ds="view-notas" onclick="showView('view-notas')"><span>📝</span> Notas Keep</button>
   </nav>
-  <div class="ds-foot">APPI · v929 · Segura</div>
+  <div class="ds-foot">APPI · v930 · Segura</div>
 </aside>
 <!-- Botón flotante para reabrir la barra (cuando está oculta) - oculto, reemplazado por nuevo -->
 <button class="ds-reopen" style="display:none !important" id="dsReopenBtn" onclick="toggleSidebar()" title="Abrir barra lateral" aria-label="Abrir barra lateral">☰</button>
@@ -9361,11 +9361,11 @@ function validarIntegridadPBEquipo(teamData,dataset){
   if(filas.length === sourceRows.length + 1){
     const titular=teamData.titular||{}, nombreTitular=pbNombreComparable(titular.nombre), dipTitular=numeroIdentidadComparable(titular.dip);
     const candidatas=filas.filter(item=>{
-      if(Number(item.nivel)!==0 || !nombreTitular || pbNombreComparable(item.nombre)!==nombreTitular) return false;
+      if(Number(item.nivel)!==0 || !nombreTitular || !identidadNombresCoinciden(item.nombre,titular.nombre)) return false;
       const codigo=numeroIdentidadComparable(item.codigo);
       return !codigo || (!!dipTitular && codigo===dipTitular);
     });
-    const titularEnFuente=sourceRows.some(item=>pbNombreComparable(item.n)===nombreTitular);
+    const titularEnFuente=sourceRows.some(item=>identidadNombresCoinciden(item.n,titular.nombre));
     if(candidatas.length===1 && !titularEnFuente) filasComparadas=filas.filter(item=>item!==candidatas[0]);
   }
   if(sourceRows.length!==filasComparadas.length){
@@ -14651,8 +14651,8 @@ function cerrarToolsMenu(){
   // con archivos viejos en pantalla.
   if ('serviceWorker' in navigator) {
     (async () => {
-    const swVersion='929';
-    const CACHE_NAME='appi-v929-validacion-linea';
+    const swVersion='930';
+    const CACHE_NAME='appi-v930-identidad-titular';
       const _hv=document.getElementById('homeAppVer');
       if(_hv) _hv.textContent=' · '+swVersion;
       try{ document.querySelectorAll('.ds-foot').forEach(function(el){ el.textContent='APPI · v'+swVersion+' · Segura'; }); }catch(e){}

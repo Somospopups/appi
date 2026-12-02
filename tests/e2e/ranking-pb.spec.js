@@ -400,3 +400,18 @@ test('v929: no se omite otra persona ni se confunde con el titular', async ({ pa
   });
   expect(out).toContain('no coinciden');
 });
+
+test('v930: titular en distinto orden se coteja sin ocultar diferencias de DIP', async ({page}) => {
+  await abrirApp(page);
+  const r=await page.evaluate(() => {
+    const crear=(codigo)=>({titular:{nombre:'ANA MARIA EJEMPLO',dip:'8-24000068'},personas:[{nombre:'OTRA PERSONA'}],pbOrigen:{filas:[{nivel:0,codigo,nombre:'EJEMPLO, ANA MARIA',pb:5},{nivel:1,codigo:'8-24000069',nombre:'OTRA PERSONA',pb:2}]}});
+    const dataset={par:[{n:'OTRA PERSONA',pb:2}],pb:2};
+    const correcto=validarIntegridadPBEquipo(crear('08-24000068'),dataset);
+    let otroDip='';try{validarIntegridadPBEquipo(crear('8-24000099'),dataset)}catch(e){otroDip=e.message}
+    let presenteFuente='';try{validarIntegridadPBEquipo(crear('8-24000068'),{par:[{n:'EJEMPLO ANA MARIA',pb:5}],pb:5})}catch(e){presenteFuente=e.message}
+    return {correcto,otroDip,presenteFuente};
+  });
+  expect(r.correcto).toMatchObject({ok:true,titularSeparado:true,count:1});
+  expect(r.otroDip).toContain('no coinciden');
+  expect(r.presenteFuente).toContain('no coinciden');
+});
