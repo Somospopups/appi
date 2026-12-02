@@ -1,4 +1,4 @@
-const CACHE_NAME = 'appi-v921-aviso-y-pie-limpio';
+const CACHE_NAME = 'appi-v922-financiacion-y-fotos';
 const CACHE_PREFIX = 'appi-';
 // Donde el SW aparta una compartición hasta que la app la consume. No
 // empieza con el prefijo de la app para que el prune del activate no la borre.
@@ -78,6 +78,10 @@ const APP_SHELL = [
   './apple-touch-icon.png',
   './img/rinnova-ducha.jpg',
   './promo-botella-psa-500ml.jpg',
+  './promociones-financiacion/manifest.json',
+  './promociones-financiacion/nacional-1-2026-12-01.jpg',
+  './promociones-financiacion/nacional-2-2026-12-01.jpg',
+  './promociones-financiacion/provinciales-2026-12-01.jpg',
   './psa-beneficios.json',
   './psa-comparativas.json',
   './comparativas-img/senior4.jpg',

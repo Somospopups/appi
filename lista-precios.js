@@ -1094,6 +1094,7 @@
     return '<div class="lp-wrap">' +
       '<p class="lp-note"><span>Lista \'Precios Sugeridos con Acuerdo\' de PSA' + (fecha ? ' · ' + esc(fecha) : '') + (totalProds ? ' <b style="opacity:.85;font-weight:700">(' + totalProds + ' productos)</b>' : '') + '. Elegí productos y cotizá.</span>' +
       '<button type="button" class="lp-actualizar" id="lpActualizar" title="Actualizar precios desde la lista de PSA">🔄 Actualizar precios</button></p>' + promoStrip +
+      '<section id="lpPromocionesImagenes" aria-label="Imágenes de financiación"></section>' +
       '<input class="lp-search" id="lpSearch" type="search" placeholder="Buscar modelo, recarga o SKU" value="' + esc(busca) + '">' +
       '<div class="lp-chips" id="lpChips">' + chips + '</div>' +
       '<div id="lpList"></div></div>';
@@ -1590,7 +1591,8 @@
         if (bAct.vigencia) detallePlan.push('Vigencia: ' + bAct.vigencia);
         info.innerHTML = '<b>' + esc(bAct.beneficio || 'Cuotas sin interés según promoción vigente') + '</b>' +
           (detallePlan.length ? '<span>' + detallePlan.map(esc).join(' · ') + '</span>' : '') +
-          (bAct.condiciones ? '<small><em>Importante:</em> ' + esc(bAct.condiciones) + '</small>' : '');
+          (bAct.condiciones ? '<small><em>Importante:</em> ' + esc(bAct.condiciones) + '</small>' : '') +
+          (bAct.advertencia ? '<strong class="lp-plan-alerta" style="display:block">' + esc(bAct.advertencia) + ' <a target="_blank" rel="noopener noreferrer" href="' + esc(bAct.fuente_legal || PLANES.fuente_legal || '') + '">Legales PSA</a> · <a target="_blank" rel="noopener noreferrer" href="' + esc(bAct.fuente_imagen || PLANES.fuente || '') + '">Pieza PSA</a></strong>' : '');
       }
     }
     if (hostC) {
@@ -2517,7 +2519,7 @@
       }
       lineaFin('1 pago de ', r.tot, '');
       ops.forEach(function (n) {
-        lineaFin(n + ' pagos de ', r.tot / n, ' sin interés');
+        lineaFin(n + ' pagos de ', r.tot / n, pago.banco.advertencia ? ' sujeto a confirmación' : ' sin interés');
       });
       y += 4;
       if (pago.banco) {
@@ -2538,6 +2540,15 @@
           var lineasBeneficio = pdf.splitTextToSize(pago.banco.beneficio, W - 2 * m);
           pdf.text(lineasBeneficio, m, y);
           y += lineasBeneficio.length * 3.8 + 2;
+        }
+        if (pago.banco.advertencia) {
+          pdf.setFont('helvetica', 'bold');
+          pdf.setTextColor(150, 70, 0);
+          var advertenciaPDF = 'ADVERTENCIA: ' + pago.banco.advertencia + ' Legales: ' + (pago.banco.fuente_legal || PLANES.fuente_legal || '') + ' Imagen: ' + (pago.banco.fuente_imagen || PLANES.fuente || '');
+          var lineasAdvertencia = pdf.splitTextToSize(advertenciaPDF, W - 2 * m);
+          if (y + lineasAdvertencia.length * 3.8 + 8 > H - 28) { pie(pdf.internal.getNumberOfPages(), '?'); pdf.addPage(); pdf.setFillColor.apply(pdf, crema); pdf.rect(0, 0, W, H, 'F'); y = 28; }
+          pdf.text(lineasAdvertencia, m, y);
+          y += lineasAdvertencia.length * 3.8 + 2;
         }
         if (pago.banco.condiciones) {
           pdf.setFont('helvetica', 'normal');
@@ -2975,6 +2986,46 @@
     return true;
   }
 
+  // Las imágenes sólo se ofrecen durante las fechas verificadas de cada pieza.
+  function cargarImagenesFinanciacion() {
+    var host = $('lpPromocionesImagenes');
+    if (!host) return;
+    host.innerHTML = '<p>Buscando imágenes de financiación…</p>';
+    fetch('./promociones-financiacion/manifest.json?t=' + Date.now(), {cache:'no-store'})
+      .then(function(r) { if (!r.ok) throw new Error('manifest'); return r.json(); })
+      .then(function(datos) {
+        if (host !== $('lpPromocionesImagenes')) return;
+        var hoy = fechaArgentinaISO();
+        var imagenes = (Array.isArray(datos.imagenes) ? datos.imagenes : []).filter(function(x) {
+          return x && /^\d{4}-\d{2}-\d{2}$/.test(x.desde || '') && /^\d{4}-\d{2}-\d{2}$/.test(x.hasta || '') && hoy >= x.desde && hoy <= x.hasta && /^promociones-financiacion\/[a-z0-9-]+\.jpg$/.test(x.archivo || '');
+        });
+        host.innerHTML = '<details style="margin:12px 0;padding:12px;border:1px solid #aaa;border-radius:12px"><summary><b>📲 Imágenes de financiación para compartir</b></summary>' +
+          '<p><b>Atención:</b> En Credicoop/Cabal la imagen incluye 15 cuotas y el legal no; la imagen de Hipotecario indica MODO y el legal excluye billetera electrónica. Confirmá con PSA antes de ofrecer o compartir esas opciones.</p>' +
+          (imagenes.length ? imagenes.map(function(x, i) {
+            return '<article style="margin:12px 0"><b>' + esc(x.nombre) + '</b><p>Vigencia: ' + esc(x.desde) + ' al ' + esc(x.hasta) + '</p>' +
+              '<img style="max-width:180px;display:block" alt="' + esc(x.nombre) + '" src="./' + esc(x.archivo) + '">' +
+              '<button type="button" data-compartir-imagen="' + i + '">Compartir imagen</button> ' +
+              '<button type="button" data-descargar-imagen="' + i + '">Descargar imagen</button></article>';
+          }).join('') : '<p>No hay imágenes con vigencia verificada disponibles. Consultá promociones vigentes en PSA.</p>') +
+          '<p><a href="https://tienda.psa.com.ar/promociones_vigentes" target="_blank" rel="noopener noreferrer">Consultar promociones oficiales de PSA</a></p></details>';
+        host.onclick = function(e) {
+          var btn = e.target.closest('[data-compartir-imagen], [data-descargar-imagen]');
+          if (!btn) return;
+          var descargar = btn.hasAttribute('data-descargar-imagen');
+          var img = imagenes[Number(btn.getAttribute(descargar ? 'data-descargar-imagen' : 'data-compartir-imagen'))];
+          var dia = fechaArgentinaISO();
+          if (!img || dia < img.desde || dia > img.hasta) { cargarImagenesFinanciacion(); return; }
+          if (descargar) { var a = document.createElement('a'); a.href = './' + img.archivo; a.download = img.archivo.split('/').pop(); document.body.appendChild(a); a.click(); a.remove(); return; }
+          btn.disabled = true;
+          fetch('./' + img.archivo).then(function(r) { if (!r.ok) throw new Error('imagen'); return r.blob(); }).then(function(blob) {
+            var file = new File([blob], img.archivo.split('/').pop(), {type: blob.type || 'image/jpeg'});
+            if (!navigator.share || !navigator.canShare || !navigator.canShare({files:[file]})) throw new Error('compartir');
+            return navigator.share({files:[file], title:img.nombre});
+          }).catch(function(e) { if (e.name !== 'AbortError') aviso('No se pudo compartir directamente. Usá Descargar imagen.'); }).finally(function(){btn.disabled=false;});
+        };
+      }).catch(function(){ if (host === $('lpPromocionesImagenes')) host.innerHTML = '<p>No se pudieron verificar imágenes de financiación. Consultá las promociones oficiales de PSA.</p>'; });
+  }
+
   function pintarTodo() {
     pintarItems();
     pintarFab();
@@ -2982,6 +3033,7 @@
   }
 
   function bind() {
+    cargarImagenesFinanciacion();
     var s = $('lpSearch');
     if (s) s.oninput = function () { busca = s.value || ''; pintarItems(); };
     var actBtn=$('lpActualizar'); if(actBtn && !actBtn._lpBound){ actBtn._lpBound=true; actBtn.onclick=actualizarPrecios; }

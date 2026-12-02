@@ -2,7 +2,11 @@ const { test, expect } = require('@playwright/test');
 const { entrar, continuarLista } = require('./helpers/app-entrar.js');
 const fs = require('fs');
 const path = require('path');
-const planes = require('../../psa-planes.json');
+const planes = require('../fixtures/planes-noviembre-2026.json');
+
+test.beforeEach(async ({page}) => {
+  await page.route('**/psa-planes.json*', route => route.fulfill({status:200, contentType:'application/json', body:JSON.stringify(planes)}));
+});
 
 /* Edición auditada 16-Nov-2026 (vigencia 12 al 23 de noviembre de 2026).
    Los cuotas son las que expone EXCLUSIVAMENTE el PDF legal oficial de esa
@@ -128,6 +132,7 @@ test('respeta los comienzos: Naranja empieza el 16/11 y el 12/11 ya hay planes',
   await page.close();
   const contexto = await browser.newContext();
   const otra = await contexto.newPage();
+  await otra.route('**/psa-planes.json*', route => route.fulfill({status:200, contentType:'application/json', body:JSON.stringify(planes)}));
   sheet = await abrirPresupuestoEn(otra, '2026-11-12');
   await expect(sheet.getByRole('button', { name: 'Cuota Simple', exact: true })).toHaveCount(1);
   await expect(sheet.getByRole('button', { name: 'Naranja X', exact: true })).toHaveCount(0);

@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "921.0.0",
-  "cacheName": "appi-v921-aviso-y-pie-limpio",
+  "version": "922.0.0",
+  "cacheName": "appi-v922-financiacion-y-fotos",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {

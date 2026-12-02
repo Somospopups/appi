@@ -24,27 +24,46 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Leer precios, fotos, planes y comparativas
-        run: |
-          python3 -m pip install --quiet pillow pypdf pymupdf
-          # psa-ganancias.json se regenera de los PDFs oficiales (contado y
-          # sugeridos) con el builder. Se corre ANTES del updater porque el
-          # updater revisa la frescura de ganancias y no debe publicar un
-          # listado vencido. Usa el catálogo commiteado (los SKUs no cambian
-          # entre ediciones); el siguiente run lo recalcula sobre el catálogo
-          # recién publicado.
-          python3 tools/build-ganancias-psa.py
-          python3 scripts/actualizar-precios-psa.py
-          python3 scripts/actualizar-comparativas-psa.py
+      - name: Instalar dependencias
+        run: python3 -m pip install --quiet pillow pypdf pymupdf
 
-      - name: Publicar si cambiaron
+      - name: Verificar financiación oficial
+        id: planes
+        continue-on-error: true
+        run: APPI_SOLO_PLANES=1 python3 scripts/actualizar-precios-psa.py
+
+      - name: Verificar precios y catálogo oficiales
+        id: precios
+        continue-on-error: true
         run: |
+          python3 tools/build-ganancias-psa.py
+          APPI_SOLO_PRECIOS=1 python3 scripts/actualizar-precios-psa.py
+
+      - name: Verificar comparativas oficiales
+        id: comparativas
+        continue-on-error: true
+        run: python3 scripts/actualizar-comparativas-psa.py
+
+      - name: Preparar únicamente resultados verificados
+        env:
+          PLANES_RESULT: ${{ steps.planes.outcome }}
+          PRECIOS_RESULT: ${{ steps.precios.outcome }}
+          COMPARATIVAS_RESULT: ${{ steps.comparativas.outcome }}
+        run: |
+          if [ "$PLANES_RESULT" = success ]; then git add psa-planes.json; fi
+          if [ "$PRECIOS_RESULT" = success ]; then git add psa-precios.json psa-catalogo.json psa-beneficios.json psa-ganancias.json catalogo-img; fi
+          if [ "$COMPARATIVAS_RESULT" = success ]; then git add psa-comparativas.json comparativas-img; fi
           git config user.name "APPI precios"
           git config user.email "298482267+arena-ai-coding-agent[bot]@users.noreply.github.com"
-          git add psa-precios.json psa-catalogo.json psa-planes.json psa-beneficios.json psa-ganancias.json psa-comparativas.json catalogo-img comparativas-img
           if git diff --cached --quiet; then
-            echo "Sin cambios"
-            exit 0
+            echo "Sin cambios verificados para publicar"
+          else
+            git commit -m "precios: lista tienda PSA"
+            git push
           fi
-          git commit -m "precios: lista tienda PSA"
-          git push
+
+      - name: Señalar verificaciones pendientes
+        if: always() && (steps.planes.outcome == 'failure' || steps.precios.outcome == 'failure' || steps.comparativas.outcome == 'failure')
+        run: |
+          echo "::error::Una o más verificaciones fallaron. Se conservaron los datos anteriores del área afectada. Revisar los pasos rojos."
+          exit 1

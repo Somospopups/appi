@@ -278,41 +278,26 @@ def main():
         },
         "productos": productos_out,
     }
+    # Validación estructural que no depende de precios de una edición vieja.
+    # Los dos PDF deben ser legibles y cubrir suficientemente el catálogo.
+    # No se escribe el archivo hasta pasar todas las guardas.
+    if not vigencia or len(costo) < 200 or len(pub) < 200:
+        raise SystemExit("PDF oficial incompleto: fecha o cantidad de productos insuficiente")
+    total_sku = sum(1 for p in cat.get("productos", []) if p.get("grupo") not in ("ingreso", "packs"))
+    con_publico = sum(1 for p in cat.get("productos", []) if p.get("grupo") not in ("ingreso", "packs") and (productos_out.get(p.get("sku") or ("n:" + (p.get("nombre") or "").lower().strip())) or {}).get("publico"))
+    if not total_sku or con_publico / total_sku < 0.90:
+        raise SystemExit(f"Cobertura pública insuficiente: {con_publico}/{total_sku}")
+    for sku in ("611010580", "611030420", "611010510", "611120200", "611030540"):
+        row = productos_out.get(sku) or {}
+        if not row.get("publico") or not row.get("costos") or any(not v or v <= 0 for v in row["costos"].values()):
+            raise SystemExit(f"PDF oficial incompleto: faltan precios o costos de {sku}")
+    # Fecha de lectura en hora argentina, distinta de la vigencia del PDF.
+    ahora = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
+    out["actualizado"] = f"{ahora.day}-{MES[ahora.month - 1]}-{ahora.year}"
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"vigencia: {vigencia}")
-    print(f"productos: {len(productos_out)} · {stats}")
-
-    # Verificación contra números confirmados a mano (las listas 9-Sept-2026).
-    def buscar(nombre_parte, clave=None):
-        if clave and clave in productos_out:
-            return productos_out[clave]
-        for e in productos_out.values():
-            if nombre_parte in (e["nombre"] or "").upper():
-                return e
-        return None
-
-    checks = [
-        (buscar("SENIOR BIANCO", "611010580"), 781000.0, 466999.50, 702900.0),
-        (buscar("VERO BIANCO", "611030420"), 549000.0, 303831.00, 494100.0),
-        (buscar("ABLANDADOR PSA DOMUS"), 2782000.0, 2214300.00, None),
-        (buscar("S-1000 2 SM BIANCO", "611120200"), 1100000.0, 723567.90, 990000.0),
-        (buscar("SENIK SM BIANCO", "611030540"), 1298000.0, 848476.20, None),
-    ]
-    fallos = 0
-    for e, pub_exp, costo_exp, canje_exp in checks:
-        if not e:
-            print("FALLO: no encontrado", pub_exp, costo_exp)
-            fallos += 1
-            continue
-        ok = e.get("publico") == pub_exp and e.get("costos") and abs(e["costos"]["ri_c"] - costo_exp) < 0.01
-        if canje_exp is not None:
-            ok = ok and e.get("publico_canje") == canje_exp
-        print(("OK  " if ok else "FALLO"), e["nombre"], "| público", e.get("publico"), "| ri_c", (e.get("costos") or {}).get("ri_c"), "| canje", e.get("publico_canje"))
-        fallos += 0 if ok else 1
-    if fallos:
-        print(f"{fallos} verificaciones fallidas")
-        sys.exit(1)
-    print("verificación completa ✓")
+    print(f"productos: {len(productos_out)} · {stats} · cobertura sugeridos: {con_publico}/{total_sku}")
+    print("verificación estructural completa ✓")
 
 
 if __name__ == "__main__":

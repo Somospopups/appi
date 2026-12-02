@@ -1,5 +1,13 @@
 # APPI
 
+## v922 · Financiación de diciembre e imágenes para compartir
+
+- Se incorporan planes oficiales del 1 al 10 de diciembre de 2026; las discrepancias en Credicoop/Cabal e Hipotecario se advierten en pantalla y en PDF.
+- La Lista de precios ofrece las piezas oficiales verificadas dentro de su vigencia, con descarga y compartición cuando el dispositivo la soporte.
+- Las verificaciones de planes y precios se ejecutan por separado; si GraphQL falla no se finge que la lista se actualizó.
+- **Limitaciones:** las nuevas ediciones de financiación aún requieren auditoría y carga; las imágenes no se renuevan solas; el catálogo puede permanecer sin actualizar si GraphQL está bloqueado. No se garantiza disponibilidad ni vigencia futura.
+- Versión **v922 · Segura**, caché `appi-v922-financiacion-y-fotos`.
+
 ## v921 · Aviso de financiación y pie limpio
 
 - Corrige código suelto al pie y añade una prueba de regresión.

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Lee tienda.psa.com.ar y escribe psa-catalogo.json + psa-precios.json."""
 import html as htmlmod
+import hashlib
 import json
+import os
 import re
 import ssl
 import urllib.error
@@ -620,6 +622,15 @@ def extraer_planes():
         verificadas = {}
     plan_verificado = verificadas.get(clave_legal)
     if plan_verificado:
+        control = plan_verificado.get("verificacion_fuentes")
+        if control:
+            if not fuente_pdf or hashlib.sha256(raw).hexdigest() != control.get("pdf_sha256"):
+                raise RuntimeError("El PDF legal cambió: requiere nueva revisión antes de publicar financiación")
+            for url, esperado in (control.get("imagenes_sha256") or {}).items():
+                if url not in imagenes:
+                    raise RuntimeError(f"La página oficial ya no contiene la pieza auditada: {url}")
+                if hashlib.sha256(get_bytes(url, timeout=40)).hexdigest() != esperado:
+                    raise RuntimeError(f"La pieza oficial cambió: {url}. Requiere revisión")
         salida = json.loads(json.dumps(plan_verificado, ensure_ascii=False))
         salida.update({
             "actualizado": fecha_ar(),
@@ -883,6 +894,12 @@ def leer_prev(path):
 
 
 def main():
+    if os.environ.get("APPI_SOLO_PLANES") == "1":
+        planes = extraer_planes()
+        planes["actualizado"] = fecha_ar()
+        OUT_PLAN.write_text(json.dumps(planes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"planes {len(planes.get('bancos') or [])} bancos · vigencia {planes.get('vigencia') or '—'}")
+        return
     prev_cat = leer_prev(OUT_CAT)
     prev_pre = leer_prev(OUT_PRE)
     productos = []
@@ -893,6 +910,10 @@ def main():
         print(f"graphql catálogo {len(productos)}")
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
         print(f"graphql no disponible: {e}")
+    if not productos and os.environ.get("APPI_SOLO_PRECIOS") == "1":
+        # El respaldo HTML es parcial: omite productos con canje y puede fallar.
+        # No darle a ese conjunto la fecha de hoy como si se verificara completo.
+        raise SystemExit("Catálogo PSA no verificable: GraphQL no disponible. Se conserva la última lista, sin cambiar su fecha.")
     if not productos:
         productos = list((prev_cat.get("productos") or [])) if isinstance(prev_cat, dict) else []
         if not productos:
@@ -959,6 +980,9 @@ def main():
     # publicar datos viejos en silencio, igual que la financiación no auditada.
     verificar_ganancias()
     verificar_ingreso(productos)
+    if os.environ.get("APPI_SOLO_PRECIOS") == "1":
+        print(f"ok precios {len(productos)} productos · {fecha}")
+        return
     try:
         planes = extraer_planes()
         planes["actualizado"] = fecha

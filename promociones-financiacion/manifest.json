@@ -1,0 +1,29 @@
+{
+  "fuente": "https://tienda.psa.com.ar/promociones_vigentes",
+  "imagenes": [
+    {
+      "nombre": "Promociones nacionales 1",
+      "archivo": "promociones-financiacion/nacional-1-2026-12-01.jpg",
+      "desde": "2026-12-01",
+      "hasta": "2026-12-10",
+      "fuente": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_88.jpg",
+      "sha256": "eb63331455804608201c3c00dc980eb6c7221c5b437f901ed892eac6ce1924e7"
+    },
+    {
+      "nombre": "Promociones nacionales 2",
+      "archivo": "promociones-financiacion/nacional-2-2026-12-01.jpg",
+      "desde": "2026-12-01",
+      "hasta": "2026-12-10",
+      "fuente": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_54.jpg",
+      "sha256": "95d6ba000bf5dc3b8f6971459ebe63c1f2b18b24f980d4b2053a3063600fd61e"
+    },
+    {
+      "nombre": "Promociones provinciales",
+      "archivo": "promociones-financiacion/provinciales-2026-12-01.jpg",
+      "desde": "2026-12-01",
+      "hasta": "2026-12-10",
+      "fuente": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion.jpg",
+      "sha256": "bf67fd660681e9f0258c3a4aa96d3fa964a27d3af9b84c126ba54f7889775c7c"
+    }
+  ]
+}
