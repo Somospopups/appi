@@ -368,3 +368,35 @@ test('aunque el cierre no tenga bloque de titular, aparece con los datos de Bono
   expect(r.personal[0].nombre).toBe('SILVIA DEL VALLE TOLEDO');
   expect(sinTitular[0]).toEqual({ nombre: 'SILVIA DEL VALLE TOLEDO', pb: 47.65 });
 });
+
+test('v929: titular de nivel cero puede quedar fuera del segundo conteo sin descartar personas', async ({ page }) => {
+  await abrirApp(page);
+  const out=await page.evaluate(() => {
+    const rows=[
+      ['DIP Nro : 02-9999999 Nombre y Apellido : TITULAR PRUEBA Categoría : L País : Argentina'],
+      ['', '', '', 'Nombre', 'Cat.', 'Teléfono', 'Estado', 'PB Mes Actual', '1°Mes Ant.', '2°Mes Ant.', '3°Mes Ant.', 'Alta', 'Cumpleaños', 'Correo electrónico'],
+      ['', '', '0', 'TITULAR PRUEBA', 'L', '', 'C', '50', '0', '0', '0', '', '', ''],
+      ...Array.from({length:19},(_,i)=>['','('+(i+1)+')','1','[02-'+String(1000000+i)+'] PERSONA '+i+' [AR-B]',i===0?'DJ':'D','','C',String(i),'0','0','0','','',''])
+    ];
+    const equipo=procesarExcel(rows);
+    const par=Array.from({length:19},(_,i)=>({n:'PERSONA '+i,pb:i}));
+    const res=validarIntegridadPBEquipo(equipo,{par,pb:171});
+    let error='';
+    try{ validarIntegridadPBEquipo(equipo,{par:par.slice(0,-1),pb:153}); }catch(e){error=e.message}
+    let pbError='';
+    try{ validarIntegridadPBEquipo(equipo,{par:par.map((x,i)=>({...x,pb:i===0?99:x.pb})),pb:270}); }catch(e){pbError=e.message}
+    return {res,total:equipo.personas.length,cat:equipo.personas[0].cat,error,pbError};
+  });
+  expect(out.res).toMatchObject({ok:true,count:19,total:171,titularSeparado:true});
+  expect(out.total).toBe(19); expect(out.cat).toBe('DJ');
+  expect(out.error).toContain('no coinciden'); expect(out.pbError).toContain('puntos');
+});
+
+test('v929: no se omite otra persona ni se confunde con el titular', async ({ page }) => {
+  await abrirApp(page);
+  const out=await page.evaluate(() => {
+    const make=(persona)=>({titular:{nombre:'TITULAR PRUEBA',dip:'02-9999999'},personas:[persona],pbOrigen:{filas:[{nivel:0,codigo:'',nombre:'OTRA PERSONA',pb:0},{nivel:1,codigo:'02-1000001',nombre:'PERSONA 1',pb:2}]}});
+    try{validarIntegridadPBEquipo(make({}),{par:[{n:'PERSONA 1',pb:2}],pb:2});return ''}catch(e){return e.message}
+  });
+  expect(out).toContain('no coinciden');
+});

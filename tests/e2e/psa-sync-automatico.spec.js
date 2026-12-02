@@ -971,3 +971,23 @@ test('v927: una caída masiva sospechosa conserva el equipo anterior y muestra a
   });
   expect(r.ok).toBe(false);expect(r.count).toBe(20);expect(r.alerta).toContain('menos de la mitad');expect(r.meta).toContain('Sin fecha de verificación confiable');
 });
+
+test('v929: simulación 20 filas incluyendo titular y 19 distribuidores actualiza equipo', async ({page}) => {
+  await page.goto('/index.html',{waitUntil:'domcontentloaded'});
+  const res=await page.evaluate(async()=>{
+    window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};
+    localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:false,garantiasOrg:false}));
+    const previo={titular:{nombre:'TITULAR PRUEBA'},personas:Array.from({length:21},(_,i)=>({id:i,nombre:'ANTERIOR '+i,codigo:'02-'+i,nivel:1,cat:'D'})),raices:[],fechaCarga:1};
+    localStorage.setItem('equipoData',JSON.stringify(previo));window.loadEquipoFromStorage();
+    const filas=[['DIP Nro : 02-9999999 Nombre y Apellido : TITULAR PRUEBA Categoría : L País : Argentina'],
+      ['', '', '', 'Nombre','Cat.','Teléfono','Estado','PB Mes Actual','1°Mes Ant.','2°Mes Ant.','3°Mes Ant.','Alta','Cumpleaños','Correo electrónico'],
+      ['', '', '0','TITULAR PRUEBA','L','','C','5','0','0','0','','',''],
+      ...Array.from({length:19},(_,i)=>['','('+(i+1)+')','1','[02-'+String(1000000+i)+'] PERSONA '+i+' [AR-B]',i===0?'DJ':'D','','C',String(i),'0','0','0','','',''])];
+    const par=Array.from({length:19},(_,i)=>({n:'PERSONA '+i,pb:i}));
+    window.psaConsultaEdge=async()=>({ok:true,periodo:window.appiPeriodoBA(),idx:{linea:'69'},errores:[],linea:{filas,par,pb:171}});
+    const ok=await window.sincronizarTodoPSA({center:'02',number:'9999999',password:'dummy'});
+    const equipo=JSON.parse(localStorage.getItem('equipoData'));
+    return {ok,count:equipo.personas.length,cat:equipo.personas[0].cat,estado:localStorage.getItem('appi_linea_estado'),verified:!!equipo.verificadaPSA};
+  });
+  expect(res).toMatchObject({ok:true,count:19,cat:'DJ',estado:null,verified:true});
+});

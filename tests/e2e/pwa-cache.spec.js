@@ -102,7 +102,7 @@ test.describe('arranque PWA real en Android', () => {
       }
     });
     await expect.poll(() => page.evaluate(async () => {
-      const cache=await caches.open('appi-v928-confirmacion-financiacion');
+      const cache=await caches.open('appi-v929-validacion-linea');
       return !!(await cache.match('./index.html'));
     }), { timeout: 15000 }).toBe(true);
 

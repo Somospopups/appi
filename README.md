@@ -1,5 +1,12 @@
 # APPI
 
+## v929 · Validación de Línea y titular
+
+- El cotejo tolera que la fila del titular, de nivel cero y con identidad corroborada, aparezca en una lectura pero no en la otra. Los demás integrantes y PB deben seguir coincidiendo.
+- Si la diferencia involucra a otra persona o persiste, se conserva la copia previa y se informa que las dos lecturas no coinciden.
+- Probado con datos simulados; sin el informe original no se puede afirmar que esta variante sea la causa del caso reportado.
+- Versión **v929 · Segura**, caché `appi-v929-validacion-linea`.
+
 ## v928 · Confirmación de financiación con discrepancias
 
 - Antes de generar cada presupuesto que incluya un plan con advertencia, se solicita confirmar que sus condiciones fueron consultadas con PSA. Si se cancela, no se genera; la advertencia permanece en el PDF.
