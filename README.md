@@ -1,5 +1,13 @@
 # APPI
 
+## v928 · Confirmación de financiación con discrepancias
+
+- Antes de generar cada presupuesto que incluya un plan con advertencia, se solicita confirmar que sus condiciones fueron consultadas con PSA. Si se cancela, no se genera; la advertencia permanece en el PDF.
+- Antes de compartir las piezas asociadas a discrepancias conocidas, se pide la misma confirmación. La descarga sigue disponible para revisión. La confirmación es una declaración del distribuidor, no una verificación automática de PSA.
+- Si el plan cambia o vence durante la operación, se cancela la generación para volver a revisarlo. Los planes sin advertencia no reciben este paso adicional.
+- Sigue pendiente la interpretación y carga automática segura de nuevos planes.
+- Versión **v928 · Segura**, caché `appi-v928-confirmacion-financiacion`.
+
 ## v927 · Control de datos de equipo PSA
 
 - La Línea descendente actual reemplaza la anterior, incluidas categorías que bajaron y personas que ya no figuran en el informe recibido. No se afirma que la ausencia pruebe una baja del sistema PSA.

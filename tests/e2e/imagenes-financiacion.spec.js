@@ -41,6 +41,20 @@ test('compartir envía el archivo de la pieza seleccionada', async ({page}) => {
     Object.defineProperty(navigator,'share',{configurable:true,value:data=>{window.__compartido={nombre:data.files[0].name,tipo:data.files[0].type};return Promise.resolve();}});
   });
   await page.locator('[data-compartir-imagen]').first().click();
+  await expect(page.locator('#appiDialogTitle')).toHaveText('Confirmar financiación');
+  await page.locator('#appiDialogOk').click();
   await expect.poll(()=>page.evaluate(()=>window.__compartido)).not.toBeNull();
   expect((await page.evaluate(()=>window.__compartido)).tipo).toBe('image/jpeg');
+});
+
+
+test('cancelar la advertencia de una pieza no comparte el archivo', async ({page}) => {
+  await abrir(page, '2026-12-02');
+  await page.evaluate(() => {window.__compartido=0;Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:()=>{window.__compartido++;return Promise.resolve();}});});
+  await page.locator('[data-compartir-imagen]').nth(1).click();
+  await expect(page.locator('#appiDialogMessage')).toContainText('15 cuotas');
+  await page.locator('#appiDialogCancel').click();
+  expect(await page.evaluate(()=>window.__compartido)).toBe(0);
+  await page.locator('[data-compartir-imagen]').nth(2).click();
+  await expect.poll(()=>page.evaluate(()=>window.__compartido)).toBe(1);
 });

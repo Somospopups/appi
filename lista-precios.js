@@ -2222,12 +2222,40 @@
     });
   }
 
+  // Sólo el distribuidor puede confirmar con PSA: aceptar el aviso no implica
+  // que APPI haya comprobado la condición discrepante.
+  function confirmarDiscrepancia(nombre, advertencia) {
+    if (!advertencia) return Promise.resolve(true);
+    if (!window.APPIDialog || typeof window.APPIDialog.confirm !== 'function') {
+      aviso('No se puede solicitar la confirmación. Revisá los legales y volvé a intentar.');
+      return Promise.resolve(false);
+    }
+    return window.APPIDialog.confirm(
+      nombre + '\n\n' + advertencia + '\n\nAntes de ofrecer, consultá la pieza y los legales con PSA. ¿Confirmaste con PSA las condiciones que vas a ofrecer?',
+      {title:'Confirmar financiación', icon:'⚠️', okText:'Sí, confirmé con PSA', cancelText:'Volver y revisar'}
+    ).catch(function(){ return false; });
+  }
+  function firmaPago(pago) {
+    return JSON.stringify({cuotas:pago.cuotas, banco:pago.banco || null, fuenteLegal:PLANES.fuente_legal || ''});
+  }
+  var confirmandoPresupuesto = false;
   function armarPdf() {
+    if (!resumen().n || confirmandoPresupuesto) return;
+    var pago = pagoActual(), firma = firmaPago(pago);
+    if (!pago.banco || !pago.banco.advertencia) { armarPdfPreparado(firma); return; }
+    confirmandoPresupuesto = true;
+    confirmarDiscrepancia(pago.banco.nombre, pago.banco.advertencia).then(function(ok){
+      if (!ok) return;
+      if (firmaPago(pagoActual()) !== firma) { aviso('El plan cambió o venció. Revisalo antes de presupuestar.'); return; }
+      armarPdfPreparado(firma);
+    }).finally(function(){ confirmandoPresupuesto = false; });
+  }
+  function armarPdfPreparado(firma) {
     var r = resumen();
     if (!r.n) return;
     var JsPDF = window.jspdf && window.jspdf.jsPDF;
     if (!JsPDF && window.APPIVendors) {
-      window.APPIVendors.ensure('jspdf').then(armarPdf, function(){ aviso('No se pudo cargar el PDF.'); });
+      window.APPIVendors.ensure('jspdf').then(function(){ armarPdfPreparado(firma); }, function(){ aviso('No se pudo cargar el PDF.'); });
       return;
     }
     if (!JsPDF) { aviso('No se pudo cargar el PDF.'); return; }
@@ -2236,6 +2264,7 @@
       : Promise.resolve('');
     pedir.then(function (para) {
     if (para === null) return;
+    if (firmaPago(pagoActual()) !== firma) { aviso('El plan cambió o venció. Revisalo antes de presupuestar.'); return; }
     para = String(para || '').trim();
     var btn = $('lpSheetPdf');
     if (btn) { btn.disabled = true; btn.textContent = 'Armando…'; }
@@ -2275,6 +2304,10 @@
     var comparativasOficiales = pack[1];
     var fotoCirculo = pack[2];
     var metaComparativas = pack[3] || {};
+    if (firmaPago(pagoActual()) !== firma) {
+      if (btn) { btn.disabled = false; btn.textContent = '📝 Presupuestar'; }
+      aviso('El plan cambió o venció mientras se armaba el presupuesto. Revisalo y volvé a intentar.'); return;
+    }
     try {
       var pdf = new JsPDF({ unit: 'mm', format: 'a4', compress: true });
       var W = pdf.internal.pageSize.getWidth();
@@ -3042,7 +3075,8 @@
               '<div class="lp-img-actions"><button class="lp-img-share" type="button" data-compartir-imagen="' + i + '">↗ Compartir imagen</button>' +
               '<button class="lp-img-download" type="button" data-descargar-imagen="' + i + '">↓ Descargar imagen</button></div></article>';
           }).join('') + '</div>' : '<p class="lp-img-note">No hay imágenes con vigencia verificada disponibles. Consultá promociones vigentes en PSA.</p>') +
-          '<a class="lp-img-source" href="https://tienda.psa.com.ar/promociones_vigentes" target="_blank" rel="noopener noreferrer">Consultar promociones oficiales de PSA ↗</a></div></details>';
+          '<a class="lp-img-source" href="https://tienda.psa.com.ar/promociones_vigentes" target="_blank" rel="noopener noreferrer">Consultar promociones oficiales de PSA ↗</a>' +
+          (datos.fuente_legal && /^https:\/\//.test(datos.fuente_legal) ? '<a class="lp-img-source" href="' + esc(datos.fuente_legal) + '" target="_blank" rel="noopener noreferrer">Consultar legales PSA ↗</a>' : '') + '</div></details>';
         host.onclick = function(e) {
           var btn = e.target.closest('[data-compartir-imagen], [data-descargar-imagen]');
           if (!btn) return;
@@ -3051,11 +3085,24 @@
           var dia = fechaArgentinaISO();
           if (!img || dia < img.desde || dia > img.hasta) { cargarImagenesFinanciacion(); return; }
           if (descargar) { var a = document.createElement('a'); a.href = './' + img.archivo; a.download = img.archivo.split('/').pop(); document.body.appendChild(a); a.click(); a.remove(); return; }
+          var advertencias = bancosVigentes().filter(function(b){ return b.advertencia && b.fuente_imagen === img.fuente; })
+            .map(function(b){ return b.nombre + ': ' + b.advertencia; });
+          // Si el catálogo de planes todavía no cargó, las dos piezas de esta
+          // edición conservan igualmente su advertencia conocida.
+          if (!advertencias.length && img.desde === '2026-12-01' && img.hasta === '2026-12-10') {
+            if (img.fuente === 'https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_88.jpg') advertencias.push('Hipotecario: la imagen indica MODO, pero el legal excluye billetera electrónica. Confirmá el canal con PSA.');
+            if (img.fuente === 'https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_54.jpg') advertencias.push('Credicoop / Cabal: la imagen incluye 15 cuotas y el legal no las menciona. Confirmá con PSA.');
+          }
           btn.disabled = true;
-          fetch('./' + img.archivo).then(function(r) { if (!r.ok) throw new Error('imagen'); return r.blob(); }).then(function(blob) {
-            var file = new File([blob], img.archivo.split('/').pop(), {type: blob.type || 'image/jpeg'});
-            if (!navigator.share || !navigator.canShare || !navigator.canShare({files:[file]})) throw new Error('compartir');
-            return navigator.share({files:[file], title:img.nombre});
+          confirmarDiscrepancia(img.nombre, advertencias.join('\n\n')).then(function(ok){
+            if (!ok) return;
+            var actual = fechaArgentinaISO();
+            if (actual < img.desde || actual > img.hasta) { cargarImagenesFinanciacion(); return; }
+            return fetch('./' + img.archivo).then(function(r) { if (!r.ok) throw new Error('imagen'); return r.blob(); }).then(function(blob) {
+              var file = new File([blob], img.archivo.split('/').pop(), {type: blob.type || 'image/jpeg'});
+              if (!navigator.share || !navigator.canShare || !navigator.canShare({files:[file]})) throw new Error('compartir');
+              return navigator.share({files:[file], title:img.nombre});
+            });
           }).catch(function(e) { if (e.name !== 'AbortError') aviso('No se pudo compartir directamente. Usá Descargar imagen.'); }).finally(function(){btn.disabled=false;});
         };
       }).catch(function(){ if (host === $('lpPromocionesImagenes')) host.innerHTML = '<p>No se pudieron verificar imágenes de financiación. Consultá las promociones oficiales de PSA.</p>'; });
