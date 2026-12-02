@@ -1,5 +1,12 @@
 # APPI
 
+## v924 · Presentación de negocio y piezas con estilo APPI
+
+- Herramientas incorpora «Presentación de negocio», que abre el enlace compartido en Canva en una pestaña nueva.
+- La sección de imágenes de financiación tiene tarjetas, botones de compartir y descargar, soporte de modo oscuro y fechas legibles con el diseño de APPI.
+- Continúan las limitaciones de v923: los próximos planes bancarios aún requieren revisión; la automatización no garantiza datos vigentes en todo momento.
+- Versión **v924 · Segura**, caché `appi-v924-presentacion-y-promos`.
+
 ## v923 · Piezas oficiales y protección de precios
 
 - La revisión cada tres horas intenta descargar piezas, deduplicarlas y verificar por OCR su vigencia frente a los legales. Si no puede verificar, mantiene las piezas anteriores y registra fallo. No interpreta cuotas ni publica planes nuevos.

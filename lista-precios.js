@@ -720,6 +720,12 @@
     var css = '' +
       '#view-lista{background:#f3eee3}' +
       '.lp-wrap{padding:10px 12px calc(env(safe-area-inset-bottom) + 190px)}' +
+      '.lp-img-panel{margin:12px 0 14px;border:1px solid rgba(11,88,120,.15);border-radius:18px;background:#fffaf4;box-shadow:0 8px 22px rgba(54,49,38,.07);overflow:hidden}' +
+      '.lp-img-panel summary{list-style:none;cursor:pointer;padding:14px;display:flex;align-items:center;gap:11px;color:#183a47;font-size:13px;font-weight:900}.lp-img-panel summary::-webkit-details-marker{display:none}.lp-img-panel summary::after{content:"⌄";margin-left:auto;color:#0b5878;font-size:20px;transition:transform .2s}.lp-img-panel[open] summary::after{transform:rotate(180deg)}' +
+      '.lp-img-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#0b5878,#159c91);color:white;font-size:18px}.lp-img-panel-body{padding:0 13px 14px}.lp-img-note{margin:2px 0 12px;color:#686977;font-size:11px;line-height:1.45}.lp-img-warning{background:#fff2d7;border:1px solid #edcc85;color:#674300;padding:10px 11px;border-radius:12px;font-size:11px;line-height:1.45;margin-bottom:12px}' +
+      '.lp-img-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.lp-img-card{padding:13px;border-radius:16px;border:1px solid #e5e0d8;background:#fff;box-shadow:0 5px 14px rgba(26,45,46,.05)}.lp-img-card h3{margin:0;color:#173c4b;font-size:13px;font-weight:900}.lp-img-card p{margin:5px 0 10px;color:#6c7382;font-size:11px;font-weight:700}.lp-img-preview{display:block;width:min(100%,250px);height:auto;margin:0 auto 12px;border-radius:10px;box-shadow:0 4px 12px rgba(11,88,120,.12)}' +
+      '.lp-img-actions{display:flex;gap:8px;flex-wrap:wrap}.lp-img-actions button{flex:1 1 125px;min-height:44px;border-radius:12px;padding:9px 10px;font:inherit;font-size:12px;font-weight:850;cursor:pointer}.lp-img-share{border:1px solid #087a5b;background:#087a5b;color:#fff;box-shadow:0 5px 12px rgba(8,122,91,.18)}.lp-img-download{border:1px solid rgba(11,88,120,.3);background:#edf6f6;color:#0b5878}.lp-img-actions button:disabled{opacity:.6}.lp-img-source{display:inline-block;margin-top:13px;color:#0b5878;font-size:11px;font-weight:850}' +
+      'body.dark .lp-img-panel{background:#25273a;border-color:rgba(255,255,255,.1)}body.dark .lp-img-panel summary,body.dark .lp-img-card h3{color:#f2f2f7}body.dark .lp-img-card{background:#303247;border-color:rgba(255,255,255,.1)}body.dark .lp-img-card p,body.dark .lp-img-note{color:#c4c8d8}body.dark .lp-img-warning{background:#443019;border-color:#9b722e;color:#fff1cd}body.dark .lp-img-download{background:#203b48;color:#c3f1f0;border-color:#44717a}body.dark .lp-img-source{color:#8fd8d5}' +
       '.lp-note{margin:0 0 10px;font-size:11px;font-weight:750;color:#686977;line-height:1.35;display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +
       '.lp-actualizar{flex:0 0 auto;border:1px solid rgba(11,88,120,.22);border-radius:999px;padding:6px 10px;background:#fff;color:#0b5878;font:inherit;font-size:11px;font-weight:850;cursor:pointer}' +
       '.lp-actualizar:disabled{opacity:.55;cursor:wait}' +
@@ -3023,16 +3029,20 @@
         var imagenes = (Array.isArray(datos.imagenes) ? datos.imagenes : []).filter(function(x) {
           return x && /^\d{4}-\d{2}-\d{2}$/.test(x.desde || '') && /^\d{4}-\d{2}-\d{2}$/.test(x.hasta || '') && hoy >= x.desde && hoy <= x.hasta && /^promociones-financiacion\/[a-z0-9-]+\.jpg$/.test(x.archivo || '');
         });
-        host.innerHTML = '<details style="margin:12px 0;padding:12px;border:1px solid #aaa;border-radius:12px"><summary><b>📲 Imágenes de financiación para compartir</b></summary>' +
-          '<p>Confirmá siempre las condiciones con PSA antes de compartir: las imágenes y los legales pueden diferir.</p>' +
-          (imagenes.some(function(x){ return x.desde === '2026-12-01' && x.hasta === '2026-12-10'; }) ? '<p><b>Atención:</b> La pieza de Credicoop/Cabal incluye 15 cuotas y el legal no; la de Hipotecario indica MODO y el legal excluye billetera electrónica. Confirmá con PSA antes de ofrecerlas.</p>' : '') +
-          (imagenes.length ? imagenes.map(function(x, i) {
-            return '<article style="margin:12px 0"><b>' + esc(x.nombre) + '</b><p>Vigencia: ' + esc(x.desde) + ' al ' + esc(x.hasta) + '</p>' +
-              '<img style="max-width:180px;display:block" alt="' + esc(x.nombre) + '" src="./' + esc(x.archivo) + '">' +
-              '<button type="button" data-compartir-imagen="' + i + '">Compartir imagen</button> ' +
-              '<button type="button" data-descargar-imagen="' + i + '">Descargar imagen</button></article>';
-          }).join('') : '<p>No hay imágenes con vigencia verificada disponibles. Consultá promociones vigentes en PSA.</p>') +
-          '<p><a href="https://tienda.psa.com.ar/promociones_vigentes" target="_blank" rel="noopener noreferrer">Consultar promociones oficiales de PSA</a></p></details>';
+        function fechaLegible(valor) {
+          var partes = String(valor || '').split('-');
+          return partes.length === 3 ? (Number(partes[2]) + '/' + Number(partes[1]) + '/' + partes[0]) : valor;
+        }
+        host.innerHTML = '<details class="lp-img-panel"><summary><span class="lp-img-icon" aria-hidden="true">📲</span><span>Imágenes de financiación<br><small style="font-weight:650;opacity:.7">Listas para compartir</small></span></summary><div class="lp-img-panel-body">' +
+          '<p class="lp-img-note">Confirmá siempre las condiciones con PSA antes de compartir: las imágenes y los legales pueden diferir.</p>' +
+          (imagenes.some(function(x){ return x.desde === '2026-12-01' && x.hasta === '2026-12-10'; }) ? '<p class="lp-img-warning"><b>Atención:</b> La pieza de Credicoop/Cabal incluye 15 cuotas y el legal no; la de Hipotecario indica MODO y el legal excluye billetera electrónica. Confirmá con PSA antes de ofrecerlas.</p>' : '') +
+          (imagenes.length ? '<div class="lp-img-grid">' + imagenes.map(function(x, i) {
+            return '<article class="lp-img-card"><h3>' + esc(x.nombre) + '</h3><p>Vigencia: ' + esc(fechaLegible(x.desde)) + ' al ' + esc(fechaLegible(x.hasta)) + '</p>' +
+              '<img class="lp-img-preview" alt="' + esc(x.nombre) + '" src="./' + esc(x.archivo) + '">' +
+              '<div class="lp-img-actions"><button class="lp-img-share" type="button" data-compartir-imagen="' + i + '">↗ Compartir imagen</button>' +
+              '<button class="lp-img-download" type="button" data-descargar-imagen="' + i + '">↓ Descargar imagen</button></div></article>';
+          }).join('') + '</div>' : '<p class="lp-img-note">No hay imágenes con vigencia verificada disponibles. Consultá promociones vigentes en PSA.</p>') +
+          '<a class="lp-img-source" href="https://tienda.psa.com.ar/promociones_vigentes" target="_blank" rel="noopener noreferrer">Consultar promociones oficiales de PSA ↗</a></div></details>';
         host.onclick = function(e) {
           var btn = e.target.closest('[data-compartir-imagen], [data-descargar-imagen]');
           if (!btn) return;

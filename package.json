@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "923.0.0",
-  "cacheName": "appi-v923-promos-automaticas",
+  "version": "924.0.0",
+  "cacheName": "appi-v924-presentacion-y-promos",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {
