@@ -282,8 +282,18 @@
   // Clave de carrito: el sku; para los productos que solo figuran en la
   // lista con acuerdo (sin sku de tienda) se usa el nombre, para que cada
   // uno tenga su propia línea en el presupuesto.
+  var _catClaves = null, _skusDuplicados = {};
   function claveSku(p) {
-    if (p && p.sku) return p.sku;
+    if (_catClaves !== CAT) {
+      _catClaves = CAT;
+      _skusDuplicados = {};
+      var conteo = {};
+      (CAT && CAT.productos || []).forEach(function (item) {
+        if (item && item.sku) conteo[item.sku] = (conteo[item.sku] || 0) + 1;
+      });
+      Object.keys(conteo).forEach(function (sku) { if (conteo[sku] > 1) _skusDuplicados[sku] = true; });
+    }
+    if (p && p.sku && !_skusDuplicados[p.sku]) return p.sku;
     return 'n:' + String((p && p.nombre) || '').toLowerCase().trim();
   }
   // Líneas "Plan canje" de la lista con acuerdo: sublínea del mismo
@@ -298,7 +308,7 @@
       nombre: p.nombre + ' (PLAN CANJE)', precio: p.plan_canje,
       precio_original: p.plan_canje_original || p.plan_canje,
       beneficio_producto: p.beneficio_canje || null,
-      foto: p.foto, grupo: p.grupo, seccion: p.seccion, canje: true
+      foto: p.foto, grupo: p.grupo, seccion: p.seccion, canje: true, precio_verificado_pdf: p.canje_verificado_pdf
     };
   }
   function lineasLista() {
@@ -311,6 +321,8 @@
         sku: p.sku || '',
         nombre: p.nombre,
         precio: p.precio,
+        precio_verificado_pdf: p.precio_verificado_pdf,
+        canje_verificado_pdf: p.canje_verificado_pdf,
         precio_original: p.precio_original || p.precio,
         beneficio_producto: p.beneficio_producto || null,
         beneficio_canje: p.beneficio_canje || null,
@@ -1071,6 +1083,14 @@
     }, 80);
   }
 
+  function necesitaCotejoPrecio(p) {
+    if (!CAT || !CAT.cotejo_pdf) return false;
+    var fecha = String(CAT.cotejo_pdf.fecha || '');
+    var hoy = fechaArgentinaISO();
+    var dias = (Date.parse(hoy + 'T00:00:00Z') - Date.parse(fecha + 'T00:00:00Z')) / 86400000;
+    return !p || !p.precio_verificado_pdf || !isFinite(dias) || dias < 0 || dias > 2;
+  }
+
   function htmlLista() {
     var fecha = (CAT && CAT.actualizado) ? CAT.actualizado : '';
     var chips = GRUPOS.map(function (g) {
@@ -1093,7 +1113,8 @@
     }
     return '<div class="lp-wrap">' +
       '<p class="lp-note"><span>Lista \'Precios Sugeridos con Acuerdo\' de PSA' + (fecha ? ' · ' + esc(fecha) : '') + (totalProds ? ' <b style="opacity:.85;font-weight:700">(' + totalProds + ' productos)</b>' : '') + '. Elegí productos y cotizá.</span>' +
-      '<button type="button" class="lp-actualizar" id="lpActualizar" title="Actualizar precios desde la lista de PSA">🔄 Actualizar precios</button></p>' + promoStrip +
+      '<button type="button" class="lp-actualizar" id="lpActualizar" title="Actualizar precios desde la lista de PSA">🔄 Actualizar precios</button></p>' +
+      (CAT && CAT.cotejo_pdf ? '<p class="lp-plan-alerta">PDF oficial consultado ' + esc(CAT.cotejo_pdf.fecha) + ': ' + esc(CAT.cotejo_pdf.verificados) + ' precios individuales cotejados. Los productos marcados sin verificar, packs y opciones de ingreso requieren confirmación con PSA. Si esta fecha no es reciente, confirmá todos los precios.</p>' : '') + promoStrip +
       '<section id="lpPromocionesImagenes" aria-label="Imágenes de financiación"></section>' +
       '<input class="lp-search" id="lpSearch" type="search" placeholder="Buscar modelo, recarga o SKU" value="' + esc(busca) + '">' +
       '<div class="lp-chips" id="lpChips">' + chips + '</div>' +
@@ -1146,7 +1167,7 @@
       var clsItem = 'lp-item' + (tieneCanje ? ' lp-item-has-canje' : '') + (tieneCanje && !L.foto ? ' lp-item-no-photo' : '') + (seleccionado ? ' lp-item-selected' : '') + ((L.grupo === 'packs' || L.grupo === 'ingreso') ? ' lp-item-is-pack' : '');
       html += '<div class="' + clsItem + '" data-sku="' + esc(L.clave) + '">' +
         fotoHtml +
-        '<div class="lp-item-txt"><b>' + esc(L.nombre) + '</b><span>' + subTxt + '</span>' + promoBadge + descHtml +
+        '<div class="lp-item-txt"><b>' + esc(L.nombre) + '</b><span>' + subTxt + '</span>' + (necesitaCotejoPrecio(L) ? '<small style="color:#a34405">⚠ Precio sin verificar en PDF: confirmar con PSA</small>' : '') + (CAT && CAT.cotejo_pdf && tieneCanje && !L.canje_verificado_pdf ? '<small style="color:#a34405">⚠ Precio de canje sin verificar: confirmar con PSA</small>' : '') + promoBadge + descHtml +
           (tieneCanje ? '' : (benNormal ? '<em><s>' + money(L.precio_original) + '</s> ' + money(L.precio) + '</em>' : '<em>' + money(L.precio) + '</em>')) + '</div>';
       if (tieneCanje) {
         html += '<div class="lp-price-options">' +
@@ -2008,7 +2029,9 @@
       pintarPago();
       return;
     }
-    host.innerHTML = r.lineas.map(function (ln) {
+    var noVerificados = !!(CAT && CAT.cotejo_pdf && r.lineas.some(function (ln) { return necesitaCotejoPrecio(ln.p); }));
+    var avisoCotejo = noVerificados ? '<div class="lp-plan-alerta">⚠ Hay precios no verificados en el PDF: confirmalos con PSA antes de enviar el presupuesto.</div>' : '';
+    host.innerHTML = avisoCotejo + r.lineas.map(function (ln) {
       var clave = ln.p.clave || claveSku(ln.p);
       var k = esc(clave);
       var d = ln.descPct || 0;
@@ -2570,6 +2593,7 @@
       pdf.setFontSize(7.5);
       pdf.setTextColor.apply(pdf, gris);
       var cond = 'Los precios de lista pueden variar según las promociones vigentes de cada tarjeta y el criterio de la empresa.';
+      if (CAT && CAT.cotejo_pdf && r.lineas.some(function (ln) { return necesitaCotejoPrecio(ln.p); })) cond += ' ATENCION: contiene precios sin verificar en el PDF oficial; confirmar con PSA.';
       var promosUsadas = {};
       r.lineas.forEach(function (ln) {
         var ben = ln.beneficio;
@@ -3000,7 +3024,8 @@
           return x && /^\d{4}-\d{2}-\d{2}$/.test(x.desde || '') && /^\d{4}-\d{2}-\d{2}$/.test(x.hasta || '') && hoy >= x.desde && hoy <= x.hasta && /^promociones-financiacion\/[a-z0-9-]+\.jpg$/.test(x.archivo || '');
         });
         host.innerHTML = '<details style="margin:12px 0;padding:12px;border:1px solid #aaa;border-radius:12px"><summary><b>📲 Imágenes de financiación para compartir</b></summary>' +
-          '<p><b>Atención:</b> En Credicoop/Cabal la imagen incluye 15 cuotas y el legal no; la imagen de Hipotecario indica MODO y el legal excluye billetera electrónica. Confirmá con PSA antes de ofrecer o compartir esas opciones.</p>' +
+          '<p>Confirmá siempre las condiciones con PSA antes de compartir: las imágenes y los legales pueden diferir.</p>' +
+          (imagenes.some(function(x){ return x.desde === '2026-12-01' && x.hasta === '2026-12-10'; }) ? '<p><b>Atención:</b> La pieza de Credicoop/Cabal incluye 15 cuotas y el legal no; la de Hipotecario indica MODO y el legal excluye billetera electrónica. Confirmá con PSA antes de ofrecerlas.</p>' : '') +
           (imagenes.length ? imagenes.map(function(x, i) {
             return '<article style="margin:12px 0"><b>' + esc(x.nombre) + '</b><p>Vigencia: ' + esc(x.desde) + ' al ' + esc(x.hasta) + '</p>' +
               '<img style="max-width:180px;display:block" alt="' + esc(x.nombre) + '" src="./' + esc(x.archivo) + '">' +
@@ -3144,7 +3169,7 @@
   function fechaMs(txt) {
     var m = String(txt == null ? '' : txt).trim().match(/^(\d{1,2})[-\/]([A-Za-z]{3})[-\/](\d{4})$/);
     if (m) {
-      var meses = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 };
+      var meses = { jan:0,ene:0,feb:1,mar:2,apr:3,abr:3,may:4,jun:5,jul:6,aug:7,ago:7,sep:8,oct:9,nov:10,dec:11,dic:11 };
       var mes = meses[m[2].toLowerCase()];
       if (mes === undefined) return 0;
       return new Date(+m[3], mes, +m[1]).getTime();
@@ -3178,9 +3203,9 @@
       // Antes pisaba siempre, y como el workflow de precios escribe en el repo
       // mientras el Storage sólo se toca a mano, todo el mundo terminaba viendo
       // la lista vieja aunque la fresca ya estaba publicada.
-      var overlayVigente = !!(catElegido === fileCat &&
+      var overlayVigente = !!(catElegido === fileCat && !fileCat.cotejo_pdf &&
         supaCatJ && supaCatJ.productos && fileCat &&
-        fechaMs(supaCatJ.actualizado) >= fechaMs(fileCat.actualizado));
+        fechaMs(supaCatJ.actualizado) > Math.max(fechaMs(fileCat.actualizado), fechaMs(fileCat.cotejo_pdf && fileCat.cotejo_pdf.fecha)));
       if (overlayVigente) {
         var precioPorSku = {}, precioPorNom = {}, canjePorSku = {}, canjePorNom = {};
         supaCatJ.productos.forEach(function(sp){

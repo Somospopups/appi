@@ -192,6 +192,15 @@ def main():
 
     cat = json.loads(CAT.read_text(encoding="utf-8"))
     productos_out = {}
+    # Un mismo SKU puede identificar presentaciones distintas. No es seguro
+    # asignar el último precio encontrado a todas esas variantes.
+    skus_nombres = {}
+    for item in cat.get("productos", []):
+        sku = str(item.get("sku") or "").strip()
+        nombre = str(item.get("nombre") or "").strip()
+        if sku and nombre:
+            skus_nombres.setdefault(sku, set()).add(nombre)
+    skus_ambiguos = {sku for sku, nombres in skus_nombres.items() if len(nombres) > 1}
     usados = set()
     stats = {"con_sku": 0, "sin_sku": 0, "con_costo": 0, "con_publico": 0, "sin_nada": 0}
 
@@ -221,6 +230,10 @@ def main():
                     "nc_j": c["canje"]["cols"][3], "nc_d": c["canje"]["cols"][4], "nc_c": c["canje"]["cols"][5],
                 }
         clave = p.get("sku") or ("n:" + nombre.lower().strip())
+        if clave in skus_ambiguos:
+            # Mantener un valor vacío evita inventar ganancias para cualquiera
+            # de las presentaciones que comparten SKU.
+            entry.update({"publico": None, "costos": None, "publico_canje": None, "costos_canje": None})
         productos_out[clave] = entry
         if p.get("sku"):
             stats["con_sku"] += 1
@@ -295,6 +308,7 @@ def main():
     ahora = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
     out["actualizado"] = f"{ahora.day}-{MES[ahora.month - 1]}-{ahora.year}"
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"SKUs ambiguos sin precio/costo: {sorted(skus_ambiguos)}")
     print(f"vigencia: {vigencia}")
     print(f"productos: {len(productos_out)} · {stats} · cobertura sugeridos: {con_publico}/{total_sku}")
     print("verificación estructural completa ✓")

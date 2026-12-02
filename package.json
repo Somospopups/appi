@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "922.0.0",
-  "cacheName": "appi-v922-financiacion-y-fotos",
+  "version": "923.0.0",
+  "cacheName": "appi-v923-promos-automaticas",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {

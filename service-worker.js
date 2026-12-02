@@ -1,4 +1,4 @@
-const CACHE_NAME = 'appi-v922-financiacion-y-fotos';
+const CACHE_NAME = 'appi-v923-promos-automaticas';
 const CACHE_PREFIX = 'appi-';
 // Donde el SW aparta una compartición hasta que la app la consume. No
 // empieza con el prefijo de la app para que el prune del activate no la borre.
@@ -225,6 +225,23 @@ self.addEventListener('fetch', event => {
 
   // Los CDN, Supabase, mapas y APIs conservan su comportamiento de red normal.
   if (url.origin !== self.location.origin) return;
+
+  // El manifiesto de piezas puede cambiar sin nueva versión de la app.
+  // Buscarlo primero en red; guardar el último verificado para uso offline.
+  if (/\/promociones-financiacion\/manifest\.json$/.test(url.pathname)) {
+    event.respondWith((async () => {
+      try {
+        const response = await fetchWithTimeout(event.request, 7000);
+        if (!response.ok) throw new Error('manifiesto no disponible');
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put('./promociones-financiacion/manifest.json', response.clone());
+        return response;
+      } catch (e) {
+        return await caches.match('./promociones-financiacion/manifest.json') || new Response('{}', { status: 503 });
+      }
+    })());
+    return;
+  }
 
   // Precios y beneficios: se busca siempre la fuente más nueva. Si no hay
   // conexión, se usa la copia instalada; las campañas igual vencen por fecha.

@@ -2898,15 +2898,8 @@
     "612050360": {
       "nombre": "FIPOR N° 3 X 8 UNIDADES",
       "pb": null,
-      "publico": 103000.0,
-      "costos": {
-        "ri_j": 42713.0,
-        "ri_d": 42713.0,
-        "ri_c": 42713.0,
-        "nc_j": 47197.87,
-        "nc_d": 47197.87,
-        "nc_c": 47197.87
-      },
+      "publico": null,
+      "costos": null,
       "publico_canje": null,
       "costos_canje": null
     },
@@ -5257,15 +5250,8 @@
     "625110610": {
       "nombre": "OLIVARE 500 CC ESTUCHE X 2 UNID. - ACEITE OLIVA VE",
       "pb": null,
-      "publico": 35300.0,
-      "costos": {
-        "ri_j": 26862.0,
-        "ri_d": 26862.0,
-        "ri_c": 26862.0,
-        "nc_j": 29682.51,
-        "nc_d": 29682.51,
-        "nc_c": 29682.51
-      },
+      "publico": null,
+      "costos": null,
       "publico_canje": null,
       "costos_canje": null
     },

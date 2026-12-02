@@ -1,5 +1,14 @@
 # APPI
 
+## v923 · Piezas oficiales y protección de precios
+
+- La revisión cada tres horas intenta descargar piezas, deduplicarlas y verificar por OCR su vigencia frente a los legales. Si no puede verificar, mantiene las piezas anteriores y registra fallo. No interpreta cuotas ni publica planes nuevos.
+- Se evita atribuir precios/costos de ganancias a SKUs compartidos por varias presentaciones; esos casos quedan como estimados.
+- Compara correctamente fechas con meses españoles; un catálogo de Storage del mismo día no pisa el del repositorio.
+- El PDF público de Sugeridos con Acuerdo se coteja automáticamente y actualiza las coincidencias únicas por nombre incluso cuando GraphQL no responde. Los precios no cotejados o con cotejo antiguo se advierten en la app y en el presupuesto. Los SKUs repetidos tienen claves de carrito independientes.
+- **Pendiente:** los próximos planes de financiación requieren revisión. Las imágenes y el cotejo pueden fallar si PSA cambia el formato, y los precios no identificados deben confirmarse. No hay garantía de disponibilidad permanente.
+- Versión **v923 · Segura**, caché `appi-v923-promos-automaticas`.
+
 ## v922 · Financiación de diciembre e imágenes para compartir
 
 - Se incorporan planes oficiales del 1 al 10 de diciembre de 2026; las discrepancias en Credicoop/Cabal e Hipotecario se advierten en pantalla y en PDF.

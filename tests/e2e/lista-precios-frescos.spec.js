@@ -23,6 +23,8 @@ async function abrirListaParaPrueba(page) {
 
 const clon = (base, actualizado, precio) => {
   const c = JSON.parse(JSON.stringify(base));
+  delete c.cotejo_pdf; // Las pruebas de fuentes antiguas no llevan control por PDF.
+
   c.actualizado = actualizado;
   if (precio !== undefined) {
     // El precio lo pisamos sobre un producto que se ve en "Todos": el
@@ -208,4 +210,19 @@ test('ni el buscador trae packs ni ingresos en "Todos"', async ({ page }) => {
   // Y la píldora sí lo recupera, con el buscador activo.
   await page.getByRole('button', { name: 'Packs PSA', exact: true }).click();
   expect([...new Set(await skusEn(page))]).toEqual(['PACK-BELLEZA']);
+});
+
+test('fechas en español se comparan y un storage del mismo día no pisa el repo', async ({page}) => {
+  await entrar(page);
+  await servirListas(page, '02-Dic-2026', '02-Dic-2026');
+  await abrirListaParaPrueba(page);
+  await expect(page.locator('#lpCont')).toContainText('$1.111.111');
+  await expect(page.locator('#lpCont')).not.toContainText('$2.222.222');
+});
+
+test('un storage en diciembre correctamente pisa noviembre', async ({page}) => {
+  await entrar(page);
+  await servirListas(page, '30-Nov-2026', '02-Dic-2026');
+  await abrirListaParaPrueba(page);
+  await expect(page.locator('#lpCont')).toContainText('$2.222.222');
 });
