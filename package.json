@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "920.0.0",
-  "cacheName": "appi-v920-financiacion-auditada",
+  "version": "921.0.0",
+  "cacheName": "appi-v921-aviso-y-pie-limpio",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {

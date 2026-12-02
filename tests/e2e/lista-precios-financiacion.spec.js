@@ -108,6 +108,8 @@ test('oculta cada plan automáticamente cuando vence y descarta una selección e
   await expect(sheet.getByRole('button', { name: 'Galicia', exact: true })).toHaveCount(0);
   await expect(sheet.getByRole('button', { name: 'Credicoop / Cabal', exact: true })).toHaveCount(0);
   await expect(sheet.locator('#lpSheetTot')).toContainText('Contado');
+  await expect(sheet.locator('#lpPlanAlerta')).toBeVisible();
+  await expect(sheet.locator('#lpPlanAlerta')).toContainText('No hay financiación vigente verificada');
   await expect(sheet.locator('#lpCuotas [data-cuotas]')).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('appi_lista_pago_v1') || '{}')))
     .toEqual({ cuotas: 1, banco: '' });
@@ -116,6 +118,7 @@ test('oculta cada plan automáticamente cuando vence y descarta una selección e
 test('respeta los comienzos: Naranja empieza el 16/11 y el 12/11 ya hay planes', async ({ page }) => {
   // 15/11: Naranja (16-18/11) aún no empezó; los demás ya están vigentes.
   let sheet = await abrirPresupuestoEn(page, '2026-11-15');
+  await expect(sheet.locator('#lpPlanAlerta')).toBeHidden();
   await expect(sheet.getByRole('button', { name: 'Naranja X', exact: true })).toHaveCount(0);
   await expect(sheet.getByRole('button', { name: 'Cuota Simple', exact: true })).toHaveCount(1);
   await expect(sheet.getByRole('button', { name: 'Credicoop / Cabal', exact: true })).toHaveCount(1);

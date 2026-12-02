@@ -3,11 +3,16 @@ name: Precios lista PSA
 # Lee tienda.psa.com.ar y actualiza precios, catálogo, planes e imágenes.
 # También verifica los PDF de comparativas oficiales de PSA: si el contenido
 # cambia aunque conserve la URL, regenera la imagen usada en las fichas.
-# Dos veces por día (8 y 17 ART) y a mano con workflow_dispatch.
+# Revisión cada tres horas, todos los días, y a mano con workflow_dispatch.
+# Los horarios de GitHub Actions pueden demorarse; un fallo queda visible en Actions.
 on:
   schedule:
-    - cron: "0 11,20 * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
+
+concurrency:
+  group: precios-psa
+  cancel-in-progress: false
 
 permissions:
   contents: write

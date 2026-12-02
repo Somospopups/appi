@@ -944,6 +944,7 @@
       '.lp-discount-help{margin:6px 4px 2px;text-align:right;color:#81766e;font-size:9px;font-weight:750}' +
       '.lp-sheet-body>.lp-sec{margin-top:13px;color:#c54b12;font-size:10.5px}' +
       '.lp-pay-wrap{margin-bottom:8px}.lp-pay-options{padding-bottom:7px}.lp-pay-options .lp-chips-in{gap:8px}' +
+      '.lp-plan-alerta{margin:8px 0;padding:10px 12px;border:1px solid #bc7100;border-radius:12px;background:#fff4dc;color:#543300;font-size:12px;line-height:1.4}body.dark .lp-plan-alerta{background:#443019;color:#fff1cd;border-color:#e5aa42}' +
       '.lp-plan-info{margin:7px 0 11px;padding:11px 12px;border:1px solid rgba(8,122,91,.17);border-radius:13px;background:#eff8f4;color:#34463f}.lp-plan-info b{display:block;color:#087a5b;font-size:12px;line-height:1.35}.lp-plan-info span,.lp-plan-info small{display:block;margin-top:4px;font-size:10px;line-height:1.4}.lp-plan-info small{color:#68746f}.lp-plan-info em{font-style:normal;font-weight:850;color:#4d625a}' +
       '.lp-pay-option{width:98px;height:76px;flex:none;border:1px solid #eadfd4;border-radius:15px;background:#fff;padding:7px 5px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#30353a;font:inherit;cursor:pointer}' +
       '.lp-pay-option.on{border:2px solid #087a5b;background:#effaf6;color:#23342e;box-shadow:0 5px 12px rgba(8,122,91,.11)}.lp-pay-option b{max-width:90px;overflow:hidden;text-overflow:ellipsis;font-size:10px;line-height:1;white-space:nowrap}' +
@@ -1003,6 +1004,7 @@
           '<div class="lp-discount-help">Tocá el precio para aplicar o editar el descuento.</div>' +
           '<div class="lp-sec">Forma de pago</div>' +
           '<div class="lp-chips-wrap lp-pay-wrap"><div class="lp-chips lp-pay-options" id="lpBancos"></div></div>' +
+          '<div class="lp-plan-alerta" id="lpPlanAlerta" role="status" hidden></div>' +
           '<div class="lp-sec" id="lpCuotasLab" hidden>Cuotas</div>' +
           '<div class="lp-chips-wrap" id="lpCuotasWrap" hidden><div class="lp-chips" id="lpCuotas"></div></div>' +
           '<div class="lp-plan-info" id="lpPlanInfo" hidden></div>' +
@@ -1552,6 +1554,11 @@
     // La fecha de cada entidad manda: una opción todavía presente en el JSON
     // deja de mostrarse automáticamente al terminar su vigencia.
     var bancos = bancosVigentes();
+    var alertaPlanes = $('lpPlanAlerta');
+    if (alertaPlanes) {
+      alertaPlanes.hidden = bancos.length > 0;
+      alertaPlanes.textContent = bancos.length ? '' : 'No hay financiación vigente verificada disponible en APPI. Consultá las promociones oficiales de PSA antes de ofrecer cuotas. Podés presupuestar al contado.';
+    }
     var bancoId = g.banco || '';
     var bAct = null;
     for (var i = 0; i < bancos.length; i++) if (bancos[i].id === bancoId) bAct = bancos[i];

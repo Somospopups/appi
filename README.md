@@ -1,5 +1,12 @@
 # APPI
 
+## v921 · Aviso de financiación y pie limpio
+
+- Corrige código suelto al pie y añade una prueba de regresión.
+- Si no hay bancos vigentes verificados, el presupuesto explica la situación.
+- La revisión programada se intenta cada tres horas. La automatización de planes, precios e imágenes **sigue pendiente**: este cambio no desbloquea una edición sin auditar.
+- Versión v921 · Segura; caché `appi-v921-aviso-y-pie-limpio`.
+
 ## v920 · Financiación auditada y guardas de frescura (no más datos vencidos en silencio)
 
 - **Financiación:** el actualizador ahora **falla de calle** cuando PSA publica una edición de financiación nueva que no está auditada en `scripts/planes-psa-verificados.json`, en vez de conservar la tabla vencida y reportar éxito. El workflow queda en rojo hasta que se audita la nueva edición, así un dato vencido no se publica en silencio.
