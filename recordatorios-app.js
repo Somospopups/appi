@@ -63,6 +63,7 @@
     if (typeof window.ymdDesdeCelda === 'function') {
       var ymd = window.ymdDesdeCelda(v);
       if (ymd) return { m: ymd.m, d: ymd.d };
+      return null;
     }
     var s = String(v).trim();
     var m = s.match(/^(\d{1,2})[/\-.](\d{1,2})$/);
@@ -91,7 +92,7 @@
     cumples: {
       titulo: 'Cumpleaños de hoy', vista: 'view-usuarios',
       build: function () {
-        var hoy = new Date(), lista = [];
+        var hoy = typeof window.hoyArgentina === 'function' ? window.hoyArgentina() : new Date(), lista = [];
         usuarios().forEach(function (u) {
           var dm = dmCumple(u);
           if (dm && dm.m === hoy.getMonth() + 1 && dm.d === hoy.getDate()) lista.push(nombreDe(u));

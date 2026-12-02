@@ -351,18 +351,19 @@
 
   /* ---------- fechas y vigencia ---------- */
   function hoy(){
-    var d = new Date();
+    var d = typeof window.hoyArgentina === 'function' ? window.hoyArgentina() : new Date();
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
   }
   function aFecha(v){
     if (v==null || v==='') return null;
-    if (v instanceof Date){
-      if (isNaN(v.getTime())) return null;
-      return new Date(v.getFullYear(), v.getMonth(), v.getDate());
-    }
     if (typeof window.ymdDesdeCelda === 'function'){
       var ymd = window.ymdDesdeCelda(v);
       if (ymd) return new Date(ymd.y, ymd.m - 1, ymd.d);
+      return null;
+    }
+    if (v instanceof Date){
+      if (isNaN(v.getTime())) return null;
+      return new Date(v.getFullYear(), v.getMonth(), v.getDate());
     }
     if (typeof window.parseFechaU === 'function'){
       var p = window.parseFechaU(v);

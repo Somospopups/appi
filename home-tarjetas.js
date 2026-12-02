@@ -753,11 +753,11 @@
   }
 
   function tarjetaCumples(){
-    var hoy = new Date(), dia = hoy.getDate(), mes = hoy.getMonth() + 1;
+    var hoy = typeof window.hoyArgentina === 'function' ? window.hoyArgentina() : new Date(), dia = hoy.getDate(), mes = hoy.getMonth() + 1;
     var equipo = personasEquipo().filter(function(p){
-      if (!p || !p.cumple) return false;
-      var partes = String(p.cumple).split('-');
-      return partes.length >= 3 && parseInt(partes[1]) === mes && parseInt(partes[2]) === dia;
+      if (!p || !p.cumple || typeof window.ymdDesdeCelda !== 'function') return false;
+      var fecha = window.ymdDesdeCelda(p.cumple);
+      return !!fecha && fecha.m === mes && fecha.d === dia;
     });
     var clientes = [];
     try{

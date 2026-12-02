@@ -140,7 +140,7 @@ window.openStock=function(){
 <script src="./appi-dialog.js?v=618"></script>
 <script src="./appi-popup-effects.js?v=865"></script>
 <script src="./appi-notif.js?v=894"></script>
-<script src="./recordatorios-app.js?v=618"></script>
+<script src="./recordatorios-app.js?v=931"></script>
 <script src="./appi-onboarding.js?v=927"></script>
 <script src="./telefono.js?v=639"></script>
 <script src="./whatsapp-app.js?v=618"></script>
@@ -160,7 +160,7 @@ window.openStock=function(){
 <script src="./tarjetas-promos.js?v=618"></script>
 <script src="./usuarios-botones.js?v=639"></script>
 <script src="./mensajes-hielo.js?v=618"></script>
-<script src="./mensajes-usuarios.js?v=927"></script>
+<script src="./mensajes-usuarios.js?v=931"></script>
   <script src="./campus-preguntas.js?v=646"></script>
   <script src="./campus-psa.js?v=930"></script>
 <script src="./reactivacion.js?v=618"></script>
@@ -175,7 +175,7 @@ window.openStock=function(){
 <script src="./porque-vivo.js?v=618"></script>
 <script src="./home-limpio.js?v=618"></script>
 <script src="./reporte-bonos.js?v=633"></script>
-  <script src="./home-tarjetas.js?v=920"></script>
+  <script src="./home-tarjetas.js?v=931"></script>
   <script src="./appi-eventos.js?v=618"></script>
   <script src="./tu-mes.js?v=618"></script>
   <script src="./device-bridge.js?v=618"></script>
@@ -4784,7 +4784,7 @@ html body .lp-fab{
     <button class="ds-btn" data-ds="view-grabadora" onclick="openGrabadora()"><span>🎙️</span> Grabadora</button>
     <button class="ds-btn" data-ds="view-notas" onclick="showView('view-notas')"><span>📝</span> Notas Keep</button>
   </nav>
-  <div class="ds-foot">APPI · v930 · Segura</div>
+  <div class="ds-foot">APPI · v931 · Segura</div>
 </aside>
 <!-- Botón flotante para reabrir la barra (cuando está oculta) - oculto, reemplazado por nuevo -->
 <button class="ds-reopen" style="display:none !important" id="dsReopenBtn" onclick="toggleSidebar()" title="Abrir barra lateral" aria-label="Abrir barra lateral">☰</button>
@@ -8900,6 +8900,16 @@ function saveEquipoToStorage(){
 
 function padFecha2(n){ return String(n).padStart(2,'0'); }
 function ymdJoin(y,m,d){ return y+'-'+padFecha2(m)+'-'+padFecha2(d); }
+function fechaCalendarioValida(y,m,d){
+  if(!Number.isInteger(y)||y<100||!Number.isInteger(m)||!Number.isInteger(d)||m<1||m>12||d<1) return false;
+  const f=new Date(Date.UTC(y,m-1,d));
+  return f.getUTCFullYear()===y && f.getUTCMonth()===m-1 && f.getUTCDate()===d;
+}
+function hoyArgentina(){
+  try{const iso=window.appiFechaBA && window.appiFechaBA();const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);}catch(e){}
+  const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());
+}
+window.hoyArgentina=hoyArgentina;
 /* Día de calendario, sin hora ni zona: Excel, ISO o DD/MM. */
 function ymdDesdeCelda(v){
   if(v==null || v==='') return null;
@@ -8924,10 +8934,10 @@ function ymdDesdeCelda(v){
     const n=parseFloat(s);
     if(n>59 && n<2958466) return ymdDesdeCelda(n);
   }
-  let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  let m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/);
   if(m){
     const y=+m[1], mo=+m[2], d=+m[3];
-    if(mo>=1&&mo<=12&&d>=1&&d<=31) return {y,m:mo,d};
+    if(fechaCalendarioValida(y,mo,d)) return {y,m:mo,d};
     return null;
   }
   m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
@@ -8935,18 +8945,18 @@ function ymdDesdeCelda(v){
     // Argentina: el primero es el día, el segundo el mes. Nunca mes/día.
     let d=+m[1], mo=+m[2], y=+m[3];
     if(y<100) y+=(y>50?1900:2000);
-    if(mo>=1&&mo<=12&&d>=1&&d<=31) return {y,m:mo,d};
+    if(fechaCalendarioValida(y,mo,d)) return {y,m:mo,d};
   }
   m=s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
   if(m){
     let d=+m[1], mo=+m[2], y=+m[3];
     if(y<100) y+=(y>50?1900:2000);
-    if(mo>=1&&mo<=12&&d>=1&&d<=31) return {y,m:mo,d};
+    if(fechaCalendarioValida(y,mo,d)) return {y,m:mo,d};
   }
   m=s.match(/^(\d{1,2})[\/\-\.](\d{1,2})$/);
   if(m){
     let d=+m[1], mo=+m[2];
-    if(mo>=1&&mo<=12&&d>=1&&d<=31) return {y:2000,m:mo,d};
+    if(fechaCalendarioValida(2000,mo,d)) return {y:2000,m:mo,d};
   }
   const MESES={
     ene:1,enero:1,jan:1,january:1,
@@ -8962,60 +8972,39 @@ function ymdDesdeCelda(v){
     nov:11,noviembre:11,november:11,
     dic:12,diciembre:12,dec:12,december:12
   };
-  const nom=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  m=nom.match(/^(\d{1,2})[\s\/\.-]+([a-z]+)/);
+  const nom=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+de\s+/g,' ');
+  m=nom.match(/^(\d{1,2})[\s\/\.-]+([a-z]+)(?:[\s\/\.-]+(\d{2,4}))?$/);
   if(m){
-    const d=+m[1];
-    const mo=MESES[m[2]]||MESES[m[2].slice(0,3)];
-    if(mo&&d>=1&&d<=31) return {y:2000,m:mo,d};
+    const d=+m[1], mo=MESES[m[2]];
+    let y=m[3]?+m[3]:2000; if(y<100) y+=(y>50?1900:2000);
+    if(mo&&fechaCalendarioValida(y,mo,d)) return {y,m:mo,d};
+    return null;
   }
-  m=nom.match(/^([a-z]+)[\s\/\.-]+(\d{1,2})/);
+  m=nom.match(/^([a-z]+)[\s\/\.-]+(\d{1,2})(?:[\s\/\.-]+(\d{2,4}))?$/);
   if(m){
-    const d=+m[2];
-    const mo=MESES[m[1]]||MESES[m[1].slice(0,3)];
-    if(mo&&d>=1&&d<=31) return {y:2000,m:mo,d};
+    const d=+m[2], mo=MESES[m[1]];
+    let y=m[3]?+m[3]:2000; if(y<100) y+=(y>50?1900:2000);
+    if(mo&&fechaCalendarioValida(y,mo,d)) return {y,m:mo,d};
+    return null;
   }
   return null;
 }
 window.ymdDesdeCelda=ymdDesdeCelda;
-function parseExcelDate(v){
-  if(!v && v !== 0) return '';
+// Cuando PSA solo informa día y mes, no inventamos el año de nacimiento.
+function cumpleSinAnio(v){
+  if(typeof v !== 'string') return false;
+  const texto=v.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+de\s+/g,' ');
+  return /^(?:\d{1,2}[\/\-.]\d{1,2}|\d{1,2}[\s\/\.-]+[a-z]+|[a-z]+[\s\/\.-]+\d{1,2})$/.test(texto);
+}
+function parseCumpleCelda(v){
   const ymd=ymdDesdeCelda(v);
-  if(ymd) return ymdJoin(ymd.y,ymd.m,ymd.d);
-  const s = (''+v).trim();
-  if(!s) return '';
-  
-  // Formato: DD-MMM (ej: "7-May", "26-Ene", "9-Dic")
-  const MESES_ES = {
-    'ene':'01','feb':'02','mar':'03','abr':'04','may':'05','jun':'06',
-    'jul':'07','ago':'08','sep':'09','set':'09','oct':'10','nov':'11','dic':'12',
-    'enero':'01','febrero':'02','marzo':'03','abril':'04','mayo':'05','junio':'06',
-    'julio':'07','agosto':'08','septiembre':'09','setiembre':'09','octubre':'10','noviembre':'11','diciembre':'12'
-  };
-  const mMonth = s.match(/^(\d{1,2})[\s\-\/]+([a-záéíóúñ]+)(?:[\s\-\/]+(\d{2,4}))?$/i);
-  if(mMonth){
-    const dia = mMonth[1].padStart(2,'0');
-    const mesTxt = mMonth[2].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').substring(0, mMonth[2].length);
-    const mesNum = MESES_ES[mesTxt] || MESES_ES[mesTxt.substring(0,3)];
-    if(mesNum){
-      let anio = mMonth[3] || '2000';
-      if(anio.length === 2) anio = (parseInt(anio) > 50 ? '19' : '20') + anio;
-      return `${anio}-${mesNum}-${dia}`;
-    }
-  }
-  
-  // Formato: DD/MM/YYYY o DD-MM-YYYY
-  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-  if(m){
-    let d = m[1].padStart(2,'0'), mo = m[2].padStart(2,'0'), y = m[3];
-    if(y.length === 2) y = '20' + y;
-    return `${y}-${mo}-${d}`;
-  }
-  
-  // Formato: YYYY-MM-DD (ya está bien)
-  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  
-  return s;
+  if(!ymd) return v==null ? '' : String(v).trim();
+  return cumpleSinAnio(v) ? padFecha2(ymd.d)+'/'+padFecha2(ymd.m) : ymdJoin(ymd.y,ymd.m,ymd.d);
+}
+function parseExcelDate(v){
+  if(v==null || v==='') return '';
+  const ymd=ymdDesdeCelda(v);
+  return ymd ? ymdJoin(ymd.y,ymd.m,ymd.d) : String(v).trim();
 }
 function parseNombreCodigo(cell){
   const s = (cell||'').toString().trim();
@@ -9212,7 +9201,7 @@ function procesarExcel(rows){
     m2: findCol(['2°mes','2º mes','2 mes ant','2mes','2° mes','2º.mes']),
     m3: findCol(['3°mes','3º mes','3 mes ant','3mes','3° mes','3º.mes']),
     alta: findCol(['alta']),
-    cumple: findCol(['cumple']),
+    cumple: findCol(['cumple','nacimiento','f. nac','f nac']),
     email: findCol(['correo','email','mail'])
   };
 
@@ -9243,7 +9232,7 @@ function procesarExcel(rows){
   if(idx.m2 < 0) idx.m2 = idx.nombre + 6;
   if(idx.m3 < 0) idx.m3 = idx.nombre + 7;
   if(idx.alta < 0) idx.alta = idx.nombre + 8;
-  if(idx.cumple < 0) idx.cumple = idx.nombre + 9;
+  // Sin columna de cumpleaños identificada no se adivina por posición.
   if(idx.email < 0) idx.email = idx.nombre + 10;
 
   console.log('📍 Índices detectados:', idx);
@@ -9281,7 +9270,7 @@ function procesarExcel(rows){
       m2: parsePB(r[idx.m2]),
       m3: parsePB(r[idx.m3]),
       alta: parseExcelDate(r[idx.alta]),
-      cumple: parseExcelDate(r[idx.cumple]),
+      cumple: idx.cumple >= 0 ? parseCumpleCelda(r[idx.cumple]) : '',
       email: (r[idx.email]||'').toString().trim(),
       hijos: []
     };
@@ -9930,17 +9919,11 @@ function renderEquipoDashboard(){
     // Top según el modo seleccionado
   // v912: incluye al titular (su fila no viene en la Línea Descendente).
   const top10 = rankingEquipoTop(equipoTopMode);
-  const hoy = new Date();
+  const hoy = hoyArgentina();
   const bdayMes = personas.filter(p => {
-    if(!p.cumple) return false;
-    const parts = p.cumple.split('-');
-    if(parts.length < 2) return false;
-    return parseInt(parts[1]) === (hoy.getMonth() + 1);
-  }).sort((a,b)=>{
-    const da = parseInt((a.cumple||'').split('-')[2]) || 0;
-    const db = parseInt((b.cumple||'').split('-')[2]) || 0;
-    return da - db;
-  });
+    const fecha=ymdDesdeCelda(p.cumple);
+    return fecha && fecha.m === hoy.getMonth()+1;
+  }).sort((a,b)=>ymdDesdeCelda(a.cumple).d-ymdDesdeCelda(b.cumple).d);
 
   let html = `
     <div class="stats-grid">
@@ -10052,13 +10035,13 @@ ${(function(){
       const hoyDia = hoy.getDate();
       const hoyMes = hoy.getMonth() + 1;
       const cumplenHoy = bdayMes.filter(p => {
-        const parts = (p.cumple||'').split('-');
-        return parts.length >= 3 && parseInt(parts[2]) === hoyDia && parseInt(parts[1]) === hoyMes;
+        const fecha=ymdDesdeCelda(p.cumple);
+        return !!fecha && fecha.d === hoyDia && fecha.m === hoyMes;
       });
       
       const renderBdayItem = (p) => {
-        const parts = (p.cumple||'').split('-');
-        const dia = parts[2] || '?';
+        const fecha=ymdDesdeCelda(p.cumple);
+        const dia = fecha ? padFecha2(fecha.d) : '?';
         const tels = parseTelefonos(p.tel);
         let btnWa = '';
         if(tels.length === 1){
@@ -10819,12 +10802,9 @@ function openPersonaModal(p){
     <div class="pm-row"><span class="pm-lbl">Alta</span><span class="pm-val">${p.alta || '—'}</span></div>
     <div class="pm-row"><span class="pm-lbl">Cumpleaños</span><span class="pm-val">${(function(){
   if(!p.cumple) return '—';
-  const parts = p.cumple.split('-');
-  if(parts.length < 3) return p.cumple;
-  const dia = parseInt(parts[2]);
-  const mes = parseInt(parts[1]);
-  if(isNaN(dia) || isNaN(mes)) return p.cumple;
-  return `${dia} de ${MONTHS[mes-1]}`;
+  const fecha=ymdDesdeCelda(p.cumple);
+  if(!fecha) return escapeXml(String(p.cumple)) + ' (fecha no reconocida)';
+  return `${fecha.d} de ${MONTHS[fecha.m-1]}`;
 })()}</span></div>
     <div class="pm-row"><span class="pm-lbl">Email</span><span class="pm-val" style="font-size:11px">${escapeXml(p.email||'—')}</span></div>
     <div class="pm-row" style="cursor:pointer" onclick="mostrarDescendenciaById(${p.id})" title="Tocar para ver la descendencia"><span class="pm-lbl">Descendientes <span style="font-size:9px;opacity:.7">(ver ▸)</span></span><span class="pm-val">${totalHijos}</span></div>
@@ -14651,8 +14631,8 @@ function cerrarToolsMenu(){
   // con archivos viejos en pantalla.
   if ('serviceWorker' in navigator) {
     (async () => {
-    const swVersion='930';
-    const CACHE_NAME='appi-v930-identidad-titular';
+    const swVersion='931';
+    const CACHE_NAME='appi-v931-cumpleanos';
       const _hv=document.getElementById('homeAppVer');
       if(_hv) _hv.textContent=' · '+swVersion;
       try{ document.querySelectorAll('.ds-foot').forEach(function(el){ el.textContent='APPI · v'+swVersion+' · Segura'; }); }catch(e){}
@@ -17303,10 +17283,10 @@ function fechaDeCeldaU(v){
   const corto=String(v).trim().match(/^(\d{1,2})[\/\-](\d{1,2})$/);
   if(corto){
     const d=Number(corto[1]),m=Number(corto[2]);
-    if(d>=1&&d<=31&&m>=1&&m<=12) return padFecha2(d)+'/'+padFecha2(m);
+    if(fechaCalendarioValida(2000,m,d)) return padFecha2(d)+'/'+padFecha2(m);
   }
   const ymd=typeof ymdDesdeCelda==='function' ? ymdDesdeCelda(v) : null;
-  if(ymd) return padFecha2(ymd.d)+'/'+padFecha2(ymd.m)+'/'+ymd.y;
+  if(ymd) return padFecha2(ymd.d)+'/'+padFecha2(ymd.m)+(cumpleSinAnio(v)?'':'/'+ymd.y);
   return String(v).trim();
 }
 function estadoVencU(fecha){
@@ -18526,7 +18506,7 @@ function mostrarDashboardU(){
   aplicarFiltrosU();
 }
 function cumplesDelMesU(){
-  const mes=new Date().getMonth()+1;
+  const mes=hoyArgentina().getMonth()+1;
   const seen=new Set();
   const out=[];
   (usuariosU||[]).forEach(u=>{
@@ -18562,11 +18542,11 @@ function cerrarCumplesUsuarios(){
 }
 function abrirCumplesUsuarios(){
   const ov=overlayCumplesU();
-  const mes=new Date().getMonth();
+  const mes=hoyArgentina().getMonth();
   const meses=(typeof MONTHS!=='undefined'?MONTHS:['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']);
   const cortos=(typeof MONTHS_SHORT!=='undefined'?MONTHS_SHORT:['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC']);
   const lista=cumplesDelMesU();
-  const hoy=new Date().getDate();
+  const hoy=hoyArgentina().getDate();
   ov.querySelector('#ucTitulo').textContent='Cumpleaños de '+meses[mes];
   ov.querySelector('#ucSub').textContent=lista.length?(lista.length===1?'1 usuario este mes':lista.length+' usuarios este mes'):'Nadie cumple este mes';
   const cuerpo=ov.querySelector('#ucCuerpo');
