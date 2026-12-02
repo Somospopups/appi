@@ -554,9 +554,10 @@ test('el contactado no desaparece: queda marcado ✓ y la franja dura todo el d�
   // La franja no se achica: la acción hecha queda a la vista con su ✓.
   await expect(page.locator('#muHoy')).toContainText('Hoy 1 / 10');
   await expect(page.locator('#muHoy .mu-hoy-res')).toContainText('✓ 1');
-  // El motivo completado deja de ser un botón: ya no hay nada para abrir ahí.
-  await expect(page.locator('[data-mu-hoy="cumple"]')).toHaveCount(0);
-  await expect(page.locator('.mu-hoy-item.done')).toContainText('completado');
+  // Puede volver a abrir el grupo ya completado y consultar la marca.
+  await expect(page.locator('[data-mu-hoy="cumple"]')).toContainText('completado');
+  await page.locator('[data-mu-hoy="cumple"]').click();
+  await expect(page.locator('.mu-marca-actual')).toContainText('Marcada como hecha');
 });
 
 test('la ✗ registra que no se hizo y obliga a dejar constancia: no hay saltear', async ({ page }) => {
@@ -966,15 +967,19 @@ test('v913: marcar acciones comerciales suma al partido de diez y persiste', asy
   await expect(hoy).toContainText('Hoy 0 / 10');
   const ids = await page.evaluate(() => window.APPIMensajes.accionesRelleno().slice(0,2).map(a => a.id));
   await page.locator(`[data-mu-acc="${ids[0]}"]`).click();
+  await expect(hoy).toContainText('Hoy 0 / 10');
+  await page.locator('#muAccMarcar').click();
   await page.locator(`[data-mu-acc="${ids[1]}"]`).click();
+  await page.locator('#muAccMarcar').click();
   await expect(hoy).toContainText('Hoy 2 / 10');
   const p = await page.evaluate(() => window.APPIMensajes.partidoHoy());
   expect(p).toMatchObject({ total:10, hechas:2, hay:true, ganado:false });
   const mapa = await page.evaluate(() => window.APPIMensajes.resumenAcc().map);
   expect(mapa[ids[0]]).toBe(true);
   expect(mapa[ids[1]]).toBe(true);
-  // Desmarcar resta.
+  // Desmarcar resta sólo tras confirmarlo.
   await page.locator(`[data-mu-acc="${ids[0]}"]`).click();
+  await page.locator('#muAccMarcar').click();
   await expect(hoy).toContainText('Hoy 1 / 10');
 });
 
@@ -1236,4 +1241,62 @@ test('la firma se guarda en Mi cuenta y sale en el hielo', async ({ page }) => {
   }));
   expect(r.guardada).toBe('Juanchi');
   expect(r.hielo).toContain('Juanchi');
+});
+
+
+test('v925: abrir presupuesto muestra registros sin afirmar que están pendientes y no marca', async ({ page }) => {
+  await entrar(page, [{ id:1, usuario:'TEST, ANA', telf:'3515551001', fCompra:ddmmyyyy(-20), fVence:dias(300), estado:'vigente' }]);
+  await page.evaluate((id) => {
+    const d = new Date(); const day = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const key = 'appi_acciones_v1_' + id; const obj = JSON.parse(localStorage.getItem(key) || '{}');
+    obj.dias = obj.dias || {}; obj.dias[day] = obj.dias[day] || { marcas:{} }; obj.dias[day].relleno = ['presupuesto','posventa'];
+    localStorage.setItem(key, JSON.stringify(obj));
+    localStorage.setItem('appi_progreso_v1_' + id, JSON.stringify({events:{x:{type:'presupuesto',at:'2026-12-01T15:00:00Z',meta:{para:'Ana Prueba',total:12345}}}}));
+    window.APPIMensajes.pintarHoy();
+  }, USER_ID);
+  const tarea = page.locator('[data-mu-acc="presupuesto"]');
+  await tarea.click();
+  await expect(page.locator('#muCuerpo')).toContainText('Ana Prueba');
+  await expect(page.locator('#muCuerpo')).toContainText('no registra si siguen pendientes');
+  expect(await page.evaluate(() => window.APPIMensajes.resumenAcc().map.presupuesto)).toBe(false);
+  await page.locator('#muAccCerrar').click();
+  await tarea.click(); await page.locator('#muAccMarcar').click();
+  expect(await page.evaluate(() => window.APPIMensajes.resumenAcc().map.presupuesto)).toBe(true);
+  await page.reload({waitUntil:'networkidle'});
+  expect(await page.evaluate(() => window.APPIMensajes.resumenAcc().map.presupuesto)).toBe(true);
+  await page.evaluate(() => window.showView('view-usuarios'));
+  await page.locator('[data-mu-acc="presupuesto"]').click();
+  await page.locator('#muAccMarcar').click();
+  expect(await page.evaluate(() => window.APPIMensajes.resumenAcc().map.presupuesto)).toBe(false);
+});
+
+test('v925: posventa muestra usuarios reales y aclara que no identifica seguimiento reciente', async ({ page }) => {
+  await entrar(page, [{ id: 1, usuario:'PEREZ, ANA', telf:'3515551001', producto:'PSA VERO', fCompra:ddmmyyyy(-20), fVence:dias(300), estado:'vigente' }]);
+  await page.evaluate((id) => {
+    const d = new Date(); const day = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const key='appi_acciones_v1_'+id, obj=JSON.parse(localStorage.getItem(key)||'{}');
+    obj.dias[day].relleno=['posventa']; localStorage.setItem(key,JSON.stringify(obj)); window.APPIMensajes.pintarHoy();
+  }, USER_ID);
+  await page.locator('[data-mu-acc="posventa"]').click();
+  await expect(page.locator('#muCuerpo')).toContainText('PEREZ, ANA');
+  await expect(page.locator('#muCuerpo')).toContainText('No se puede determinar automáticamente');
+  await expect(page.locator('#muAccDestino')).toBeVisible();
+  expect(await page.evaluate(() => window.APPIMensajes.resumenAcc().map.posventa)).toBe(false);
+});
+
+test('v925: detalle móvil oscuro sin registros informa la limitación sin marcar', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await entrar(page, [{ id:1, usuario:'TEST, ANA', telf:'3515551001', fCompra:ddmmyyyy(-20), fVence:dias(300), estado:'vigente' }]);
+  await page.evaluate(id => {
+    document.body.classList.add('dark');
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const key='appi_acciones_v1_'+id, obj=JSON.parse(localStorage.getItem(key)||'{}');
+    obj.dias[day].relleno=['presupuesto']; localStorage.setItem(key,JSON.stringify(obj));
+    localStorage.removeItem('appi_progreso_v1_'+id); window.APPIMensajes.pintarHoy();
+  }, USER_ID);
+  await page.locator('[data-mu-acc="presupuesto"]').click();
+  await expect(page.locator('#muCuerpo')).toContainText('no puede identificar uno pendiente');
+  await expect(page.locator('#muAccMarcar')).toBeVisible();
+  await page.locator('#muAccCerrar').click();
+  expect(await page.evaluate(() => window.APPIMensajes.resumenAcc().map.presupuesto)).toBe(false);
 });

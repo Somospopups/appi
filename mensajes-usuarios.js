@@ -1223,20 +1223,19 @@
           raHtml += '<button type="button" class="mu-hoy-item done" data-mu-acc="' + a.id + '">' +
             '<span class="mu-hoy-n">' + a.ico + '</span>' +
             '<span class="mu-hoy-txt"><span style="font-weight:700">' + esc(a.txt) + ' · hecha</span></span>' +
-            '<span class="mu-hoy-est"><i class="ok">✓</i></span><span class="mu-hoy-go">✓</span></button>';
+            '<span class="mu-hoy-est"><i class="ok">✓</i></span><span class="mu-hoy-go">›</span></button>';
         } else {
           raHtml += '<button type="button" class="mu-hoy-item" data-mu-acc="' + a.id + '">' +
             '<span class="mu-hoy-n">' + a.ico + '</span>' +
             '<span class="mu-hoy-txt"><span style="font-weight:700">' + esc(a.txt) + '</span></span>' +
-            '<span class="mu-hoy-est"></span><span class="mu-hoy-go">✓</span></button>';
+            '<span class="mu-hoy-est"></span><span class="mu-hoy-go">›</span></button>';
         }
       });
       raHtml += '</div>';
       host.innerHTML = raHtml;
       host.querySelectorAll('[data-mu-acc]').forEach(function(b){
         b.onclick = function(){
-          toggleAccionDia(b.getAttribute('data-mu-acc'));
-          try{ pintarHoy(); }catch(e){}
+          abrirAccionDia(b.getAttribute('data-mu-acc'));
         };
       });
       return;
@@ -1278,13 +1277,13 @@
           '</span>' + fechaHTML + '</span>' +
           estado + '<span class="mu-hoy-go">›</span></button>';
       } else {
-        html += '<div class="mu-hoy-item done">' +
+        html += '<button type="button" class="mu-hoy-item done" data-mu-hoy="' + esc(g.motivo.id) + '">' +
           '<span class="mu-hoy-n">' + g.motivo.icono + '</span>' +
           '<span class="mu-hoy-txt"><span style="display:flex;justify-content:space-between;align-items:center;font-weight:700">' +
             '<span>' + esc(g.motivo.nombre || '') + ' · completado</span>' +
             '<span>' + g.gente.length + '</span>' +
           '</span>' + fechaHTML + '</span>' +
-          estado + '<span class="mu-hoy-go">✓</span></div>';
+          estado + '<span class="mu-hoy-go">›</span></button>';
       }
     });
     accHoy.acciones.forEach(function(a){
@@ -1292,12 +1291,12 @@
         html += '<button type="button" class="mu-hoy-item done" data-mu-acc="' + a.id + '">' +
           '<span class="mu-hoy-n">' + a.ico + '</span>' +
           '<span class="mu-hoy-txt"><span style="font-weight:700">' + esc(a.txt) + ' · hecha</span></span>' +
-          '<span class="mu-hoy-est"><i class="ok">✓</i></span><span class="mu-hoy-go">✓</span></button>';
+          '<span class="mu-hoy-est"><i class="ok">✓</i></span><span class="mu-hoy-go">›</span></button>';
       } else {
         html += '<button type="button" class="mu-hoy-item" data-mu-acc="' + a.id + '">' +
           '<span class="mu-hoy-n">' + a.ico + '</span>' +
           '<span class="mu-hoy-txt"><span style="font-weight:700">' + esc(a.txt) + '</span></span>' +
-          '<span class="mu-hoy-est"></span><span class="mu-hoy-go">✓</span></button>';
+          '<span class="mu-hoy-est"></span><span class="mu-hoy-go">›</span></button>';
       }
     });
     html += '</div>';
@@ -1307,8 +1306,7 @@
     });
     host.querySelectorAll('[data-mu-acc]').forEach(function(b){
       b.onclick = function(){
-        toggleAccionDia(b.getAttribute('data-mu-acc'));
-        try{ pintarHoy(); }catch(e){}
+        abrirAccionDia(b.getAttribute('data-mu-acc'));
       };
     });
   }
@@ -1320,17 +1318,96 @@
     }
   }, 60000);
 
+  /* Las acciones comerciales son sugerencias: abrirlas nunca las completa.
+     Sólo se muestran registros existentes, sin inferir que estén pendientes. */
+  var GUIAS_ACCION = {
+    llamadas:'Elegí tres personas y conversá sobre sus necesidades. Registrá el resultado de cada llamada.',
+    referidos:'Elegí clientes satisfechos y preguntales si quieren recomendarte a alguien.',
+    demo:'Elegí una persona interesada y ofrecé o coordiná una demostración.',
+    negocio:'Elegí una persona y conversá sobre la oportunidad de negocio.',
+    stock:'Revisá las entregas acordadas y los productos disponibles en tu stock.',
+    panel:'Revisá el próximo contacto y acordá un paso concreto con la persona.',
+    margarita:'Sumá tres nombres a los círculos de Mi Margarita.',
+    encuesta:'Elegí una persona y compartile tu encuesta.',
+    reactivacion:'Revisá un contacto con el que hace tiempo no hablás y decidí cómo retomarlo.',
+    agenda:'Elegí y anotá tres prioridades para mañana.',
+    presupuesto:'Revisá un presupuesto enviado, confirmá si requiere seguimiento y contactá a la persona.',
+    posventa:'Elegí un usuario, consultale cómo le va con el equipo y registrá cualquier necesidad.',
+    contenido:'Elegí información útil sobre agua segura y compartila con tus contactos.',
+    campus:'Elegí un contenido del Campus PSA y completalo.',
+    objetivo:'Consultá tu objetivo mensual y definí un próximo paso concreto.',
+    equipo:'Elegí un integrante del equipo y ofrecé acompañamiento.',
+    testimonio:'Pedile a un cliente satisfecho permiso para compartir su experiencia.',
+    invitacion:'Elegí una persona e invitala a conocer una demostración.',
+    orden:'Revisá y actualizá las notas de tres contactos.',
+    entrega:'Revisá con la persona la fecha y los detalles de la próxima entrega o instalación.'
+  };
+  function datosAccionDia(id){
+    var filas = [], mensaje = '', vista = '', boton = '';
+    if (id === 'presupuesto'){
+      var eventos = {};
+      try{ eventos = JSON.parse(localStorage.getItem('appi_progreso_v1_' + uid()) || '{}').events || {}; }catch(e){}
+      Object.keys(eventos).map(function(k){ return eventos[k]; }).filter(function(e){ return e && e.type === 'presupuesto'; })
+        .sort(function(a,b){ return String(b.at || '').localeCompare(String(a.at || '')); }).slice(0,5).forEach(function(e){
+          var meta = e.meta || {}, fecha = e.at ? new Date(e.at) : null;
+          filas.push((meta.para || 'Sin destinatario') + (fecha && !isNaN(fecha.getTime()) ? ' · ' + fmtFecha(fecha) : '') + (Number(meta.total) ? ' · $' + Number(meta.total).toLocaleString('es-AR') : ''));
+        });
+      mensaje = filas.length ? 'Presupuestos generados recientemente en Appi. La app no registra si siguen pendientes: confirmalo antes de contactar.' : 'No hay presupuestos generados registrados. La app no puede identificar uno pendiente.';
+      boton = 'Abrir lista de precios'; vista = 'lista';
+    } else if (id === 'posventa'){
+      listaUsuarios().slice(0,5).forEach(function(u){ filas.push(String(u.usuario || u.nombre || 'Usuario') + (u.producto ? ' · ' + u.producto : '')); });
+      mensaje = filas.length ? 'Usuarios registrados en Mi PSA. No se puede determinar automáticamente cuál necesita una posventa reciente; elegí y verificá.' : 'No hay usuarios disponibles en Mi PSA para mostrar.';
+      boton = 'Ver usuarios'; vista = 'view-usuarios';
+    } else if (['panel','reactivacion','orden','llamadas','demo','invitacion','referidos','testimonio','negocio'].indexOf(id) >= 0){
+      var contactos = window.APPIGestion && window.APPIGestion.state && window.APPIGestion.state.contacts || [];
+      if (!Array.isArray(contactos)) contactos = [];
+      contactos.filter(function(c){ return c && c.nombre && !/^(convertido|descartado)$/i.test(String(c.estado || '')); }).slice(0,5).forEach(function(c){
+        filas.push(String(c.nombre) + (c.proximo_contacto || c.proximo || c.fechaSeguimiento ? ' · Próximo contacto: ' + (c.proximo_contacto || c.proximo || c.fechaSeguimiento) : ''));
+      });
+      mensaje = filas.length ? 'Contactos registrados en tu Panel. Son opciones para revisar, no tareas asignadas automáticamente.' : 'No hay contactos disponibles en el Panel para mostrar.';
+      boton = 'Abrir Panel de Contactos'; vista = 'view-gestion';
+    } else {
+      mensaje = 'Esta es una sugerencia general; no tiene una persona o registro asignado.';
+      var destinos = {margarita:['view-margarita','Abrir Mi Margarita'], encuesta:['view-encuesta','Abrir Mi Encuesta'], campus:['view-campus','Abrir Campus PSA'], objetivo:['view-tumes','Ver Mi mes'], stock:['view-stock','Ver stock'], entrega:['view-stock','Ver stock']};
+      if (destinos[id]){ vista = destinos[id][0]; boton = destinos[id][1]; }
+    }
+    return { filas:filas, mensaje:mensaje, vista:vista, boton:boton };
+  }
+  function abrirAccionDia(id){
+    var a = accionDiaPorId(id); if (!a) return;
+    var estado = !!diaHoyRef().dia.acc[id], datos = datosAccionDia(id), ov = overlay();
+    ov.querySelector('#muTitulo').textContent = a.ico + ' ' + a.txt;
+    ov.querySelector('#muSub').textContent = 'Acción comercial del día';
+    var cuerpo = ov.querySelector('#muCuerpo');
+    cuerpo.innerHTML = '<div class="mu-ayuda"><b>¿Qué puedo hacer?</b><br>' + esc(GUIAS_ACCION[id] || 'Elegí un próximo paso y realizalo.') + '</div>' +
+      '<div class="mu-caja"><b>Datos relacionados</b><p>' + esc(datos.mensaje) + '</p>' +
+      (datos.filas.length ? '<ul>' + datos.filas.map(function(f){ return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
+      '<div class="mu-acciones">' + (datos.vista ? '<button type="button" class="mu-sec mu-grande" id="muAccDestino">' + esc(datos.boton) + '</button>' : '') +
+      '<button type="button" class="mu-marca ok" id="muAccMarcar">' + (estado ? 'Desmarcar: no está hecha' : '✓ Marcar como hecha') + '</button>' +
+      '<button type="button" class="mu-sec" id="muAccCerrar">Cerrar sin cambiar</button></div>';
+    cuerpo.querySelector('#muAccMarcar').onclick = function(){ toggleAccionDia(id); cerrar(); pintarHoy(); };
+    cuerpo.querySelector('#muAccCerrar').onclick = cerrar;
+    var destino = cuerpo.querySelector('#muAccDestino');
+    if (destino) destino.onclick = function(){
+      cerrar();
+      if (datos.vista === 'lista' && typeof window.abrirLista === 'function') window.abrirLista();
+      else if (datos.vista !== 'lista' && typeof window.showView === 'function') window.showView(datos.vista);
+    };
+    ov.classList.add('open');
+  }
+
   /* ---------- fila de trabajo ---------- */
   /* Un cliente por vez: se manda y pasa al siguiente. WhatsApp no deja enviar
      en lote desde la web, así que lo que se puede ahorrar son los toques. */
   var fila = null;
 
   function abrirFila(motivoId){
-    var grupos = pendientes();
+    var grupos = deHoy();
     var g = null;
     grupos.forEach(function(x){ if (x.motivo.id === motivoId) g = x; });
     if (!g) { pintarHoy(); return; }
-    fila = { motivo: g.motivo, gente: g.gente.slice(), i: 0, textoActual: null };
+    var pendientesGrupo = g.gente.filter(function(u){ return !marcaDe(g.motivo.id, u); });
+    fila = { motivo: g.motivo, gente: (pendientesGrupo.length ? pendientesGrupo : g.gente).slice(), i: 0, textoActual: null };
     pintarFila();
   }
   function abrirFilaUsuario(motivoId, u){
@@ -1584,7 +1661,8 @@
       '.mu-item .mu-go{color:#3d63c9;font-size:17px;font-weight:900}',
       '.mu-edit{border:0;border-radius:9px;background:rgba(91,141,239,.11);color:#3d63c9;font:inherit;font-size:11px;font-weight:850;padding:7px 10px;cursor:pointer}',
       '.mu-edit:hover{background:rgba(91,141,239,.2)}',
-      '.mu-caja{margin-top:14px}',
+      '.mu-caja{margin-top:14px;line-height:1.5;color:#3a3a48;font-size:13px}',
+      'body.dark .mu-caja{color:#f2f2f7}',
       '.mu-caja textarea{width:100%;min-height:190px;padding:12px 13px;border:1px solid rgba(80,90,130,.16);border-radius:14px;',
       'background:rgba(255,255,255,.94);color:#292938;font:inherit;font-size:13px;line-height:1.5;resize:vertical;box-sizing:border-box}',
       '.mu-caja textarea:focus{outline:none;border-color:#5b8def;box-shadow:0 0 0 3px rgba(91,141,239,.12)}',
@@ -1637,7 +1715,7 @@
       '.mu-hoy-res i.ok,.mu-hoy-est i.ok{background:rgba(58,208,164,.16);color:#178a6c}',
       '.mu-hoy-res i.no,.mu-hoy-est i.no{background:rgba(255,107,107,.14);color:#c0392b}',
       '.mu-hoy-est{display:inline-flex;gap:4px}',
-      '.mu-hoy-item.done{opacity:.72;cursor:default;grid-template-columns:auto minmax(0,1fr) auto auto}',
+      '.mu-hoy-item.done{opacity:.85;cursor:pointer;grid-template-columns:auto minmax(0,1fr) auto auto}',
       '.mu-hoy-item.done .mu-hoy-go{color:#178a6c}',
       '.mu-hoy-item:not(.done){grid-template-columns:auto minmax(0,1fr) auto auto}',
       'body.dark .mu-marca.ok{background:rgba(58,208,164,.18)}',

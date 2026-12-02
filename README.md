@@ -1,5 +1,12 @@
 # APPI
 
+## v925 · Detalle de las acciones del día
+
+- Las acciones comerciales se abren con una guía, datos disponibles y un botón separado para marcar o desmarcar. Abrir o cerrar no cambia el progreso.
+- Se muestran presupuestos registrados, usuarios o contactos cuando están disponibles, sin afirmar que tengan seguimiento pendiente; no se inventan registros.
+- Los grupos de usuarios completados pueden volver a abrirse para consultar o corregir marcas.
+- Versión **v925 · Segura**, caché `appi-v925-detalle-jornada`.
+
 ## v924 · Presentación de negocio y piezas con estilo APPI
 
 - Herramientas incorpora «Presentación de negocio», que abre el enlace compartido en Canva en una pestaña nueva.
