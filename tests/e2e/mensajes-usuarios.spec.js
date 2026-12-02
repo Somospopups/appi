@@ -1300,3 +1300,67 @@ test('v925: detalle móvil oscuro sin registros informa la limitación sin marca
   await page.locator('#muAccCerrar').click();
   expect(await page.evaluate(() => window.APPIMensajes.resumenAcc().map.presupuesto)).toBe(false);
 });
+
+test('v926: historial guarda foto, resultado y nota y permite consultar días anteriores', async ({ page }) => {
+  await entrar(page, [{id:1, usuario:'PEREZ, ANA', telf:'3515551001', producto:'PSA ORIGINAL', fCompra:ddmmyyyy(-20), fVence:dias(300), estado:'vigente'}]);
+  await page.evaluate((id) => {
+    const d=new Date(), day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const k='appi_acciones_v1_'+id, obj=JSON.parse(localStorage.getItem(k));
+    obj.dias[day].relleno=['presupuesto','posventa'];
+    obj.dias['2025-01-01']={lista:[{m:'retro',mot:'Mantenimiento',n:'HISTORICO, JUAN',t:'543515551111'}],marcas:{'retro:543515551111':{e:'no_hecha'}},relleno:['demo'],acc:{demo:true}};
+    localStorage.setItem(k,JSON.stringify(obj)); window.APPIMensajes.pintarHoy();
+  }, USER_ID);
+  await page.locator('[data-mu-acc="presupuesto"]').click();
+  await page.locator('#muContacto').selectOption('si');
+  await page.locator('#muNota').fill('Llamé a Ana; quedamos en hablar el viernes.');
+  await page.locator('#muGuardarNota').click();
+  await expect(page.locator('#muNotaEstado')).toContainText('guardada');
+  await page.locator('#muAccNo').click();
+  await expect(page.locator('[data-mu-acc="presupuesto"]')).toContainText('no realizada');
+  await page.locator('[data-mu-hist]').click();
+  await expect(page.locator('[data-hist-i]')).toHaveCount(10);
+  await expect(page.locator('#muCuerpo')).toContainText('No realizada');
+  await page.locator('[data-hist-i]').filter({hasText:'presupuesto'}).click();
+  await expect(page.locator('#muNota')).toHaveValue('Llamé a Ana; quedamos en hablar el viernes.');
+  await expect(page.locator('#muContacto')).toHaveValue('si');
+  await expect(page.locator('#muSub')).toContainText('No realizada');
+  await page.locator('#muVolverHist').click();
+  await page.locator('#muHistFecha').selectOption('2025-01-01');
+  await page.locator('[data-hist-i]').filter({hasText:'HISTORICO, JUAN'}).click();
+  await expect(page.locator('#muCuerpo')).toContainText('Registro anterior');
+  await expect(page.locator('#muSub')).toContainText('No realizada');
+  await page.locator('#muVolverHist').click();
+  await expect(page.locator('#muCuerpo')).toContainText('Hecha');
+  await page.reload({waitUntil:'networkidle'});
+  await page.evaluate(() => window.showView('view-usuarios'));
+  await page.locator('[data-mu-hist]').click();
+  await page.locator('[data-hist-i]').filter({hasText:'presupuesto'}).click();
+  await expect(page.locator('#muNota')).toHaveValue('Llamé a Ana; quedamos en hablar el viernes.');
+  await expect(page.locator('#muContacto')).toHaveValue('si');
+});
+
+test('v926: sincronización conserva fotos y notas y respeta correcciones recientes', async ({ page }) => {
+  await page.goto('/index.html');
+  const r=await page.evaluate(() => {
+    const left={dias:{'2026-12-01':{relleno:['demo'],acc:{demo:true},accEstado:{demo:{e:'hecha',at:'2026-12-01T10:00:00Z'}},fotos:{'acc:demo':{titulo:'Demostración original'}},notas:{'acc:demo':{texto:'vieja',at:'2026-12-01T10:00:00Z'}}}}};
+    const right={dias:{'2026-12-01':{relleno:['demo'],acc:{},accEstado:{demo:{e:'no_hecha',at:'2026-12-01T11:00:00Z'}},notas:{'acc:demo':{texto:'nueva',at:'2026-12-01T11:00:00Z'}}}}};
+    return JSON.parse(window.APPIDataSync.mergeAccionesValue(JSON.stringify(left),JSON.stringify(right))).dias['2026-12-01'];
+  });
+  expect(r.accEstado.demo.e).toBe('no_hecha'); expect(r.acc.demo).toBeUndefined();
+  expect(r.fotos['acc:demo'].titulo).toBe('Demostración original'); expect(r.notas['acc:demo'].texto).toBe('nueva');
+  expect(r.noHechas).toBe(1);
+});
+
+test('v926: foto del usuario permanece aunque cambie el dato actual', async ({ page }) => {
+  await entrar(page, PENDIENTES);
+  await page.locator('[data-mu-hist]').click();
+  const cliente=page.locator('[data-hist-i]').filter({hasText:'cumple'}).first();
+  await expect(cliente).toBeVisible();
+  await cliente.click();
+  const nombre=await page.locator('#muCuerpo').textContent();
+  await page.locator('#muVolverHist').click();
+  await page.evaluate(() => { (window.usuariosU || []).forEach(u => {u.producto='CAMBIO POSTERIOR';}); });
+  await cliente.click();
+  await expect(page.locator('#muCuerpo')).not.toContainText('CAMBIO POSTERIOR');
+  expect(nombre).toContain('Persona');
+});

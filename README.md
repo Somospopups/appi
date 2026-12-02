@@ -1,5 +1,12 @@
 # APPI
 
+## v926 · Historial de tareas
+
+- Cada jornada conserva una fotografía de las tareas y datos disponibles; el historial permite elegir fecha, consultar resultados y abrir el detalle.
+- Se puede registrar por tarea si hubo contacto, junto con notas; acciones comerciales pueden marcarse hechas, no realizadas o sin marcar. Una marca no confirma que se haya enviado un mensaje de WhatsApp.
+- Jornadas anteriores se reconstruyen solo con sus registros disponibles y se advierte si faltan datos. Las nuevas fotografías y notas se integran a la sincronización de acciones. No se garantiza almacenamiento ilimitado ni sincronización sin conexión.
+- Versión **v926 · Segura**, caché `appi-v926-historial-jornada`.
+
 ## v925 · Detalle de las acciones del día
 
 - Las acciones comerciales se abren con una guía, datos disponibles y un botón separado para marcar o desmarcar. Abrir o cerrar no cambia el progreso.

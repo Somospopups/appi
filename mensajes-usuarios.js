@@ -601,16 +601,25 @@
     var ref = diaHoyRef();
     var acc = ref.dia.acc;
     var acciones = accionesRelleno(limite, grupos);
-    var hechas = 0;
-    var map = {};
-    acciones.forEach(function(a){ map[a.id] = !!acc[a.id]; if (acc[a.id]) hechas++; });
-    return { total: acciones.length, hechas: hechas, noHechas: 0, pendientes: acciones.length - hechas, map: map, acciones: acciones };
+    var hechas = 0, noHechas = 0;
+    var map = {}, estados = ref.dia.accEstado || {};
+    acciones.forEach(function(a){ var e = estados[a.id] && estados[a.id].e; map[a.id] = e ? e === 'hecha' : !!acc[a.id]; if (map[a.id]) hechas++; else if(e === 'no_hecha') noHechas++; });
+    return { total: acciones.length, hechas: hechas, noHechas: noHechas, pendientes: acciones.length - hechas - noHechas, map: map, acciones: acciones };
   }
   function toggleAccionDia(id){
     if (!accionDiaPorId(id)) return false;
     var ref = diaHoyRef();
     var acc = ref.dia.acc;
-    if (acc[id]) delete acc[id]; else acc[id] = true;
+    var actual = ref.dia.accEstado && ref.dia.accEstado[id];
+    var hecho = actual ? actual.e === 'hecha' : !!acc[id];
+    return establecerAccionDia(id, hecho ? 'pendiente' : 'hecha');
+  }
+  function establecerAccionDia(id, estado){
+    if (!accionDiaPorId(id)) return false;
+    var ref = diaHoyRef(), acc = ref.dia.acc;
+    if (!ref.dia.accEstado) ref.dia.accEstado = {};
+    ref.dia.accEstado[id] = {e: estado, at: new Date().toISOString()};
+    if (estado === 'hecha') acc[id] = true; else delete acc[id];
     guardarAcciones(ref.d);
     // El resumen debe quedar correcto aunque la acción se marque desde otro
     // módulo y no llegue a repintarse inmediatamente la vista Usuarios.
@@ -794,14 +803,8 @@
     if (!tel) return null;
     return marcasDeHoy()[motivoId + ':' + tel] || null;
   }
-  // Se guardan ~13 meses: Tu mes puede mirar para atrás.
-  function limpiarViejos(d){
-    var claves = Object.keys(d.dias || {});
-    claves.forEach(function(k){
-      var f = aFecha(k);
-      if (!f || dias(hoy(), f) > 400) delete d.dias[k];
-    });
-  }
+  // El historial no se elimina automáticamente. El almacenamiento y la sincronización dependen del dispositivo y la cuenta.
+  function limpiarViejos(d){}
   // El cupo se amplía recién cuando Campus PSA persiste el Impulso del día.
   // La consulta es defensiva: si Campus no está cargado, la jornada sigue siendo 10.
   function cupoHoy(){
@@ -1194,7 +1197,7 @@
     var grupos = deHoy();
     var res = resumenHoy();
     diaPintado = hoyKey();
-    try{ registrarPartido(); }catch(e){}
+    try{ registrarPartido(); guardarInstantanea(grupos, resumenAcc(cupoHoy(), grupos).acciones); }catch(e){}
 
     if (!res.total){
       // v798 · Red de seguridad: sin tareas de clientes se juega el
@@ -1215,7 +1218,7 @@
         '<span class="mu-hoy-fecha">📅 ' + esc(fmtFecha(hoy())) + esc(raRacha) + '</span></div>' +
         '<span class="mu-hoy-res"><i class="ok">✓ ' + ra.hechas + '</i>' +
         (ra.pendientes ? '<i>quedan ' + ra.pendientes + '</i>' : '') + '</span></div>' +
-        '<div class="mu-hoy-list">' +
+        '<button type="button" class="mu-sec mu-hist-btn" data-mu-hist>📋 Historial de tareas</button>' + '<div class="mu-hoy-list">' +
         '<div style="font-size:12px;color:#8a8a94;padding:2px 4px 8px">No hay clientes para hoy: jugá el partido con las acciones del día.</div>';
       ACCIONES_DIA.forEach(function(a){
         if (ra.map[a.id]){
@@ -1233,6 +1236,7 @@
       });
       raHtml += '</div>';
       host.innerHTML = raHtml;
+      host.querySelector('[data-mu-hist]').onclick = abrirHistorial;
       host.querySelectorAll('[data-mu-acc]').forEach(function(b){
         b.onclick = function(){
           abrirAccionDia(b.getAttribute('data-mu-acc'));
@@ -1252,12 +1256,13 @@
       : 'Hoy ' + p.hechas + ' / ' + p.total;
     var subRacha = rachaTxt ? ' · ' + rachaTxt : '';
     var accHoy = resumenAcc(cupoHoy(), grupos);
+    var estadosHoy = diaHoyRef().dia.accEstado || {};
     var html = '<div class="mu-hoy-top"><span class="mu-hoy-ico">📋</span>' +
       '<div class="mu-hoy-heading"><b>' + titulo + '</b>' +
       '<span class="mu-hoy-fecha">📅 ' + esc(fmtFecha(hoy())) + esc(subRacha) + '</span></div>' +
       '<span class="mu-hoy-res"><i class="ok">✓ ' + res.hechas + '</i><i class="no">✗ ' + res.noHechas + '</i>' +
       (res.pendientes ? '<i>quedan ' + res.pendientes + '</i>' : '') + '</span></div>' +
-      '<div class="mu-hoy-list">' +
+      '<button type="button" class="mu-sec mu-hist-btn" data-mu-hist>📋 Historial de tareas</button>' + '<div class="mu-hoy-list">' +
       '<div style="font-size:11px;color:#777b88;padding:2px 4px 8px"><b>' + totalGrupos(grupos) +
       ' con usuarios</b> · ' + accHoy.total + ' acciones comerciales · siempre ' + res.total + ' tareas</div>';
     grupos.forEach(function(g){
@@ -1295,12 +1300,13 @@
       } else {
         html += '<button type="button" class="mu-hoy-item" data-mu-acc="' + a.id + '">' +
           '<span class="mu-hoy-n">' + a.ico + '</span>' +
-          '<span class="mu-hoy-txt"><span style="font-weight:700">' + esc(a.txt) + '</span></span>' +
-          '<span class="mu-hoy-est"></span><span class="mu-hoy-go">›</span></button>';
+          '<span class="mu-hoy-txt"><span style="font-weight:700">' + esc(a.txt) + (estadosHoy[a.id] && estadosHoy[a.id].e === 'no_hecha' ? ' · no realizada' : '') + '</span></span>' +
+          '<span class="mu-hoy-est">' + (estadosHoy[a.id] && estadosHoy[a.id].e === 'no_hecha' ? '<i class="no">✗</i>' : '') + '</span><span class="mu-hoy-go">›</span></button>';
       }
     });
     html += '</div>';
     host.innerHTML = html;
+    host.querySelector('[data-mu-hist]').onclick = abrirHistorial;
     host.querySelectorAll('[data-mu-hoy]').forEach(function(b){
       b.onclick = function(){ abrirFila(b.getAttribute('data-mu-hoy')); };
     });
@@ -1317,6 +1323,102 @@
       try{ invalidarJornada(); pintarHoy(); }catch(e){}
     }
   }, 60000);
+
+  /* Fotografía por tarea: no vuelve a tomar datos actuales al consultar el pasado. */
+  function guardarInstantanea(grupos, acciones){
+    var ref = diaHoyRef(), fotos = ref.dia.fotos || {}, cambio = false;
+    (grupos || []).forEach(function(g){ (g.gente || []).forEach(function(u){
+      var tel = telefonoDe(u), key = 'u:' + g.motivo.id + ':' + tel;
+      if (!tel || fotos[key]) return;
+      fotos[key] = {tipo:'usuario', m:g.motivo.id, titulo:g.motivo.nombre, ico:g.motivo.icono,
+        nombre:String(u.usuario || u.nombre || '').slice(0,120), telefono:String(u.telf || tel).slice(0,80),
+        producto:String(u.producto || '').slice(0,150), localidad:String(u.localidad || '').slice(0,100),
+        domicilio:String(u.domicilio || '').slice(0,150), compra:String(u.fCompra || '').slice(0,50),
+        vencimiento:String(u.fVenceRaw || '').slice(0,50)}; cambio = true;
+    }); });
+    (acciones || []).forEach(function(a){ var key = 'acc:' + a.id; if (fotos[key]) return;
+      fotos[key] = {tipo:'accion', id:a.id, titulo:a.txt, ico:a.ico, guia:GUIAS_ACCION[a.id] || ''}; cambio = true;
+    });
+    var seleccion = [];
+    (grupos || []).forEach(function(g){ (g.gente || []).forEach(function(u){ var tel=telefonoDe(u); if(tel) seleccion.push('u:'+g.motivo.id+':'+tel); }); });
+    (acciones || []).forEach(function(a){ seleccion.push('acc:'+a.id); });
+    if (JSON.stringify(ref.dia.histSeleccion && ref.dia.histSeleccion.keys || []) !== JSON.stringify(seleccion)){
+      ref.dia.histSeleccion = {keys:seleccion, at:new Date().toISOString()}; cambio = true;
+    }
+    if (cambio){ ref.dia.fotos = fotos; guardarAcciones(ref.d); }
+  }
+  function notaHtml(dia, key){
+    var d = leerAcciones(), n = d.dias && d.dias[dia] && d.dias[dia].notas && d.dias[dia].notas[key];
+    var contacto = n && n.contacto || '';
+    return '<div class="mu-caja"><label for="muContacto"><b>¿Hubo contacto?</b></label>' +
+      '<select class="mu-hist-select" id="muContacto"><option value=""'+(!contacto?' selected':'')+'>Sin registrar</option><option value="si"'+(contacto==='si'?' selected':'')+'>Sí, lo confirmé</option><option value="no"'+(contacto==='no'?' selected':'')+'>No hubo contacto</option></select>' +
+      '<p>Elegilo vos: abrir WhatsApp o marcar la tarea no confirma que hubo contacto.</p>' +
+      '<label for="muNota"><b>Nota de esta tarea (opcional)</b></label>' +
+      '<p>Podés anotar con quién hablaste, cómo y qué acordaron.</p>' +
+      '<textarea id="muNota" maxlength="1000" placeholder="Ej.: llamé a Ana y acordamos retomar el viernes">' + esc(n && n.texto || '') + '</textarea>' +
+      '<button type="button" class="mu-sec" id="muGuardarNota">Guardar registro</button><span id="muNotaEstado" role="status"></span></div>';
+  }
+  function conectarNota(cuerpo, dia, key){
+    var guardar = cuerpo.querySelector('#muGuardarNota'); if (!guardar) return;
+    function guardarNota(){
+      var d = leerAcciones(); if (!d.dias || !d.dias[dia]) return;
+      var notas = d.dias[dia].notas || (d.dias[dia].notas = {});
+      notas[key] = {texto:String(cuerpo.querySelector('#muNota').value || '').slice(0,1000), contacto:cuerpo.querySelector('#muContacto').value, at:new Date().toISOString()};
+      try{ localStorage.setItem(accionesKey(), JSON.stringify(d)); cuerpo.querySelector('#muNotaEstado').textContent = ' ✓ Nota guardada'; }
+      catch(e){ cuerpo.querySelector('#muNotaEstado').textContent = ' No se pudo guardar la nota'; }
+    }
+    guardar.onclick = guardarNota;
+    cuerpo.querySelector('#muNota').addEventListener('change', guardarNota);
+    cuerpo.querySelector('#muContacto').addEventListener('change', guardarNota);
+  }
+  function tareasHistoria(dia){
+    var fotos = dia.fotos || {}, lista = [], usados = {};
+    var seleccion = dia.histSeleccion && Array.isArray(dia.histSeleccion.keys) ? dia.histSeleccion.keys : null;
+    if (seleccion){ seleccion.forEach(function(k){ if (fotos[k] && !usados[k]){ lista.push({key:k, foto:fotos[k], antigua:false}); usados[k]=true; } }); return lista; }
+    Object.keys(fotos).forEach(function(k){ lista.push({key:k, foto:fotos[k], antigua:false}); usados[k] = true; });
+    (Array.isArray(dia.lista) ? dia.lista : []).forEach(function(r){
+      var k = 'u:' + r.m + ':' + r.t; if (usados[k]) return;
+      lista.push({key:k, antigua:true, foto:{tipo:'usuario', m:r.m, titulo:r.mot || r.m, ico:r.ico, nombre:r.n, telefono:r.t}}); usados[k] = true;
+    });
+    var cantidadHistorica = Number(dia.total) > 0 ? Math.max(0, Number(dia.total) - (Array.isArray(dia.lista) ? dia.lista.length : 0)) : 20;
+    (Array.isArray(dia.relleno) ? dia.relleno.slice(0, cantidadHistorica) : []).forEach(function(id){
+      var k='acc:'+id, a=accionDiaPorId(id); if(usados[k]) return;
+      lista.push({key:k, antigua:true, foto:{tipo:'accion',id:id,titulo:a ? a.txt : id,ico:a ? a.ico : '📋'}}); usados[k]=true;
+    });
+    return lista;
+  }
+  function estadoHistoria(dia, item){
+    var f = item.foto || {}, m;
+    if(f.tipo === 'usuario') m = (dia.marcas || {})[item.key.slice(2)];
+    else { m = (dia.accEstado || {})[f.id]; if (!m && (dia.acc || {})[f.id]) m={e:'hecha'}; }
+    return m || {e:'pendiente'};
+  }
+  function textoEstado(e){ return e === 'hecha' ? '✓ Hecha' : e === 'no_hecha' ? '✗ No realizada' : 'Sin marcar'; }
+  function abrirHistorial(fecha){
+    var d=leerAcciones(), dias=d.dias || {}, fechas=Object.keys(dias).filter(function(k){return /^\d{4}-\d{2}-\d{2}$/.test(k);}).sort().reverse();
+    var ov=overlay(), cuerpo=ov.querySelector('#muCuerpo');
+    ov.querySelector('#muTitulo').textContent='📋 Historial de tareas'; ov.querySelector('#muSub').textContent='Consultá tus jornadas guardadas';
+    if(!fechas.length){ cuerpo.innerHTML='<div class="mu-ayuda">Todavía no hay jornadas guardadas.</div>'; ov.classList.add('open'); return; }
+    if(fechas.indexOf(fecha)<0) fecha=fechas[0];
+    var dia=dias[fecha], tareas=tareasHistoria(dia);
+    cuerpo.innerHTML='<div class="mu-caja"><label for="muHistFecha"><b>Elegí un día</b></label><select class="mu-hist-select" id="muHistFecha">'+fechas.map(function(f){return '<option value="'+esc(f)+'"'+(f===fecha?' selected':'')+'>'+esc(f.split('-').reverse().join('/'))+'</option>';}).join('')+'</select></div>' +
+      '<div class="mu-ayuda">La marca refleja lo registrado en Appi, no confirma por sí sola que se haya contactado a la persona.</div>' +
+      '<div class="mu-list">'+(tareas.length ? tareas.map(function(t,i){var e=estadoHistoria(dia,t).e; return '<button type="button" class="mu-item" data-hist-i="'+i+'"><span class="mu-ico">'+esc(t.foto.ico || '📋')+'</span><span><strong>'+esc(t.foto.titulo || 'Tarea')+'</strong><small>'+esc(t.foto.nombre || 'Acción comercial')+' · '+esc(textoEstado(e))+'</small></span><span class="mu-go">›</span></button>';}).join('') : '<p>No se conservaron tareas detalladas para este día.</p>')+'</div>';
+    cuerpo.querySelector('#muHistFecha').onchange=function(){abrirHistorial(this.value);};
+    cuerpo.querySelectorAll('[data-hist-i]').forEach(function(b){b.onclick=function(){ detalleHistoria(fecha,tareas[Number(b.getAttribute('data-hist-i'))]); };});
+    ov.classList.add('open');
+  }
+  function detalleHistoria(fecha,item){
+    var d=leerAcciones(), dia=d.dias && d.dias[fecha]; if (!dia || !item) return;
+    var f=item.foto || {}, m=estadoHistoria(dia,item), cuerpo=overlay().querySelector('#muCuerpo');
+    overlay().querySelector('#muTitulo').textContent=(f.ico || '📋')+' '+(f.titulo || 'Tarea');
+    overlay().querySelector('#muSub').textContent=fecha.split('-').reverse().join('/')+' · '+textoEstado(m.e);
+    var campos=[['Persona',f.nombre],['Teléfono',f.telefono],['Equipo',f.producto],['Localidad',f.localidad],['Domicilio',f.domicilio],['Compra',f.compra],['Vencimiento',f.vencimiento],['Guía',f.guia]];
+    cuerpo.innerHTML='<div class="mu-ayuda">'+(item.antigua ? 'Registro anterior: solo se muestra lo que quedó guardado; puede faltar información.' : 'Datos guardados para esta jornada.')+' La marca no confirma por sí sola que hubo contacto.</div>' +
+      '<div class="mu-caja">'+campos.filter(function(x){return x[1];}).map(function(x){return '<p><b>'+esc(x[0])+':</b> '+esc(x[1])+'</p>';}).join('')+(m.at ? '<p><b>Última marca:</b> '+esc(new Date(m.at).toLocaleString('es-AR'))+'</p>' : '')+'</div>'+notaHtml(fecha,item.key)+
+      '<div class="mu-acciones"><button type="button" class="mu-sec" id="muVolverHist">‹ Volver al historial</button></div>';
+    conectarNota(cuerpo,fecha,item.key); cuerpo.querySelector('#muVolverHist').onclick=function(){abrirHistorial(fecha);};
+  }
 
   /* Las acciones comerciales son sugerencias: abrirlas nunca las completa.
      Sólo se muestran registros existentes, sin inferir que estén pendientes. */
@@ -1375,17 +1477,23 @@
   }
   function abrirAccionDia(id){
     var a = accionDiaPorId(id); if (!a) return;
-    var estado = !!diaHoyRef().dia.acc[id], datos = datosAccionDia(id), ov = overlay();
+    var refAcc = diaHoyRef(), estadoReg = refAcc.dia.accEstado && refAcc.dia.accEstado[id], estado = estadoReg ? estadoReg.e === 'hecha' : !!refAcc.dia.acc[id], datos = datosAccionDia(id), ov = overlay();
     ov.querySelector('#muTitulo').textContent = a.ico + ' ' + a.txt;
     ov.querySelector('#muSub').textContent = 'Acción comercial del día';
     var cuerpo = ov.querySelector('#muCuerpo');
     cuerpo.innerHTML = '<div class="mu-ayuda"><b>¿Qué puedo hacer?</b><br>' + esc(GUIAS_ACCION[id] || 'Elegí un próximo paso y realizalo.') + '</div>' +
       '<div class="mu-caja"><b>Datos relacionados</b><p>' + esc(datos.mensaje) + '</p>' +
       (datos.filas.length ? '<ul>' + datos.filas.map(function(f){ return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
-      '<div class="mu-acciones">' + (datos.vista ? '<button type="button" class="mu-sec mu-grande" id="muAccDestino">' + esc(datos.boton) + '</button>' : '') +
+      notaHtml(hoyKey(), 'acc:' + id) + '<div class="mu-acciones">' + (datos.vista ? '<button type="button" class="mu-sec mu-grande" id="muAccDestino">' + esc(datos.boton) + '</button>' : '') +
       '<button type="button" class="mu-marca ok" id="muAccMarcar">' + (estado ? 'Desmarcar: no está hecha' : '✓ Marcar como hecha') + '</button>' +
+      '<button type="button" class="mu-marca no" id="muAccNo">✗ No realizada</button>' +
+      (estadoReg && estadoReg.e === 'no_hecha' ? '<button type="button" class="mu-sec" id="muAccPendiente">Dejar sin marcar</button>' : '') +
       '<button type="button" class="mu-sec" id="muAccCerrar">Cerrar sin cambiar</button></div>';
+    conectarNota(cuerpo, hoyKey(), 'acc:' + id);
     cuerpo.querySelector('#muAccMarcar').onclick = function(){ toggleAccionDia(id); cerrar(); pintarHoy(); };
+    cuerpo.querySelector('#muAccNo').onclick = function(){ establecerAccionDia(id, 'no_hecha'); cerrar(); pintarHoy(); };
+    var pendiente = cuerpo.querySelector('#muAccPendiente');
+    if (pendiente) pendiente.onclick = function(){ establecerAccionDia(id, 'pendiente'); cerrar(); pintarHoy(); };
     cuerpo.querySelector('#muAccCerrar').onclick = cerrar;
     var destino = cuerpo.querySelector('#muAccDestino');
     if (destino) destino.onclick = function(){
@@ -1491,6 +1599,7 @@
         (marcaActual.e === 'hecha' ? '✓ Marcada como hecha' : '✗ Marcada como no hecha') +
         ' · si te confundiste, tocá la otra</div>';
     }
+    html += notaHtml(hoyKey(), 'u:' + fila.motivo.id + ':' + telefonoDe(u));
     html += '<div class="mu-prev">';
     html += '<div class="mu-prev-head"><b>Así lo va a recibir</b><div class="mu-prev-tools">';
     if (primer){
@@ -1523,6 +1632,7 @@
       '<button type="button" class="mu-nav" id="muFilaNext" aria-label="Tarea siguiente"' + (fila.i >= fila.gente.length - 1 ? ' disabled' : '') + '>›</button>' +
       '</div>';
     cuerpo.innerHTML = html;
+    conectarNota(cuerpo, hoyKey(), 'u:' + fila.motivo.id + ':' + telefonoDe(u));
 
     cuerpo.querySelector('#muFilaEnviar').onclick = function(){
       enviar(u, fila.textoActual || textoBase, primer ? { sinMarcar: true } : null);
@@ -1661,7 +1771,10 @@
       '.mu-item .mu-go{color:#3d63c9;font-size:17px;font-weight:900}',
       '.mu-edit{border:0;border-radius:9px;background:rgba(91,141,239,.11);color:#3d63c9;font:inherit;font-size:11px;font-weight:850;padding:7px 10px;cursor:pointer}',
       '.mu-edit:hover{background:rgba(91,141,239,.2)}',
+      '.mu-hist-btn{width:100%;margin:4px 0 10px}',
       '.mu-caja{margin-top:14px;line-height:1.5;color:#3a3a48;font-size:13px}',
+      '.mu-hist-select{width:100%;padding:12px;border:1px solid #b8c5da;border-radius:12px;font:inherit;background:#fff;color:#30303d}',
+      'body.dark .mu-hist-select{background:#343645;color:#f2f2f7}',
       'body.dark .mu-caja{color:#f2f2f7}',
       '.mu-caja textarea{width:100%;min-height:190px;padding:12px 13px;border:1px solid rgba(80,90,130,.16);border-radius:14px;',
       'background:rgba(255,255,255,.94);color:#292938;font:inherit;font-size:13px;line-height:1.5;resize:vertical;box-sizing:border-box}',

@@ -104,13 +104,28 @@ function mergeAccionesValue(left,right){
     });
     const acc={...(x.acc||{})};
     Object.keys(y.acc||{}).forEach(id=>{if(y.acc[id])acc[id]=true});
+    // Las marcas y notas llevan reloj: una corrección o nota borrada no revive
+    // al sincronizar con un dispositivo que todavía conserva la versión vieja.
+    const accEstado={}, notas={}, fotos={};
+    new Set([...Object.keys(x.accEstado||{}),...Object.keys(y.accEstado||{})]).forEach(id=>{
+      accEstado[id]=newerMarca((x.accEstado||{})[id],(y.accEstado||{})[id]);
+      if(accEstado[id].e==='hecha')acc[id]=true;else delete acc[id];
+    });
+    new Set([...Object.keys(x.notas||{}),...Object.keys(y.notas||{})]).forEach(id=>{
+      notas[id]=newerMarca((x.notas||{})[id],(y.notas||{})[id]);
+    });
+    new Set([...Object.keys(x.fotos||{}),...Object.keys(y.fotos||{})]).forEach(id=>{
+      const p=(x.fotos||{})[id],q=(y.fotos||{})[id];
+      fotos[id]=!p?q:!q?p:JSON.stringify(p)<=JSON.stringify(q)?p:q;
+    });
     const lista=mergeLista(x,y,'lista'),relleno=mergeLista(x,y,'relleno');
     let hechas=0,noHechas=0;
     Object.keys(marcas).forEach(m=>{const e=marcas[m]&&marcas[m].e;if(e==='hecha')hechas++;else if(e==='no_hecha')noHechas++;});
     hechas+=relleno.filter(id=>!!acc[id]).length;
+    noHechas+=relleno.filter(id=>accEstado[id]&&accEstado[id].e==='no_hecha').length;
     const jornadaGarantizada=Array.isArray(x.relleno)||Array.isArray(y.relleno);
     const total=Math.max(Number(x.total)||0,Number(y.total)||0,Object.keys(marcas).length+relleno.length,jornadaGarantizada?10:0);
-    dias[k]={marcas,acc,lista,relleno,total,hechas,noHechas,ganado:!!(total&&hechas===total)};
+    dias[k]={marcas,acc,accEstado,fotos,notas,histSeleccion:newerMarca(x.histSeleccion,y.histSeleccion),lista,relleno,total,hechas,noHechas,ganado:!!(total&&hechas===total)};
   });
   return JSON.stringify({dias,completadas,asignadas});
 }
