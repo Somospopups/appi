@@ -1,5 +1,12 @@
 # APPI
 
+## v932 · Última Línea vigente
+
+- La tabla más reciente de Línea Descendente reemplaza el equipo anterior, sin bloquear disminuciones grandes ni por diferencias con el resumen auxiliar. Se valida período, categoría y DIPs duplicados; no se puede garantizar la integridad del informe entregado por PSA.
+- El listado se detiene al encontrar TOTALES; un filtro que deja de estar disponible vuelve a Todos. Las estadísticas diarias de línea se alimentan de la misma tabla aplicada.
+- Probado con respuestas simuladas; verificar en la cuenta real. El servicio PSA sigue sin admitir una Línea sin integrantes. Histórico mantiene un cotejo separado.
+- Versión **v932 · Segura**, caché `appi-v932-linea-vigente`.
+
 ## v930 · Identificación del titular
 
 - El cotejo reconoce los mismos nombres y apellidos en distinto orden para la fila del titular; si existe DIP, debe coincidir. No se ignora una persona diferente ni se relajan los controles de PB.

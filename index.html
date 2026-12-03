@@ -4784,7 +4784,7 @@ html body .lp-fab{
     <button class="ds-btn" data-ds="view-grabadora" onclick="openGrabadora()"><span>🎙️</span> Grabadora</button>
     <button class="ds-btn" data-ds="view-notas" onclick="showView('view-notas')"><span>📝</span> Notas Keep</button>
   </nav>
-  <div class="ds-foot">APPI · v931 · Segura</div>
+  <div class="ds-foot">APPI · v932 · Segura</div>
 </aside>
 <!-- Botón flotante para reabrir la barra (cuando está oculta) - oculto, reemplazado por nuevo -->
 <button class="ds-reopen" style="display:none !important" id="dsReopenBtn" onclick="toggleSidebar()" title="Abrir barra lateral" aria-label="Abrir barra lateral">☰</button>
@@ -9241,7 +9241,9 @@ function procesarExcel(rows){
   const filasPBOrigen = [];
   for(let i = headerRow + 1; i < rows.length; i++){
     const r = rows[i] || [];
+    if(r.some(v=>/^\s*totales?\s*$/i.test(String(v||'')))) break;
     const nivelRaw = r[idx.nivel];
+    if(!/^\s*\d{1,2}\s*$/.test(String(nivelRaw == null ? '' : nivelRaw))) continue;
     const nivel = parseInt(nivelRaw, 10);
     if(isNaN(nivel) || nivel < 0 || nivel > 30) continue;
     const nomCell = r[idx.nombre];
@@ -10396,6 +10398,7 @@ function renderEquipoLista(){
     <div id="personListWrap"></div>
   `;
   
+  if(!catsPresentes.includes(equipoFilterCat)) equipoFilterCat = 'all';
   renderEquipoFilterChips(catsPresentes, getInfoFiltro, getCount);
   renderEquipoPersonList();
   
@@ -14631,8 +14634,8 @@ function cerrarToolsMenu(){
   // con archivos viejos en pantalla.
   if ('serviceWorker' in navigator) {
     (async () => {
-    const swVersion='931';
-    const CACHE_NAME='appi-v931-cumpleanos';
+    const swVersion='932';
+    const CACHE_NAME='appi-v932-linea-vigente';
       const _hv=document.getElementById('homeAppVer');
       if(_hv) _hv.textContent=' · '+swVersion;
       try{ document.querySelectorAll('.ds-foot').forEach(function(el){ el.textContent='APPI · v'+swVersion+' · Segura'; }); }catch(e){}
@@ -20892,15 +20895,16 @@ async function sincronizarTodoPSA(creds, opts){
           const eq = procesarExcel(j.linea.filas);
           if(eq && eq.personas && eq.personas.length){
             if(!eq.categoriaDetectada) throw new Error('No se identificó la columna de categoría. No se reemplazó el equipo.');
-            validarIntegridadPBEquipo(eq,j.linea);
-            const anterior = equipoData && Array.isArray(equipoData.personas) ? equipoData.personas.length : 0;
-            if(anterior >= 10 && eq.personas.length < anterior * 0.5) throw new Error('La nueva línea tiene menos de la mitad de las personas anteriores. No se reemplazó por seguridad; revisá el informe de PSA.');
+            // La tabla de la última Línea es la fuente del equipo actual. La
+            // lectura auxiliar par puede diferir por formato y no debe impedir
+            // reemplazarla; sí mantenemos control de DIPs duplicados.
+            validarIntegridadPBEquipo(eq);
             eq.verificadaPSA = {fecha:new Date().toISOString(), periodo:j.periodo};
             equipoData = eq;
             localStorage.removeItem('appi_linea_estado');
             lineaAplicada = true;
             saveEquipoToStorage();
-            try{ if(window.appiGuardarLinea) window.appiGuardarLinea(j.linea.par || []); }catch(e){}
+            try{ if(window.appiGuardarLinea) window.appiGuardarLinea(eq.personas.map(p=>({n:p.nombre,pb:Number(p.pnAct)||0}))); }catch(e){}
             try{ localStorage.setItem('appi_linea_lastFetch', String(Date.now())); }catch(e){}
             try{ localStorage.setItem('lastUpdate_equipo', Date.now().toString()); }catch(e){}
             nuevos.linea = serverIdx.linea || (prev&&prev.linea) || '';

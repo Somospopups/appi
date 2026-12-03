@@ -956,7 +956,7 @@ test('v927: una descarga parcial avisa y no presenta línea como actualizada', a
   expect(result.ok).toBe(true); expect(result.info).toContain('Línea:'); expect(result.estado).toContain('Línea:');
 });
 
-test('v927: una caída masiva sospechosa conserva el equipo anterior y muestra alerta', async ({page}) => {
+test('v932: última línea reemplaza equipo aunque tenga menos de la mitad', async ({page}) => {
   await page.goto('/index.html', {waitUntil:'domcontentloaded'});
   const r=await page.evaluate(async()=>{
     window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};
@@ -969,7 +969,7 @@ test('v927: una caída masiva sospechosa conserva el equipo anterior y muestra a
     window.showView('view-equipo'); window.renderEquipo();
     return {ok,count:JSON.parse(localStorage.getItem('equipoData')).personas.length,alerta:localStorage.getItem('appi_linea_estado'),meta:document.querySelector('#equipoMetaFecha').textContent};
   });
-  expect(r.ok).toBe(false);expect(r.count).toBe(20);expect(r.alerta).toContain('menos de la mitad');expect(r.meta).toContain('Sin fecha de verificación confiable');
+  expect(r.ok).toBe(true);expect(r.count).toBe(1);expect(r.alerta).toBeNull();
 });
 
 test('v929: simulación 20 filas incluyendo titular y 19 distribuidores actualiza equipo', async ({page}) => {
@@ -990,4 +990,29 @@ test('v929: simulación 20 filas incluyendo titular y 19 distribuidores actualiz
     return {ok,count:equipo.personas.length,cat:equipo.personas[0].cat,estado:localStorage.getItem('appi_linea_estado'),verified:!!equipo.verificadaPSA};
   });
   expect(res).toMatchObject({ok:true,count:19,cat:'DJ',estado:null,verified:true});
+});
+
+
+test('v932: tabla actual manda aun con lectura auxiliar 19/20 y excluye filas posteriores a TOTALES', async ({page}) => {
+  await page.goto('/index.html',{waitUntil:'domcontentloaded'});
+  const r=await page.evaluate(async()=>{
+    window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};
+    localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:false,garantiasOrg:false}));
+    localStorage.setItem('equipoData',JSON.stringify({titular:{nombre:'TITULAR'},personas:Array.from({length:21},(_,i)=>({id:i,nombre:'ANTERIOR '+i,codigo:'02-'+i,nivel:1,cat:'D'})),raices:[],fechaCarga:1}));loadEquipoFromStorage();
+    const filas=[['DIP Nro : 02-9999999 Nombre y Apellido : TITULAR PRUEBA Categoría : L País : Argentina'],['','Nivel','Nombre','Cat.','Teléfono','Estado','PB Mes Actual','Alta','Cumpleaños'],
+      ...Array.from({length:19},(_,i)=>['','1','[02-'+String(1000000+i)+'] '+(i===0?'OSES, CANDELA':'PERSONA '+i),'DJ','','C',i===0?'7':'0','','27-nov']),
+      ['','','','','TOTALES','','7'],['','1','[02-8888888] PIE DE INFORME','D','','C','0']];
+    const par=Array.from({length:20},(_,i)=>({n:'PAR AUXILIAR '+i,pb:0}));
+    window.psaConsultaEdge=async()=>({ok:true,periodo:window.appiPeriodoBA(),idx:{},errores:[],linea:{filas,par,pb:0}});
+    const ok=await sincronizarTodoPSA({center:'02',number:'9999999',password:'dummy'});
+    const eq=JSON.parse(localStorage.getItem('equipoData'));
+    return {ok,n: eq.personas.length, nombres:eq.personas.map(p=>p.nombre),cat:eq.personas[0].cat,pb:eq.personas[0].pnAct,estado:localStorage.getItem('appi_linea_estado')};
+  });
+  expect(r.ok).toBe(true);expect(r.n).toBe(19);expect(r.nombres).toContain('OSES, CANDELA');expect(r.nombres).not.toContain('PIE DE INFORME');expect(r.cat).toBe('DJ');expect(r.pb).toBe(7);expect(r.estado).toBeNull();
+});
+
+test('v932: filtro anterior invisible vuelve a Todos', async({page})=>{
+ await page.goto('/index.html',{waitUntil:'domcontentloaded'});
+ const r=await page.evaluate(()=>{equipoData={titular:{nombre:'TITULAR'},personas:[{id:1,nombre:'OSES, CANDELA',codigo:'8-25000063',cat:'DJ',nivel:1,pnAct:0,hijos:[]}],raices:[]};equipoFilterCat='activos';equipoActiveTab='lista';renderEquipo();return {filtro:equipoFilterCat,html:document.getElementById('personListWrap').textContent}});
+ expect(r.filtro).toBe('all');expect(r.html).toContain('OSES, CANDELA');
 });
