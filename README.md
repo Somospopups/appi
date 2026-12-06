@@ -1,5 +1,12 @@
 # APPI
 
+## v935 · Actualización del ranking histórico seleccionado
+
+- Al abrir un ranking histórico guardado, APPI consulta ese cierre desde PSA si no se verificó en los últimos 15 minutos, incluso si es un mes anterior. Al terminar reemplaza los datos del cierre con las planillas recibidas y recalcula los rankings.
+- Informa la última consulta o el fallo y conserva el cierre anterior si no llegan los tres informes requeridos. No se afirma que ese dato viejo esté actualizado. Un fallo automático se reintenta después de tres horas o mediante el botón manual.
+- Cotejado con planilla real de noviembre; el motivo exacto de la diferencia observada en una cuenta real no está confirmado. Pruebas simuladas de actualización y fallos.
+- Versión **v935 · Segura**, caché `appi-v935-historico-actual`.
+
 ## v934 · Rankings históricos y períodos
 
 - Lee el período visible de la Línea Descendente y rechaza asignarla a otro mes en el Histórico o a otro período en Equipo. Si no figura un período reconocible, no se presume comprobado.

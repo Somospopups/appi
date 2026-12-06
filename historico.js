@@ -434,7 +434,7 @@ async function syncHistoricalPeriod(id,options={}){
   const current=currentHistoricalPeriod(),requestedYear=Number(String(id).slice(0,4));
   if(requestedYear<current.year-1&&!options.archive){const error=new Error('Histórico mantiene navegables sólo el año actual y el anterior. Los años previos quedan en PDF.');if(options.user)toast(error.message,3400);return {status:'error',error};}
   if(id>current.id){const error=new Error('Ese período todavía no comenzó.');if(options.user)toast(error.message,2600);return {status:'error',error};}
-  if(H.autoSyncing)return {status:'busy',id:H.autoPeriod};
+  if(H.autoSyncing){if(options.user)toast('Ya se está actualizando un cierre. Esperá un momento y volvé a intentar.',3200);return {status:'busy',id:H.autoPeriod};}
   if(!navigator.onLine){const error=new Error('Sin conexión. La carga manual sigue disponible como respaldo.');if(options.user)toast(error.message,3000);return {status:'error',error};}
   if(typeof window.psaSincronizarHistorico!=='function'){const error=new Error('La conexión automática con MI PSA no está disponible.');if(options.user)toast(error.message,3200);return {status:'error',error};}
   H.autoSyncing=true;H.autoPeriod=id;H.autoError='';H.autoMessage=`Consultando ${id} en MI PSA…`;if(H.ready)render();
@@ -758,14 +758,35 @@ function simpleRankingRows(period,mode){
   const list=simpleRankingList(period,mode);if(!list.length)return '<div class="hs-ranking-empty">Este cierre no registra PB para mostrar en este ranking.</div>';return list.map(({person,value},index)=>`<button type="button" class="hs-ranking-row" data-hs-ranking-person="${esc(person.key)}"><span class="hs-ranking-place rank-${index+1}">${index+1}</span><span class="hs-ranking-name">${esc(person.nombre||'Sin nombre')}</span><span class="hs-ranking-cat" style="${simpleRankingCategoryStyle(person.cat)}">${esc(person.cat||'—')}</span><strong>${esc(simpleRankingFormat(value))}</strong></button>`).join('')
 }
 function simpleRankingEntry(period){return `<button type="button" class="hs-ranking-entry" data-hs-go="rankings"><i>🏆</i><span><b>Rankings del cierre</b><small>Personal y Organización · ${esc(period.label)}</small></span><em>›</em></button>`}
+// Un cierre histórico guardado también puede haber quedado obsoleto: al abrir
+// su ranking se lo vuelve a consultar; no hay que depender sólo del mes actual.
+let rankingAutoTimer=null;
+function programarActualizacionRanking(period){
+  if(!period || !period.id || rankingAutoTimer || !navigator.onLine) return;
+  if(typeof window.psaTieneCredenciales==='function' && !window.psaTieneCredenciales()) return;
+  const id=period.id, last=Number(localStorage.getItem(`hist_psa_auto_${id}`)||0), failed=Number(localStorage.getItem(`hist_psa_auto_error_${id}`)||0);
+  if(Date.now()-last<15*60*1000 || (failed && Date.now()-failed<3*60*60*1000)) return;
+  rankingAutoTimer=setTimeout(async()=>{
+    rankingAutoTimer=null;
+    if(H.simpleView!=='rankings' || H.simplePeriod!==id) return;
+    if(H.autoSyncing||H.autoBackfilling||H.archiveBackfilling){programarActualizacionRanking(period);return}
+    const result=await syncHistoricalPeriod(id,{silent:true,deferCloud:false});
+    if(result.status==='error') localStorage.setItem(`hist_psa_auto_error_${id}`,String(Date.now()));
+    else if(result.status!=='busy') localStorage.removeItem(`hist_psa_auto_error_${id}`);
+    if(H.simpleView==='rankings' && H.simplePeriod===id) render();
+  },1800);
+}
 function simpleRankings(c){
   const period=simpleSelectedPeriod();if(!period){simpleGo('home');return}const mode=H.simpleRankMode==='personal'?'personal':'organizacion',fuenteVolumen=fuenteVolumenPersonalTitular(period),source=period.source==='psa-auto'?'Datos recuperados del cierre mensual de PSA':'Datos del cierre mensual guardado en APPI',description=mode==='personal'?'Ordenado por el PB personal alcanzado durante el mes.':'Ordenado por el PB total de la organización de cada persona.';
+  programarActualizacionRanking(period);
+  const falloRanking=Number(localStorage.getItem(`hist_psa_auto_error_${period.id}`)||0), ultimaRanking=Number(localStorage.getItem(`hist_psa_auto_${period.id}`)||0);
+  const avisoRanking=H.autoSyncing&&H.autoPeriod===period.id ? 'Consultando este cierre en PSA…' : falloRanking ? 'No se pudo actualizar; se muestra el cierre guardado. Reintentá desde el botón.' : ultimaRanking ? 'Última consulta: '+new Date(ultimaRanking).toLocaleString('es-AR') : 'Sin fecha de consulta confiable: puede estar desactualizado.';
   const notaRanking=fuenteVolumen&&fuenteVolumen.origen==='bonos'
     ?`<div class="hs-ranking-note"><b>Tu volumen personal viene del Reporte de Bonos${fuenteVolumen.etiqueta?` de ${esc(fuenteVolumen.etiqueta)}`:''}.</b><span>La Línea Descendente del cierre de ${esc(period.label)} no trae tu PB personal, así que APPI usa el mismo número de tu Reporte de Bonos. Los demás puestos son solamente de ${esc(period.label)}.</span></div>`
     :volumenPersonalTitular(period)>0
       ?`<div class="hs-ranking-note"><b>No se mezcla con otros meses.</b><span>Estos puestos pertenecen solamente al cierre de ${esc(period.label)}.</span></div>`
       :`<div class="hs-ranking-note"><b>Todavía no tenemos tu volumen personal.</b><span>La Línea no informa ese dato. Solo se incluye si está disponible el Reporte de Bonos del mismo mes; no se usan datos de otro período.</span></div>`;
-  c.innerHTML=`${simpleBackHeader('Rankings del cierre')}<section class="hs-detail hs-v877 hs-ranking-view">${simpleMonthBar(period)}<div class="hs-ranking-status"><i></i><span><b>Cierre guardado en APPI</b><small>${esc(source)} · Consultá nuevamente para verificar cambios en PSA.</small></span><em>Guardado</em></div><article class="hs-ranking-card"><header><h2>🏆 RANKING DE VENTAS</h2><span>PB</span></header><div class="hs-ranking-tabs"><button type="button" class="${mode==='personal'?'active':''}" data-hs-rank-mode="personal">👤 Personal</button><button type="button" class="${mode==='organizacion'?'active':''}" data-hs-rank-mode="organizacion">👥 Organización</button></div><p class="hs-ranking-share-hint"><b>Mantené presionado</b> Personal u Organización para enviar la imagen. Después elegí WhatsApp.</p><p class="hs-ranking-description">${esc(description)}</p><div class="hs-ranking-list">${simpleRankingRows(period,mode)}</div></article>${notaRanking}<button type="button" class="hs-primary" data-hs-ranking-refresh>Actualizar este cierre desde PSA</button><button type="button" class="hs-primary hs-secondary-action" data-hs-ranking-change>Elegir otro cierre</button><button type="button" class="hs-primary hs-secondary-action" data-hs-go="home">Volver al resumen</button></section>`;
+  c.innerHTML=`${simpleBackHeader('Rankings del cierre')}<section class="hs-detail hs-v877 hs-ranking-view">${simpleMonthBar(period)}<div class="hs-ranking-status"><i></i><span><b>Cierre guardado en APPI</b><small>${esc(source)} · ${esc(avisoRanking)}</small></span><em>Guardado</em></div><article class="hs-ranking-card"><header><h2>🏆 RANKING DE VENTAS</h2><span>PB</span></header><div class="hs-ranking-tabs"><button type="button" class="${mode==='personal'?'active':''}" data-hs-rank-mode="personal">👤 Personal</button><button type="button" class="${mode==='organizacion'?'active':''}" data-hs-rank-mode="organizacion">👥 Organización</button></div><p class="hs-ranking-share-hint"><b>Mantené presionado</b> Personal u Organización para enviar la imagen. Después elegí WhatsApp.</p><p class="hs-ranking-description">${esc(description)}</p><div class="hs-ranking-list">${simpleRankingRows(period,mode)}</div></article>${notaRanking}<button type="button" class="hs-primary" data-hs-ranking-refresh>Actualizar este cierre desde PSA</button><button type="button" class="hs-primary hs-secondary-action" data-hs-ranking-change>Elegir otro cierre</button><button type="button" class="hs-primary hs-secondary-action" data-hs-go="home">Volver al resumen</button></section>`;
   bindSimpleCommon(c);prepareSimpleRankingShareFiles(period);c.querySelectorAll('[data-hs-rank-mode]').forEach(button=>bindSimpleRankingMode(button,period));c.querySelectorAll('[data-hs-ranking-person]').forEach(button=>button.onclick=()=>openHistPerson(button.dataset.hsRankingPerson,period));c.querySelector('[data-hs-ranking-refresh]')?.addEventListener('click',async()=>{await syncHistoricalPeriod(period.id,{user:true});render()});c.querySelector('[data-hs-ranking-change]')?.addEventListener('click',()=>{H.simpleView='home';H.simplePicker=true;H.simpleSearch='';H.simplePeopleVisible=false;render()});
 }
 function simpleHome(c){
@@ -1685,7 +1706,7 @@ async function initHistorico(){
 }
 window.openHistorico=openHistorico;
 window.initHistoricoAPPI=initHistorico;
-window.__APPI_HISTORICO__={state:H,open:openHistorico,refresh:refreshData,parseFile:parseHistoricalFile,parseIngresosRows,saveMonth:saveMonthPeriod,importPSAResponse:importPSAHistoricalResponse,syncPSAPeriod:syncHistoricalPeriod,syncMissingPSAPeriods,syncArchivedPSAYears,expectedHistoricalPeriodIds,expectedArchivedYears,missingHistoricalPeriodIds,simpleScopeStats,simpleRankingList,simpleTitularPerson,volumenPersonalTitular,fuenteVolumenPersonalTitular,volumenPersonalDelReporteDeBonos,datosVolumenPersonalBonos,analyze:analyzePeriods,strategies:buildStrategies,buildStrategies,affectedForStrategy,reconcileActionPlans,notifyActionDueOnce,openActionCenter,renderActionSummary:actionCenterSummaryHtml,strategyHtml,dbGetAll,annualMatrix,albumMonthStats,ensureAlbumMonth,renderAlbumReadout,renderAnnualSummary,renderCOPA,animateCharts:animateHistCharts,lineChart,navigablePeriods,createAnnualPdf,archiveOldYears:archiveOldYearsInCloud,syncAll,archiveLibraryHtml,downloadArchivePdf};
+window.__APPI_HISTORICO__={state:H,open:openHistorico,refresh:refreshData,parseFile:parseHistoricalFile,parseIngresosRows,saveMonth:saveMonthPeriod,importPSAResponse:importPSAHistoricalResponse,syncPSAPeriod:syncHistoricalPeriod,syncMissingPSAPeriods,syncArchivedPSAYears,expectedHistoricalPeriodIds,expectedArchivedYears,missingHistoricalPeriodIds,simpleScopeStats,simpleRankingList,programarActualizacionRanking,simpleTitularPerson,volumenPersonalTitular,fuenteVolumenPersonalTitular,volumenPersonalDelReporteDeBonos,datosVolumenPersonalBonos,analyze:analyzePeriods,strategies:buildStrategies,buildStrategies,affectedForStrategy,reconcileActionPlans,notifyActionDueOnce,openActionCenter,renderActionSummary:actionCenterSummaryHtml,strategyHtml,dbGetAll,annualMatrix,albumMonthStats,ensureAlbumMonth,renderAlbumReadout,renderAnnualSummary,renderCOPA,animateCharts:animateHistCharts,lineChart,navigablePeriods,createAnnualPdf,archiveOldYears:archiveOldYearsInCloud,syncAll,archiveLibraryHtml,downloadArchivePdf};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initHistorico);else initHistorico();
 setTimeout(initHistorico,1200);
 

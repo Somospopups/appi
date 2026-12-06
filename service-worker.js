@@ -1,4 +1,4 @@
-const CACHE_NAME = 'appi-v934-historico-periodos';
+const CACHE_NAME = 'appi-v935-historico-actual';
 const CACHE_PREFIX = 'appi-';
 // Donde el SW aparta una compartición hasta que la app la consume. No
 // empieza con el prefijo de la app para que el prune del activate no la borre.

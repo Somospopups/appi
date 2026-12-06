@@ -472,3 +472,29 @@ test('v934: Histórico actualiza el mes actual primero aunque falten otros meses
  });
  expect(r.calls[0]).toBe(r.id);
 });
+
+test('v935: al abrir el ranking de un cierre anterior guardado se consulta nuevamente',async({page})=>{
+ await abrirApp(page);
+ await page.evaluate(()=>{
+  const api=__APPI_HISTORICO__,H=api.state;window.__histCalls=[];H.simpleView='rankings';H.simplePeriod='2026-11';H.autoSyncing=false;H.autoBackfilling=false;H.archiveBackfilling=false;
+  localStorage.removeItem('hist_psa_auto_2026-11');localStorage.removeItem('hist_psa_auto_error_2026-11');window.psaTieneCredenciales=()=>true;
+  window.psaSincronizarHistorico=async id=>{window.__histCalls.push(id);throw Error('fallo simulado')};
+  api.programarActualizacionRanking({id:'2026-11'});
+ });
+ await expect.poll(()=>page.evaluate(()=>window.__histCalls),{timeout:10000}).toEqual(['2026-11']);
+ await expect.poll(()=>page.evaluate(()=>Number(localStorage.getItem('hist_psa_auto_error_2026-11'))),{timeout:5000}).toBeGreaterThan(0);
+});
+
+test('v935: refresco de cierre anterior reemplaza el ranking con los nuevos PB de PSA', async({page})=>{
+ await abrirApp(page);
+ const inicial=await importarConBonos(page,{periodoBonos:'Octubre-2026',volumen:null});
+ await page.evaluate(({rows})=>{
+   const api=__APPI_HISTORICO__,H=api.state;H.simpleView='rankings';H.simplePeriod='2026-10';H.autoSyncing=false;H.autoBackfilling=false;H.archiveBackfilling=false;
+   localStorage.removeItem('hist_psa_auto_2026-10');localStorage.removeItem('hist_psa_auto_error_2026-10');window.psaTieneCredenciales=()=>true;
+   rows[3][7]='48.37';
+   window.psaSincronizarHistorico=async()=>({motor:'historico-directo-v879',periodo:'2026-10',errores:[],linea:{filas:rows,par:[]},garantiasOrg:{filas:[['Nombre','DIP','Presentadas','Vencidas','% Vencidas','Pendientes'],['LODEIRO','2-1100001','1','0','0','0']]},ingresos:{filas:[['Período Consultado Octubre - 2026'],['Total de 0 ingresos']]}});
+   api.programarActualizacionRanking({id:'2026-10'});
+ },{rows:lineaSinTitular()});
+ expect(inicial.personal[0].pb).toBe(24.8);
+ await expect.poll(()=>page.evaluate(()=>{const api=__APPI_HISTORICO__,p=api.state.periods.find(x=>x.id==='2026-10');return api.simpleRankingList(p,'personal')[0].value}),{timeout:12000}).toBe(48.37);
+});
