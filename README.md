@@ -1,5 +1,12 @@
 # APPI
 
+## v933 · Rankings desde la Línea actualizada
+
+- El refresco automático y el botón de PB consultan y aplican la misma Línea Descendente que alimenta Equipo y el ranking, en vez de actualizar solamente un registro paralelo. Si falla, la copia anterior se conserva con aviso, sin atribuirle una actualización exitosa.
+- Corrige la interpretación de PB decimales numéricos del titular. Si el informe no trae PB personal del titular se mantiene el respaldo existente de Reporte de Bonos.
+- Probado con datos simulados, no con cuentas PSA reales. La actualización automática depende de conexión, credenciales y selección de Línea; no garantiza actualidad si PSA entrega datos atrasados.
+- Versión **v933 · Segura**, caché `appi-v933-ranking-planilla`.
+
 ## v932 · Última Línea vigente
 
 - La tabla más reciente de Línea Descendente reemplaza el equipo anterior, sin bloquear disminuciones grandes ni por diferencias con el resumen auxiliar. Se valida período, categoría y DIPs duplicados; no se puede garantizar la integridad del informe entregado por PSA.

@@ -415,3 +415,39 @@ test('v930: titular en distinto orden se coteja sin ocultar diferencias de DIP',
   expect(r.otroDip).toContain('no coinciden');
   expect(r.presenteFuente).toContain('no coinciden');
 });
+
+test('v933: refresco de PB actualiza la planilla y ambos rankings, no solo el diario', async ({page})=>{
+ await abrirApp(page);
+ const r=await page.evaluate(async()=>{
+  window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};
+  localStorage.setItem('appsi_psa_creds',JSON.stringify({center:'02',number:'9999999',password:'dummy',remember:true}));
+  localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:false,garantiasOrg:false}));
+  localStorage.setItem('equipoData',JSON.stringify({titular:{nombre:'TITULAR'},personas:[{id:1,nombre:'ANTIGUO',codigo:'02-123',nivel:1,cat:'D',pnAct:99,hijos:[]}],raices:[],fechaCarga:1}));loadEquipoFromStorage();
+  const filas=[['DIP Nro : 02-9999999 Nombre y Apellido : TITULAR PRUEBA Categoría : L País : Argentina'],['','Nivel','Nombre','Cat.','Teléfono','Estado','PB Mes Actual','Alta','Cumpleaños'],['','1','[02-1000001] RAIZ PRUEBA','DJ','','C','2.5','',''],['','2','[02-1000002] HIJA PRUEBA','D','','C','3.4','','']];
+  let calls=0; window.psaConsultaEdge=async(body)=>{calls++;return {ok:true,periodo:window.appiPeriodoBA(),idx:{},errores:[],linea:{filas,par:[]}}};
+  const resultado=await window.actualizarLineaPB({force:true});
+  return {resultado,calls,equipo:JSON.parse(localStorage.getItem('equipoData')).personas.map(p=>p.nombre),personal:rankingEquipoTop('personal').map(p=>[p.nombre,p.pnAct]),org:rankingEquipoTop('organizacion').map(p=>[p.nombre,p.pbOrg])};
+ });
+ expect(r.resultado.ok).toBe(true);expect(r.calls).toBe(1);expect(r.equipo).toEqual(['RAIZ PRUEBA','HIJA PRUEBA']);expect(r.personal).toContainEqual(['HIJA PRUEBA',3.4]);expect(r.org).toContainEqual(['RAIZ PRUEBA',5.9]);
+});
+
+test('v933: PB decimal numerico del titular no se multiplica por diez', async({page})=>{
+ await abrirApp(page);
+ const values=await page.evaluate(()=>{equipoData={titular:{nombre:'TITULAR',pbPersonal:5.9},personas:[],raices:[]};return [volumenPersonalTitularAppi(),rankingEquipoTop('personal')[0].pnAct]});
+ expect(values).toEqual([5.9,5.9]);
+});
+
+test('v933: fallo de refresco no marca actualizado ni borra copia',async({page})=>{
+ await abrirApp(page);
+ const r=await page.evaluate(async()=>{window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};localStorage.setItem('appsi_psa_creds',JSON.stringify({center:'02',number:'9999999',password:'dummy',remember:true}));localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:false,garantiasOrg:false}));localStorage.setItem('equipoData',JSON.stringify({titular:{nombre:'T'},personas:[{id:1,nombre:'PERSONA',pnAct:4,cat:'D',nivel:1,hijos:[]}],raices:[]}));loadEquipoFromStorage();window.psaConsultaEdge=async()=>{throw Error('fallo')};const a=await window.actualizarLineaPB({force:true});return {a,n:JSON.parse(localStorage.getItem('equipoData')).personas.length,estado:localStorage.getItem('appi_linea_estado')};});
+ expect(r.a.ok).toBe(false);expect(r.n).toBe(1);expect(r.estado).toContain('No se pudo actualizar');
+});
+
+test('v933: dos actualizaciones reemplazan valores de ranking en el mismo día',async({page})=>{
+ await abrirApp(page);
+ const r=await page.evaluate(async()=>{
+  window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};localStorage.setItem('appsi_psa_creds',JSON.stringify({center:'02',number:'9999999',password:'dummy',remember:true}));localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:false,garantiasOrg:false}));
+  let pb=2;window.psaConsultaEdge=async()=>({ok:true,periodo:window.appiPeriodoBA(),errores:[],idx:{},linea:{filas:[['DIP Nro : 02-9999999 Nombre y Apellido : TITULAR PRUEBA Categoría : L País : Argentina'],['','Nivel','Nombre','Cat.','Teléfono','Estado','PB Mes Actual','Alta'],['','1','[02-1000001] PERSONA PRUEBA','DJ','','C',pb,'']],par:[]}});
+  await actualizarLineaPB({force:true});const primero=rankingEquipoTop('personal')[0].pnAct;pb=17;await actualizarLineaPB({force:true});return {primero,segundo:rankingEquipoTop('personal')[0].pnAct};
+ });expect(r).toEqual({primero:2,segundo:17});
+});
