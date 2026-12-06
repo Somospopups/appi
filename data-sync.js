@@ -396,7 +396,8 @@ async function start({claimLegacy=true}={}){
   }
   let remote={values:{},changedAt:{},dropCloudKeys:[]},online=true;
   state.userId=userId;state.workspaceId=workspaceId;state.personType=personType;state.lastError='';state.dropCloudKeys=new Set();
-  try{remote=await pullCloud(personType)}catch(error){online=false;state.lastError=error.message}
+  const actividadNube=window.APPIActividad&&window.APPIActividad.iniciar('Leyendo los datos de tu cuenta en la nube…');
+  try{remote=await pullCloud(personType);if(actividadNube)window.APPIActividad.terminar(actividadNube,'ok','Datos de la cuenta leídos desde la nube.')}catch(error){online=false;state.lastError=error.message;if(actividadNube)window.APPIActividad.terminar(actividadNube,'error','No se pudo leer la nube. Se utilizan los datos guardados en este dispositivo.')}
   const preferLocal=hasMeaningfulData(local.values)&&!hasMeaningfulData(remote.values);
   const merged=online?merge(local,remote,preferLocal):local;
   state.values={...(merged.values||{})};state.changedAt={...(merged.changedAt||{})};state.dirty=new Set(merged.dirty||[]);state.deleted=new Set();

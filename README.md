@@ -1,5 +1,11 @@
 # APPI
 
+## v936 · Popup de actividad
+
+- Popup visible con barra animada indeterminada para consultas de Línea y Garantías de PSA, cierres de Histórico y lectura de la cuenta desde la nube; informa qué se consulta, qué se leyó y si hay pendientes. Admite minimizar y reabrir el resultado de esta sesión.
+- No inventa porcentajes; contempla operaciones simultáneas, fallos y movimiento reducido. Es un indicador de las operaciones instrumentadas, no afirma cubrir todas las funciones de la app.
+- Versión **v936 · Segura**, caché `appi-v936-actividad`.
+
 ## v935 · Actualización del ranking histórico seleccionado
 
 - Al abrir un ranking histórico guardado, APPI consulta ese cierre desde PSA si no se verificó en los últimos 15 minutos, incluso si es un mes anterior. Al terminar reemplaza los datos del cierre con las planillas recibidas y recalcula los rankings.
