@@ -556,6 +556,7 @@ test.describe('Histórico: cierre automático desde MI PSA', () => {
       const api = window.__APPI_HISTORICO__, H = api.state;
       const expected = api.expectedHistoricalPeriodIds();
       const missing = ['2025-11', '2025-12'];
+      localStorage.setItem(`hist_psa_auto_${window.appiPeriodoBA()}`, String(Date.now()));
       H.periods = expected.filter(id => !missing.includes(id)).map(id => ({ id, year: Number(id.slice(0, 4)), month: Number(id.slice(5)) - 1, people: [], incomes: [], summary: {} }));
       const calls = [];
       window.psaTieneCredenciales = () => true;

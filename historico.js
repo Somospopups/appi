@@ -195,7 +195,6 @@ async function sha256(file){
   try{const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return ''}
 }
 async function readSheets(file){
-  if(typeof XLSX==='undefined')throw new Error('La librería Excel no está disponible. Abrí APPI con conexión y recargá.');
   const buffer=await file.arrayBuffer(),uint8=new Uint8Array(buffer);
   const first=new TextDecoder('utf-8').decode(uint8.slice(0,700)).toLowerCase();
   const isHtml=first.includes('<html')||first.includes('<!doctype')||first.includes('<table');
@@ -208,6 +207,7 @@ async function readSheets(file){
     }));
     return [{name:'HTML',rows}];
   }
+  await window.APPIVendors.ensure('xlsx');
   const wb=XLSX.read(uint8,{type:'array',cellDates:false,raw:true});
   return wb.SheetNames.map(name=>({name,rows:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:true,blankrows:false})}));
 }
@@ -334,6 +334,7 @@ async function saveMonthPeriod(id){
   try{
     await hydrateDraftFromSaved(draft);
     if(!draft.parsed.equipo||!draft.parsed.garantias||!draft.parsed.ingresos){toast(`Falta completar ${MONTHS_H[draft.month]}`,2600);render();return}
+    const lineaPeriodo=draft.parsed.equipo.result.periodoInforme; if(lineaPeriodo&&lineaPeriodo!==draft.id){toast(`La Línea corresponde a ${lineaPeriodo}, no a ${draft.id}`,3600);render();return}
     const reportPeriod=draft.parsed.ingresos.result.periodo;if(reportPeriod&&reportPeriod!==draft.id){toast(`Ingresos corresponde a ${reportPeriod}, no a ${draft.id}`,3600);render();return}
     if(existing&&!await window.APPIDialog.confirm(`${MONTHS_H[draft.month]} ${draft.year} ya está guardado.`,{title:'Actualizar cierre',icon:'📈',okText:'Actualizar'})){render();return}
     const record=await buildPeriodRecord(draft),db=await openDB();
@@ -362,7 +363,8 @@ function automaticParsedDataset(type,dataset,id){
   if(type==='equipo'){
     const result=typeof procesarExcel==='function'?procesarExcel(rows):null;
     if(!result||!Array.isArray(result.personas)||!result.personas.length)throw new Error('PSA no devolvió una Línea Descendente reconocible.');
-    if(typeof window.validarIntegridadPBEquipo==='function')window.validarIntegridadPBEquipo(result,dataset);
+    if(result.periodoInforme && result.periodoInforme!==id)throw new Error(`La Línea corresponde a ${result.periodoInforme}, no a ${id}.`);
+    if(typeof window.validarIntegridadPBEquipo==='function')window.validarIntegridadPBEquipo(result);
     return {rows,parsed:{result,detail:`${result.personas.length} personas recibidas de PSA`}};
   }
   if(type==='garantias'){
@@ -477,7 +479,7 @@ async function syncMissingPSAPeriods(options={}){
   }
   H.missingCredentials=false;
   const current=currentHistoricalPeriod(),missing=missingHistoricalPeriodIds(),lastCurrent=Number(localStorage.getItem(`hist_psa_auto_${current.id}`)||0),queue=[...missing];
-  if(!queue.length&&Date.now()-lastCurrent>=15*60*1000)queue.push(current.id);
+  if(Date.now()-lastCurrent>=15*60*1000)queue.push(current.id);
   const unique=[...new Set(queue)].sort((a,b)=>b.localeCompare(a)).filter(id=>{
     if(options.user)return true;
     const failedAt=Number(localStorage.getItem(`hist_psa_auto_error_${id}`)||0);
@@ -649,7 +651,7 @@ function volumenPersonalTitular(period){
   const enElCierre=Math.max(delCierre,deSuFila);
   if(enElCierre>0)return enElCierre;
   const bonos=volumenPersonalDelReporteDeBonos(period);
-  return bonos?bonos.valor:0;
+  return bonos&&bonos.mismoMes ? bonos.valor : 0;
 }
 // De dónde salió ese número, para poder explicarlo en pantalla sin mentir.
 function fuenteVolumenPersonalTitular(period){
@@ -657,7 +659,7 @@ function fuenteVolumenPersonalTitular(period){
   const deSuFila=(function(){const p=simpleOwner(period);return p?num(p.pnAct):0})();
   if(Math.max(delCierre,deSuFila)>0)return {origen:'cierre',etiqueta:'',mismoMes:true};
   const bonos=volumenPersonalDelReporteDeBonos(period);
-  if(bonos)return {origen:'bonos',etiqueta:bonos.etiqueta,mismoMes:bonos.mismoMes};
+  if(bonos&&bonos.mismoMes)return {origen:'bonos',etiqueta:bonos.etiqueta,mismoMes:true};
   return null;
 }
 function simpleTeamPeople(period){const owner=simpleOwner(period);return (period&&period.people||[]).filter(person=>!owner||person.key!==owner.key)}
@@ -762,9 +764,9 @@ function simpleRankings(c){
     ?`<div class="hs-ranking-note"><b>Tu volumen personal viene del Reporte de Bonos${fuenteVolumen.etiqueta?` de ${esc(fuenteVolumen.etiqueta)}`:''}.</b><span>La Línea Descendente del cierre de ${esc(period.label)} no trae tu PB personal, así que APPI usa el mismo número de tu Reporte de Bonos. Los demás puestos son solamente de ${esc(period.label)}.</span></div>`
     :volumenPersonalTitular(period)>0
       ?`<div class="hs-ranking-note"><b>No se mezcla con otros meses.</b><span>Estos puestos pertenecen solamente al cierre de ${esc(period.label)}.</span></div>`
-      :`<div class="hs-ranking-note"><b>Todavía no tenemos tu volumen personal.</b><span>Abrí Mi negocio → Reporte de Bonos una vez: APPI lee tu Volumen Personal y tu PB entra a este ranking.</span></div>`;
-  c.innerHTML=`${simpleBackHeader('Rankings del cierre')}<section class="hs-detail hs-v877 hs-ranking-view">${simpleMonthBar(period)}<div class="hs-ranking-status"><i></i><span><b>Cierre recuperado y guardado</b><small>${esc(source)}</small></span><em>✓ Listo</em></div><article class="hs-ranking-card"><header><h2>🏆 RANKING DE VENTAS</h2><span>PB</span></header><div class="hs-ranking-tabs"><button type="button" class="${mode==='personal'?'active':''}" data-hs-rank-mode="personal">👤 Personal</button><button type="button" class="${mode==='organizacion'?'active':''}" data-hs-rank-mode="organizacion">👥 Organización</button></div><p class="hs-ranking-share-hint"><b>Mantené presionado</b> Personal u Organización para enviar la imagen. Después elegí WhatsApp.</p><p class="hs-ranking-description">${esc(description)}</p><div class="hs-ranking-list">${simpleRankingRows(period,mode)}</div></article>${notaRanking}<button type="button" class="hs-primary" data-hs-ranking-change>Elegir otro cierre</button><button type="button" class="hs-primary hs-secondary-action" data-hs-go="home">Volver al resumen</button></section>`;
-  bindSimpleCommon(c);prepareSimpleRankingShareFiles(period);c.querySelectorAll('[data-hs-rank-mode]').forEach(button=>bindSimpleRankingMode(button,period));c.querySelectorAll('[data-hs-ranking-person]').forEach(button=>button.onclick=()=>openHistPerson(button.dataset.hsRankingPerson,period));c.querySelector('[data-hs-ranking-change]')?.addEventListener('click',()=>{H.simpleView='home';H.simplePicker=true;H.simpleSearch='';H.simplePeopleVisible=false;render()});
+      :`<div class="hs-ranking-note"><b>Todavía no tenemos tu volumen personal.</b><span>La Línea no informa ese dato. Solo se incluye si está disponible el Reporte de Bonos del mismo mes; no se usan datos de otro período.</span></div>`;
+  c.innerHTML=`${simpleBackHeader('Rankings del cierre')}<section class="hs-detail hs-v877 hs-ranking-view">${simpleMonthBar(period)}<div class="hs-ranking-status"><i></i><span><b>Cierre guardado en APPI</b><small>${esc(source)} · Consultá nuevamente para verificar cambios en PSA.</small></span><em>Guardado</em></div><article class="hs-ranking-card"><header><h2>🏆 RANKING DE VENTAS</h2><span>PB</span></header><div class="hs-ranking-tabs"><button type="button" class="${mode==='personal'?'active':''}" data-hs-rank-mode="personal">👤 Personal</button><button type="button" class="${mode==='organizacion'?'active':''}" data-hs-rank-mode="organizacion">👥 Organización</button></div><p class="hs-ranking-share-hint"><b>Mantené presionado</b> Personal u Organización para enviar la imagen. Después elegí WhatsApp.</p><p class="hs-ranking-description">${esc(description)}</p><div class="hs-ranking-list">${simpleRankingRows(period,mode)}</div></article>${notaRanking}<button type="button" class="hs-primary" data-hs-ranking-refresh>Actualizar este cierre desde PSA</button><button type="button" class="hs-primary hs-secondary-action" data-hs-ranking-change>Elegir otro cierre</button><button type="button" class="hs-primary hs-secondary-action" data-hs-go="home">Volver al resumen</button></section>`;
+  bindSimpleCommon(c);prepareSimpleRankingShareFiles(period);c.querySelectorAll('[data-hs-rank-mode]').forEach(button=>bindSimpleRankingMode(button,period));c.querySelectorAll('[data-hs-ranking-person]').forEach(button=>button.onclick=()=>openHistPerson(button.dataset.hsRankingPerson,period));c.querySelector('[data-hs-ranking-refresh]')?.addEventListener('click',async()=>{await syncHistoricalPeriod(period.id,{user:true});render()});c.querySelector('[data-hs-ranking-change]')?.addEventListener('click',()=>{H.simpleView='home';H.simplePicker=true;H.simpleSearch='';H.simplePeopleVisible=false;render()});
 }
 function simpleHome(c){
   const period=simpleSelectedPeriod(),current=currentHistoricalPeriod();
@@ -911,7 +913,7 @@ function renderCOPA(latest,previous){
   const {people,active,activity,productivity,branches,categories,growthText,growthSub}=copaMetrics(latest,previous);
   return `<section class="hist-card hist-copa"><div class="hist-card-head"><div><div class="hist-copa-kicker">LECTURA COPA</div><h3>Cuatro miradas del mismo cierre</h3><p>Crecimiento · Organización · Productividad · Actividad</p></div><span class="hist-badge">${esc(latest.label)}</span></div><div class="hist-copa-grid"><button class="hist-copa-item c" data-hist-drill="pb"><span class="hist-copa-letter">C</span><div><small>CRECIMIENTO</small><b>${growthText}</b><p>${growthSub}</p></div><em>Ver PB ›</em></button><button class="hist-copa-item o" data-hist-drill="pb"><span class="hist-copa-letter">O</span><div><small>ORGANIZACIÓN</small><b>${people} personas</b><p>${branches} ramas · ${categories} categorías</p></div><em>Ver organización ›</em></button><button class="hist-copa-item p" data-hist-drill="active"><span class="hist-copa-letter">P</span><div><small>PRODUCTIVIDAD</small><b>${fmt(productivity)} PB</b><p>Promedio por persona activa</p></div><em>Ver activas ›</em></button><button class="hist-copa-item a" data-hist-drill="active"><span class="hist-copa-letter">A</span><div><small>ACTIVIDAD</small><b>${activity}%</b><p>${active} activas de ${people}</p></div><em>Ver actividad ›</em></button></div><div class="hist-copa-note">COPA ordena los datos que ya surgen de los archivos. No agrega estimaciones ni modifica los cierres.</div></section>`;
 }
-async function createAnnualPdf(year,action='share'){const jsPDF=window.jspdf&&window.jspdf.jsPDF;if(!jsPDF){toast('No se pudo cargar el generador de PDF. Revisá tu conexión.',3500);return null}const matrix=annualMatrix(year);if(!matrix.periods.length){toast('No hay cierres para generar el PDF.',2600);return null}const pdf=new jsPDF({orientation:'landscape',unit:'pt',format:'a4',compress:true}),pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),margin=25,tableW=pageW-margin*2,indicatorW=166,dataW=(tableW-indicatorW)/13,last=matrix.periods[matrix.periods.length-1],titular=last.titular||{},fileName=`APPI-Resumen-Anual-${year}.pdf`;
+async function createAnnualPdf(year,action='share'){try{await window.APPIVendors.ensure('jspdf')}catch(e){toast('No se pudo cargar el generador de PDF. Revisá tu conexión.',3500);return null}const jsPDF=window.jspdf&&window.jspdf.jsPDF;if(!jsPDF){toast('No se pudo cargar el generador de PDF. Revisá tu conexión.',3500);return null}const matrix=annualMatrix(year);if(!matrix.periods.length){toast('No hay cierres para generar el PDF.',2600);return null}const pdf=new jsPDF({orientation:'landscape',unit:'pt',format:'a4',compress:true}),pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),margin=25,tableW=pageW-margin*2,indicatorW=166,dataW=(tableW-indicatorW)/13,last=matrix.periods[matrix.periods.length-1],titular=last.titular||{},fileName=`APPI-Resumen-Anual-${year}.pdf`;
   pdf.setFillColor(52,62,105);pdf.roundedRect(margin,22,tableW,52,8,8,'F');pdf.setTextColor(255,255,255);pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.text('APPI',margin+15,45);pdf.setFontSize(12);pdf.text(`Resumen anual ${year}`,margin+15,63);pdf.setFont('helvetica','normal');pdf.setFontSize(8);const owner=[titular.nombre,titular.dip&&`DIP ${titular.dip}`].filter(Boolean).join(' · ');pdf.text(owner||'Histórico anual',pageW-margin-15,45,{align:'right'});pdf.text(`${matrix.periods.length} de 12 cierres cargados`,pageW-margin-15,61,{align:'right'});
   let y=85;const headerH=23;pdf.setFillColor(224,229,244);pdf.rect(margin,y,tableW,headerH,'F');pdf.setDrawColor(191,198,218);pdf.setLineWidth(.45);pdf.setTextColor(52,57,76);pdf.setFont('helvetica','bold');pdf.setFontSize(7.3);pdf.text('INDICADOR',margin+7,y+15);[...SHORT_H,'TOTAL'].forEach((label,i)=>pdf.text(label,margin+indicatorW+dataW*i+dataW/2,y+15,{align:'center'}));pdf.rect(margin,y,tableW,headerH);for(let i=0;i<=13;i++){const x=margin+indicatorW+dataW*i;pdf.line(x,y,x,y+headerH)}y+=headerH;
   const sections=matrix.rows.filter(r=>r.section).length,dataRows=matrix.rows.length-sections,available=pageH-y-49,scale=Math.min(1,available/(sections*16+dataRows*20)),sectionH=16*scale,rowH=20*scale;let stripe=0;
@@ -919,6 +921,7 @@ async function createAnnualPdf(year,action='share'){const jsPDF=window.jspdf&&wi
   const stamp=new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'});pdf.setTextColor(99,103,120);pdf.setFont('helvetica','normal');pdf.setFontSize(6.7);pdf.text('El total organizacional se distribuye por categoría usando PB personales; cada persona se cuenta una sola vez.',margin,pageH-26);pdf.text(`Generado por APPI · ${stamp}`,pageW-margin,pageH-26,{align:'right'});const blob=pdf.output('blob'),file=new File([blob],fileName,{type:'application/pdf'}),result={blob,fileName,year,months:matrix.periods.length,size:blob.size,createdAt:new Date().toISOString()};if(action==='blob')return result;if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:`Resumen anual APPI ${year}`,text:`Resumen anual ${year} generado por APPI`});toast('PDF compartido',2200);return result}catch(error){if(error&&error.name==='AbortError'){toast('Se canceló el envío del PDF.',2200);return result}}}pdf.save(fileName);toast('PDF horizontal descargado. Ya podés compartirlo.',3200);return result}
 async function shareAnnualPdf(year){return createAnnualPdf(year,'share')}
 async function shareFullHistoricalReport(year){
+  try{await window.APPIVendors.ensure('jspdf')}catch(e){toast('No se pudo cargar el generador de PDF. Revisá tu conexión.',3500);return}
   const jsPDF=window.jspdf&&window.jspdf.jsPDF,periods=H.periods.filter(p=>p.year===year).sort((a,b)=>a.id.localeCompare(b.id));if(!jsPDF){toast('No se pudo cargar el generador de PDF. Revisá tu conexión.',3500);return}if(!periods.length){toast('No hay cierres para generar el informe.',2600);return}
   const pdf=new jsPDF({orientation:'landscape',unit:'pt',format:'a4',compress:true}),W=pdf.internal.pageSize.getWidth(),PH=pdf.internal.pageSize.getHeight(),M=28,latest=periods[periods.length-1],first=periods[0],owner=latest.titular||{},matrix=annualMatrix(year),strategies=buildStrategies(periods),fileName=`APPI-Informe-Completo-${year}.pdf`;
   const C={navy:[49,57,96],blue:[91,141,239],purple:[160,107,255],green:[58,208,164],red:[217,83,90],amber:[233,154,32],ink:[45,47,64],muted:[112,114,132],line:[216,220,234],soft:[246,247,252],lav:[239,236,253],white:[255,255,255]};
@@ -1511,7 +1514,7 @@ async function createOnlineReport(periods,strategies,a){
 }
 
 async function makeBackupZip(periods,fileName){
-  if(typeof JSZip==='undefined')throw new Error('El generador ZIP no está disponible.');const zip=new JSZip(),ids=new Set(periods.map(p=>p.id)),files=[],archives=[];
+  await window.APPIVendors.ensure('jszip');const zip=new JSZip(),ids=new Set(periods.map(p=>p.id)),files=[],archives=[];
   for(const p of periods){const stored=await dbGetAll('files','periodId',p.id);for(const f of stored){const path=`archivos/${p.id}/${f.type}-${safeFileName(f.name)}`;zip.file(path,f.blob);files.push({path,key:f.key,periodId:f.periodId,type:f.type,name:f.name,size:f.size,mime:f.mime,lastModified:f.lastModified})}}
   if(periods===H.periods)for(const archive of H.archives){const path=`archivados/${archive.fileName||`APPI-Resumen-Anual-${archive.year}.pdf`}`,{blob,...meta}=archive;if(blob)zip.file(path,blob);archives.push({...cloneClean(meta),path})}
   const reports=H.reports.filter(r=>(r.periodIds||[]).some(id=>ids.has(id)));zip.file('historico.json',JSON.stringify({format:'APPI-HISTORICO',schema:2,exportedAt:new Date().toISOString(),periods:cloneClean(periods),reports:cloneClean(reports),files,archives},null,2));
@@ -1523,7 +1526,7 @@ async function exportAllZip(){
 async function exportPeriodZip(id){const p=H.periods.find(x=>x.id===id);if(!p)return;try{await makeBackupZip([p],`APPI_cierre_${id}.zip`);toast('ZIP del mes descargado')}catch(e){toast(e.message,3000)}}
 async function restoreBackup(file){
   if(!file)return;toast('Revisando backup…',1800);
-  try{const zip=await JSZip.loadAsync(file),entry=zip.file('historico.json');if(!entry)throw new Error('El ZIP no contiene historico.json');const data=JSON.parse(await entry.async('string'));if(data.format!=='APPI-HISTORICO'||!Array.isArray(data.periods))throw new Error('El backup no pertenece al Histórico de APPI.');if(!await window.APPIDialog.confirm(`Se restaurarán ${data.periods.length} cierres. Los meses coincidentes serán reemplazados.`,{title:'Restaurar backup',icon:'📦',okText:'Restaurar'}))return;
+  try{await window.APPIVendors.ensure('jszip');const zip=await JSZip.loadAsync(file),entry=zip.file('historico.json');if(!entry)throw new Error('El ZIP no contiene historico.json');const data=JSON.parse(await entry.async('string'));if(data.format!=='APPI-HISTORICO'||!Array.isArray(data.periods))throw new Error('El backup no pertenece al Histórico de APPI.');if(!await window.APPIDialog.confirm(`Se restaurarán ${data.periods.length} cierres. Los meses coincidentes serán reemplazados.`,{title:'Restaurar backup',icon:'📦',okText:'Restaurar'}))return;
     const db=await openDB();for(const p of data.periods)await dbPut('periods',p);for(const r of data.reports||[])await dbPut('reports',r);for(const meta of data.files||[]){const zf=zip.file(meta.path);if(!zf)continue;const blob=await zf.async('blob');await dbPut('files',{...meta,blob})}for(const meta of data.archives||[]){const zf=zip.file(meta.path),blob=zf?await zf.async('blob'):null;const {path,...archive}=meta;await dbPut('archives',{...archive,blob})}await refreshData();render();toast(`${data.periods.length} cierres y ${(data.archives||[]).length} archivos anuales restaurados`,2600);if(navigator.onLine&&cloudReady()&&getSession())setTimeout(()=>syncAll(false),350)
   }catch(e){console.error('Restaurar histórico',e);toast(`No se pudo restaurar: ${e.message}`,3500)}finally{$('histRestoreInput').value=''}
 }

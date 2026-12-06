@@ -1,5 +1,13 @@
 # APPI
 
+## v934 · Rankings históricos y períodos
+
+- Lee el período visible de la Línea Descendente y rechaza asignarla a otro mes en el Histórico o a otro período en Equipo. Si no figura un período reconocible, no se presume comprobado.
+- El ranking histórico no mezcla el PB del titular de otro mes; si no está disponible para ese cierre, informa que falta. El mes actual se prioriza aunque resten cierres anteriores y se puede actualizar el cierre seleccionado desde su ranking.
+- La tabla recibida es la fuente del Histórico; el resumen auxiliar no impide reemplazarla por diferencias de conteo. Los DIPs repetidos se rechazan. Esto no garantiza que PSA haya entregado una planilla completa.
+- Contrastado con un informe real de noviembre de 2026 y probado con casos simulados. La comparación con una pantalla exige el mismo período y cuenta.
+- Versión **v934 · Segura**, caché `appi-v934-historico-periodos`.
+
 ## v933 · Rankings desde la Línea actualizada
 
 - El refresco automático y el botón de PB consultan y aplican la misma Línea Descendente que alimenta Equipo y el ranking, en vez de actualizar solamente un registro paralelo. Si falla, la copia anterior se conserva con aviso, sin atribuirle una actualización exitosa.

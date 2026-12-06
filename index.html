@@ -4784,7 +4784,7 @@ html body .lp-fab{
     <button class="ds-btn" data-ds="view-grabadora" onclick="openGrabadora()"><span>🎙️</span> Grabadora</button>
     <button class="ds-btn" data-ds="view-notas" onclick="showView('view-notas')"><span>📝</span> Notas Keep</button>
   </nav>
-  <div class="ds-foot">APPI · v933 · Segura</div>
+  <div class="ds-foot">APPI · v934 · Segura</div>
 </aside>
 <!-- Botón flotante para reabrir la barra (cuando está oculta) - oculto, reemplazado por nuevo -->
 <button class="ds-reopen" style="display:none !important" id="dsReopenBtn" onclick="toggleSidebar()" title="Abrir barra lateral" aria-label="Abrir barra lateral">☰</button>
@@ -9114,6 +9114,18 @@ function garantiasPlanillaAjena(personas,garantiasMap){
   return coincidencias===0||(dips.length>=5&&coincidencias/dips.length<0.2);
 }
 window.garantiasPlanillaAjena=garantiasPlanillaAjena;
+// El mes pertenece al informe de PSA, no a la fecha en que se importó.
+function periodoLineaEnFilas(rows){
+  const meses={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+  for(const row of (rows||[]).slice(0,80)){
+    const text=(row||[]).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+    const iso=text.match(/periodo\s+consultado\s*[:\-]?\s*(20\d{2})-(0[1-9]|1[0-2])/);
+    if(iso)return iso[1]+'-'+iso[2];
+    const m=text.match(/periodo\s+consultado\s*[:\-]?\s*(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\s*[-\/]\s*(20\d{2})/);
+    if(m)return m[2]+'-'+String(meses[m[1]]).padStart(2,'0');
+  }
+  return '';
+}
 function procesarExcel(rows){
   console.log('📊 Total de filas leídas:', rows.length);
   // Sin volcar el contenido: estas filas traen nombres, DIP y teléfonos.
@@ -9317,8 +9329,9 @@ function procesarExcel(rows){
     fechaCarga: Date.now(),
     fileName: '',
     fileSize: 0,
-    mesReporte: new Date().getMonth(),
-    anioReporte: new Date().getFullYear()
+    periodoInforme: periodoLineaEnFilas(rows),
+    mesReporte: periodoLineaEnFilas(rows) ? Number(periodoLineaEnFilas(rows).slice(5))-1 : null,
+    anioReporte: periodoLineaEnFilas(rows) ? Number(periodoLineaEnFilas(rows).slice(0,4)) : null
   };
 }
 
@@ -14634,8 +14647,8 @@ function cerrarToolsMenu(){
   // con archivos viejos en pantalla.
   if ('serviceWorker' in navigator) {
     (async () => {
-    const swVersion='933';
-    const CACHE_NAME='appi-v933-ranking-planilla';
+    const swVersion='934';
+    const CACHE_NAME='appi-v934-historico-periodos';
       const _hv=document.getElementById('homeAppVer');
       if(_hv) _hv.textContent=' · '+swVersion;
       try{ document.querySelectorAll('.ds-foot').forEach(function(el){ el.textContent='APPI · v'+swVersion+' · Segura'; }); }catch(e){}
@@ -19189,6 +19202,7 @@ async function saveMonthPeriod(id){
   try{
     await hydrateDraftFromSaved(draft);
     if(!draft.parsed.equipo||!draft.parsed.garantias||!draft.parsed.ingresos){toast(`Falta completar ${MONTHS_H[draft.month]}`,2600);render();return}
+    const lineaPeriodo=draft.parsed.equipo.result.periodoInforme; if(lineaPeriodo&&lineaPeriodo!==draft.id){toast(`La Línea corresponde a ${lineaPeriodo}, no a ${draft.id}`,3600);render();return}
     const reportPeriod=draft.parsed.ingresos.result.periodo;if(reportPeriod&&reportPeriod!==draft.id){toast(`Ingresos corresponde a ${reportPeriod}, no a ${draft.id}`,3600);render();return}
     if(existing&&!await window.APPIDialog.confirm(`${MONTHS_H[draft.month]} ${draft.year} ya está guardado.`,{title:'Actualizar cierre',icon:'📈',okText:'Actualizar'})){render();return}
     const record=await buildPeriodRecord(draft),db=await openDB();
@@ -19217,7 +19231,8 @@ function automaticParsedDataset(type,dataset,id){
   if(type==='equipo'){
     const result=typeof procesarExcel==='function'?procesarExcel(rows):null;
     if(!result||!Array.isArray(result.personas)||!result.personas.length)throw new Error('PSA no devolvió una Línea Descendente reconocible.');
-    if(typeof window.validarIntegridadPBEquipo==='function')window.validarIntegridadPBEquipo(result,dataset);
+    if(result.periodoInforme && result.periodoInforme!==id)throw new Error(`La Línea corresponde a ${result.periodoInforme}, no a ${id}.`);
+    if(typeof window.validarIntegridadPBEquipo==='function')window.validarIntegridadPBEquipo(result);
     return {rows,parsed:{result,detail:`${result.personas.length} personas recibidas de PSA`}};
   }
   if(type==='garantias'){
@@ -19332,7 +19347,7 @@ async function syncMissingPSAPeriods(options={}){
   }
   H.missingCredentials=false;
   const current=currentHistoricalPeriod(),missing=missingHistoricalPeriodIds(),lastCurrent=Number(localStorage.getItem(`hist_psa_auto_${current.id}`)||0),queue=[...missing];
-  if(!queue.length&&Date.now()-lastCurrent>=15*60*1000)queue.push(current.id);
+  if(Date.now()-lastCurrent>=15*60*1000)queue.push(current.id);
   const unique=[...new Set(queue)].sort((a,b)=>b.localeCompare(a)).filter(id=>{
     if(options.user)return true;
     const failedAt=Number(localStorage.getItem(`hist_psa_auto_error_${id}`)||0);
@@ -19504,7 +19519,7 @@ function volumenPersonalTitular(period){
   const enElCierre=Math.max(delCierre,deSuFila);
   if(enElCierre>0)return enElCierre;
   const bonos=volumenPersonalDelReporteDeBonos(period);
-  return bonos?bonos.valor:0;
+  return bonos&&bonos.mismoMes ? bonos.valor : 0;
 }
 // De dónde salió ese número, para poder explicarlo en pantalla sin mentir.
 function fuenteVolumenPersonalTitular(period){
@@ -19512,7 +19527,7 @@ function fuenteVolumenPersonalTitular(period){
   const deSuFila=(function(){const p=simpleOwner(period);return p?num(p.pnAct):0})();
   if(Math.max(delCierre,deSuFila)>0)return {origen:'cierre',etiqueta:'',mismoMes:true};
   const bonos=volumenPersonalDelReporteDeBonos(period);
-  if(bonos)return {origen:'bonos',etiqueta:bonos.etiqueta,mismoMes:bonos.mismoMes};
+  if(bonos&&bonos.mismoMes)return {origen:'bonos',etiqueta:bonos.etiqueta,mismoMes:true};
   return null;
 }
 function simpleTeamPeople(period){const owner=simpleOwner(period);return (period&&period.people||[]).filter(person=>!owner||person.key!==owner.key)}
@@ -19617,9 +19632,9 @@ function simpleRankings(c){
     ?`<div class="hs-ranking-note"><b>Tu volumen personal viene del Reporte de Bonos${fuenteVolumen.etiqueta?` de ${esc(fuenteVolumen.etiqueta)}`:''}.</b><span>La Línea Descendente del cierre de ${esc(period.label)} no trae tu PB personal, así que APPI usa el mismo número de tu Reporte de Bonos. Los demás puestos son solamente de ${esc(period.label)}.</span></div>`
     :volumenPersonalTitular(period)>0
       ?`<div class="hs-ranking-note"><b>No se mezcla con otros meses.</b><span>Estos puestos pertenecen solamente al cierre de ${esc(period.label)}.</span></div>`
-      :`<div class="hs-ranking-note"><b>Todavía no tenemos tu volumen personal.</b><span>Abrí Mi negocio → Reporte de Bonos una vez: APPI lee tu Volumen Personal y tu PB entra a este ranking.</span></div>`;
-  c.innerHTML=`${simpleBackHeader('Rankings del cierre')}<section class="hs-detail hs-v877 hs-ranking-view">${simpleMonthBar(period)}<div class="hs-ranking-status"><i></i><span><b>Cierre recuperado y guardado</b><small>${esc(source)}</small></span><em>✓ Listo</em></div><article class="hs-ranking-card"><header><h2>🏆 RANKING DE VENTAS</h2><span>PB</span></header><div class="hs-ranking-tabs"><button type="button" class="${mode==='personal'?'active':''}" data-hs-rank-mode="personal">👤 Personal</button><button type="button" class="${mode==='organizacion'?'active':''}" data-hs-rank-mode="organizacion">👥 Organización</button></div><p class="hs-ranking-share-hint"><b>Mantené presionado</b> Personal u Organización para enviar la imagen. Después elegí WhatsApp.</p><p class="hs-ranking-description">${esc(description)}</p><div class="hs-ranking-list">${simpleRankingRows(period,mode)}</div></article>${notaRanking}<button type="button" class="hs-primary" data-hs-ranking-change>Elegir otro cierre</button><button type="button" class="hs-primary hs-secondary-action" data-hs-go="home">Volver al resumen</button></section>`;
-  bindSimpleCommon(c);prepareSimpleRankingShareFiles(period);c.querySelectorAll('[data-hs-rank-mode]').forEach(button=>bindSimpleRankingMode(button,period));c.querySelectorAll('[data-hs-ranking-person]').forEach(button=>button.onclick=()=>openHistPerson(button.dataset.hsRankingPerson,period));c.querySelector('[data-hs-ranking-change]')?.addEventListener('click',()=>{H.simpleView='home';H.simplePicker=true;H.simpleSearch='';H.simplePeopleVisible=false;render()});
+      :`<div class="hs-ranking-note"><b>Todavía no tenemos tu volumen personal.</b><span>La Línea no informa ese dato. Solo se incluye si está disponible el Reporte de Bonos del mismo mes; no se usan datos de otro período.</span></div>`;
+  c.innerHTML=`${simpleBackHeader('Rankings del cierre')}<section class="hs-detail hs-v877 hs-ranking-view">${simpleMonthBar(period)}<div class="hs-ranking-status"><i></i><span><b>Cierre guardado en APPI</b><small>${esc(source)} · Consultá nuevamente para verificar cambios en PSA.</small></span><em>Guardado</em></div><article class="hs-ranking-card"><header><h2>🏆 RANKING DE VENTAS</h2><span>PB</span></header><div class="hs-ranking-tabs"><button type="button" class="${mode==='personal'?'active':''}" data-hs-rank-mode="personal">👤 Personal</button><button type="button" class="${mode==='organizacion'?'active':''}" data-hs-rank-mode="organizacion">👥 Organización</button></div><p class="hs-ranking-share-hint"><b>Mantené presionado</b> Personal u Organización para enviar la imagen. Después elegí WhatsApp.</p><p class="hs-ranking-description">${esc(description)}</p><div class="hs-ranking-list">${simpleRankingRows(period,mode)}</div></article>${notaRanking}<button type="button" class="hs-primary" data-hs-ranking-refresh>Actualizar este cierre desde PSA</button><button type="button" class="hs-primary hs-secondary-action" data-hs-ranking-change>Elegir otro cierre</button><button type="button" class="hs-primary hs-secondary-action" data-hs-go="home">Volver al resumen</button></section>`;
+  bindSimpleCommon(c);prepareSimpleRankingShareFiles(period);c.querySelectorAll('[data-hs-rank-mode]').forEach(button=>bindSimpleRankingMode(button,period));c.querySelectorAll('[data-hs-ranking-person]').forEach(button=>button.onclick=()=>openHistPerson(button.dataset.hsRankingPerson,period));c.querySelector('[data-hs-ranking-refresh]')?.addEventListener('click',async()=>{await syncHistoricalPeriod(period.id,{user:true});render()});c.querySelector('[data-hs-ranking-change]')?.addEventListener('click',()=>{H.simpleView='home';H.simplePicker=true;H.simpleSearch='';H.simplePeopleVisible=false;render()});
 }
 function simpleHome(c){
   const period=simpleSelectedPeriod(),current=currentHistoricalPeriod();
@@ -20892,6 +20907,8 @@ async function sincronizarTodoPSA(creds, opts){
       if(j.linea && Array.isArray(j.linea.filas)){
         try{
           if(!periodoLineaValido) throw new Error('El período del informe no coincide con el mes actual; no se reemplazó el equipo.');
+          const periodoVisible=periodoLineaEnFilas(j.linea.filas);
+          if(periodoVisible && periodoVisible!==periodoEsperado) throw new Error('La Línea de PSA corresponde a '+periodoVisible+', no al período actual; no se reemplazó el equipo.');
           const eq = procesarExcel(j.linea.filas);
           if(eq && eq.personas && eq.personas.length){
             if(!eq.categoriaDetectada) throw new Error('No se identificó la columna de categoría. No se reemplazó el equipo.');

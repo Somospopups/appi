@@ -307,16 +307,12 @@ test('el titular aparece en el ranking aunque su PB venga sólo del Reporte de B
   expect(r.pbPersonalVista).toBe(47.65);
 });
 
-test('el volumen de bonos de otro mes se usa sólo si el cierre no trae tu PB', async ({ page }) => {
+test('v934: el volumen de bonos de otro mes no contamina el cierre', async ({ page }) => {
   await abrirApp(page);
-  // El caso real: cierre de octubre, Reporte de Bonos de noviembre y la Línea
-  // Descendente sin el PB del titular. Tiene que aparecer igual.
   const r = await importarConBonos(page, { periodoBonos: 'Noviembre-2026', volumen: '47.65' });
-  expect(r.volumenDelCierre == null || Number(r.volumenDelCierre) === 0).toBe(true);
-  expect(r.personal[0]).toEqual({ nombre: 'SILVIA DEL VALLE TOLEDO', pb: 47.65 });
-  expect(r.pbPersonalVista).toBe(47.65);
-  // ...y la app explica de dónde salió el número, sin ocultarlo.
-  expect(r.fuente).toEqual({ origen: 'bonos', etiqueta: 'Noviembre-2026', mismoMes: false });
+  expect(r.personal.map(item=>item.nombre)).not.toContain('SILVIA DEL VALLE TOLEDO');
+  expect(r.pbPersonalVista).toBeNull();
+  expect(r.fuente).toBeNull();
 });
 
 test('si el cierre ya trae el PB del titular, el reporte de bonos no lo pisa', async ({ page }) => {
@@ -357,7 +353,7 @@ test('si el cierre ya trae el PB del titular, el reporte de bonos no lo pisa', a
 
 test('aunque el cierre no tenga bloque de titular, aparece con los datos de Bonos', async ({ page }) => {
   await abrirApp(page);
-  const r = await importarConBonos(page, { periodoBonos: 'Noviembre-2026', volumen: '47.65' });
+  const r = await importarConBonos(page, { periodoBonos: 'Octubre-2026', volumen: '47.65' });
   const sinTitular = await page.evaluate(async () => {
     const api = window.__APPI_HISTORICO__;
     const period = api.state.periods.find(item => item.id === '2026-10');
@@ -450,4 +446,29 @@ test('v933: dos actualizaciones reemplazan valores de ranking en el mismo día',
   let pb=2;window.psaConsultaEdge=async()=>({ok:true,periodo:window.appiPeriodoBA(),errores:[],idx:{},linea:{filas:[['DIP Nro : 02-9999999 Nombre y Apellido : TITULAR PRUEBA Categoría : L País : Argentina'],['','Nivel','Nombre','Cat.','Teléfono','Estado','PB Mes Actual','Alta'],['','1','[02-1000001] PERSONA PRUEBA','DJ','','C',pb,'']],par:[]}});
   await actualizarLineaPB({force:true});const primero=rankingEquipoTop('personal')[0].pnAct;pb=17;await actualizarLineaPB({force:true});return {primero,segundo:rankingEquipoTop('personal')[0].pnAct};
  });expect(r).toEqual({primero:2,segundo:17});
+});
+
+
+test('v934: el periodo leído en la planilla no es el de hoy',async({page})=>{
+ await abrirApp(page);
+ const r=await page.evaluate(()=>{const rows=[['DIP Nro : 02-9999999 Nombre y Apellido : TITULAR Categoría : L País : Argentina'],['Período \n Consultado : Noviembre-2026'],['','Nivel','Nombre','Cat.','Teléfono','Estado','PB Mes Actual','Alta'],['','1','[02-1000001] PERSONA PRUEBA','D','','C','3','']];const t=procesarExcel(rows);return {periodo:t.periodoInforme,mes:t.mesReporte,anio:t.anioReporte};});
+ expect(r).toEqual({periodo:'2026-11',mes:10,anio:2026});
+});
+
+test('v934: importación histórica rechaza Línea de otro mes',async({page})=>{
+ await abrirApp(page);
+ const r=await page.evaluate(async()=>{const api=__APPI_HISTORICO__,filas=[['DIP Nro : 02-9999999 Nombre y Apellido : TITULAR Categoría : L País : Argentina'],['Período Consultado: Noviembre-2026'],['','Nivel','Nombre','Cat.','Teléfono','Estado','PB Mes Actual','Alta'],['','1','[02-1000001] PERSONA PRUEBA','D','','C','3','']];try{await api.importPSAResponse({periodo:'2026-10',linea:{filas,par:[{n:'PERSONA PRUEBA',pb:3}]},garantiasOrg:{filas:[]},ingresos:{filas:[]}},{period:'2026-10',deferCloud:true});return ''}catch(e){return e.message}});
+ expect(r).toContain('2026-11, no a 2026-10');
+});
+
+test('v934: Histórico actualiza el mes actual primero aunque falten otros meses',async({page})=>{
+ await abrirApp(page);
+ const r=await page.evaluate(async()=>{
+   const api=__APPI_HISTORICO__,H=api.state;const id=window.appiPeriodoBA();
+   H.periods=[{id,year:Number(id.slice(0,4)),month:Number(id.slice(5))-1,people:[],incomes:[],summary:{}}];
+   localStorage.removeItem('hist_psa_auto_'+id);window.psaTieneCredenciales=()=>true;
+   const calls=[];window.psaSincronizarHistorico=async id=>{calls.push(id);throw Error('prueba')};
+   await api.syncMissingPSAPeriods({user:true,deferCloud:true});return {calls,id};
+ });
+ expect(r.calls[0]).toBe(r.id);
 });
