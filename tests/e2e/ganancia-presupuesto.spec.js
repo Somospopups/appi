@@ -24,7 +24,8 @@ const PERFIL = {
 function initComun(cart, perfil) {
   return (page) => page.addInitScript((a) => {
     try {
-      localStorage.setItem('appsi_psa_creds', JSON.stringify({ center: '02', number: '98020174', password: 'Nico2026', remember: true }));
+      localStorage.setItem('appi_psa_aislamiento_v937', '1');
+      localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111113', JSON.stringify({ center: '02', number: '9802014', password: 'clave-de-prueba', remember: false }));
       localStorage.setItem('appi_lista_carrito_v1', JSON.stringify(a.cart));
       if (a.perfil) localStorage.setItem('appi_dip_perfil_v1', JSON.stringify({ ts: Date.now(), perfil: a.perfil }));
     } catch (e) {}
@@ -114,7 +115,8 @@ test('sync de perfil: perfil viejo → se refresca solo con action "perfil"', as
   // Perfil guardado hace 2 días (vencido) + función mockeada que responde.
   await page.addInitScript(() => {
     try {
-      localStorage.setItem('appsi_psa_creds', JSON.stringify({ center: '02', number: '98020174', password: 'Nico2026', remember: true }));
+      localStorage.setItem('appi_psa_aislamiento_v937', '1');
+      localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111113', JSON.stringify({ center: '02', number: '9802014', password: 'clave-de-prueba', remember: false }));
       localStorage.setItem('appi_lista_carrito_v1', JSON.stringify({ '611010580': 1 }));
       localStorage.setItem('appi_dip_perfil_v1', JSON.stringify({ ts: Date.now() - 2 * 86400000, perfil: PERFIL }));
     } catch (e) {}

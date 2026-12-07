@@ -2,6 +2,7 @@ const {test,expect}=require('@playwright/test');
 async function iniciar(page){
  await page.addInitScript(()=>{localStorage.setItem('welcomeSeen','1');localStorage.setItem('tutoVisto_v2','1');localStorage.setItem('appi_tarjetas_auto','0');localStorage.setItem('appi_aviso_psa_off','1')});
  await page.goto('/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{APPIAuth.isEnabled=()=>true;APPIAuth.isLocallyAuthorized=()=>true;APPIAuth.userId=()=>"popup-prueba";APPIAuth.currentProfile=()=>({dip:"02-9999999",rol:"usuario"});APPIConexionPSA.set({center:'02',number:'9999999',password:'dummy',remember:false});});
 }
 test('popup visible muestra consulta real, termina e informa informes y permite minimizar',async({page})=>{
  await iniciar(page);

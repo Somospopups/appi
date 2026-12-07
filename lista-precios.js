@@ -3396,6 +3396,7 @@
   var GAN_STATE = 'loading';
   var PERFIL = null;
   function perfilLoad() {
+    PERFIL = null;
     try {
       var j = JSON.parse(localStorage.getItem(LS_PERFIL) || 'null');
       if (j && j.perfil && j.ts) PERFIL = j.perfil;
@@ -3416,14 +3417,15 @@
     if (!force && perfilFresco()) { pintarGanancia(); return; }
     var cfg = supabaseCfg();
     var creds = null;
-    try { creds = JSON.parse(localStorage.getItem('appsi_psa_creds') || 'null'); } catch (e) {}
+    try { creds = window.APPIConexionPSA.get(); } catch (e) {}
     if (!cfg || !creds || !creds.center || !creds.number || !creds.password) { pintarGanancia(); return; }
+    var ownerInicial = window.APPIConexionPSA.owner();
     fetch(cfg.url + '/functions/v1/consulta-serial', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + (tokenActual() || cfg.anonKey) },
       body: JSON.stringify({ action: 'perfil', center: creds.center, number: creds.number, password: creds.password })
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) { if (res.ok && res.j && res.j.ok && res.j.perfil) perfilSave(res.j.perfil); pintarGanancia(); })
+      .then(function (res) { if(ownerInicial && window.APPIConexionPSA.owner() === ownerInicial && window.APPIConexionPSA.coincideGuardada(creds) && res.ok && res.j && res.j.ok && res.j.perfil) perfilSave(res.j.perfil); pintarGanancia(); })
       .catch(function () { pintarGanancia(); });
   }
   function columnaPerfil() {

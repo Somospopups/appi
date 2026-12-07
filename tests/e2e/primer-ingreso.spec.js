@@ -93,7 +93,7 @@ test.describe('Primer ingreso acompañado v898', () => {
 
     const stored = await page.evaluate(() => ({
       onboarding: JSON.parse(localStorage.getItem('appi_onboarding_v1')),
-      psa: JSON.parse(localStorage.getItem('appsi_psa_creds')),
+      psa: window.APPIConexionPSA.get(),
       rec: JSON.parse(localStorage.getItem('appi_recordatorios_v1')),
       notif: localStorage.getItem('appi_notif_listo_v1'),
       tuto: localStorage.getItem('tutoVisto_v2')

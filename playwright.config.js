@@ -35,12 +35,8 @@ module.exports = defineConfig({
         localStorage: [
           { name: 'appi_notif_listo_v1', value: '1' },
           { name: 'appi_notif_popup_later', value: '4102444800000' },
-          // Cuenta PSA "conectada": sin esto el popup obligatorio de PSA
-          // (v725) abre sobre el modal compartido y le roba los clics a
-          // cualquier prueba que entre al panel.
-          { name: 'appsi_psa_creds', value: '{"center":"02","number":"9802014","password":"clave-de-prueba","remember":true,"ts":0}' },
           // Aviso "no se pudieron actualizar los datos de PSA" (v854): como
-          // las credenciales de arriba están inventadas, la edge falla siempre
+          // cuando se usan credenciales de prueba, la edge falla siempre
           // y el pop-up se abriría solo y le robaría los clics al resto de la
           // suite. Las pruebas que lo quieren ejercitar lo encienden a mano.
           { name: 'appi_aviso_psa_off', value: '1' }

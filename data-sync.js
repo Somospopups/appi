@@ -6,10 +6,10 @@ const STORE='snapshots';
 const ACTIVE_USER_KEY='appi_active_user_v1';
 const AUDIO_META_KEY='grabadora_reuniones_light';
 const PERSON_PREFIX='persona_socio__';
-const SHARED_KEYS=new Set(['equipoData','usuarios_garantias','lastUpdate_equipo']);
+const SHARED_KEYS=new Set(['equipoData','usuarios_garantias','lastUpdate_equipo','appi_bonos_v1','appi_linea_v1','appi_dip_perfil_v1','appsi_psa_lastSync','appsi_psa_idx','appi_linea_lastFetch','appi_linea_estado','appsi_psa_files']);
 const audioMetaKey=workspaceId=>`appi_local_audio_meta_${workspaceId}`;
 const EXACT_KEYS=new Set([
-  'equipoData','usuarios_garantias','seguimientoPersonas','cultura_quitada_v703','appi_keep_notas',
+  'equipoData','usuarios_garantias','appi_bonos_v1','appi_linea_v1','appi_dip_perfil_v1','appsi_psa_lastSync','appsi_psa_idx','appi_linea_lastFetch','appi_linea_estado','appsi_psa_files','seguimientoPersonas','cultura_quitada_v703','appi_keep_notas',
   'themeDark','home_sec_mes','home_sec_neg','appi_firma_wa_v1','appi_foto_perfil_v1','appi_reuniones_v1'
 ]);
 // Los módulos nuevos también forman parte del espacio personal de la cuenta.
@@ -479,6 +479,8 @@ async function syncNow(force=false){
   return state.syncPromise;
 }
 async function logoutAndLock({removeCache=false}={}){
+  // Cerrar sesión también desconecta MI PSA de este dispositivo.
+  try{if(window.APPIConexionPSA)window.APPIConexionPSA.remove()}catch(e){}
   let synced=true;
   try{await syncNow(true)}catch(error){synced=false;await cachePut(cacheRecord()).catch(()=>{});if(removeCache)throw new Error('No se pudo sincronizar. Conectate antes de borrar la copia de este dispositivo.')}
   const userId=state.userId,workspaceId=state.workspaceId,audio=localStorage.getItem(AUDIO_META_KEY);

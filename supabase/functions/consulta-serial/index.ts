@@ -790,14 +790,16 @@ Deno.serve(async (req) => {
   // Auth: distribuidor activo (mismo criterio que actualizar-precios)
   const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!jwt) return json({ error: 'Iniciá sesión para consultar.' }, 401);
+  let dipCuenta = '';
   try {
     const { data: authData, error: authError } = await supabase.auth.getUser(jwt);
     if (authError || !authData.user) return json({ error: 'Sesión no válida.' }, 401);
-    const { data: profile } = await supabase.from('appi_perfiles').select('user_id,rol,activo,membresia_vence').eq('user_id', authData.user.id).maybeSingle();
+    const { data: profile } = await supabase.from('appi_perfiles').select('user_id,rol,activo,membresia_vence,dip').eq('user_id', authData.user.id).maybeSingle();
     const exp = profile?.membresia_vence ? new Date(profile.membresia_vence).getTime() : 0;
     if (!profile || profile.rol !== 'usuario' || profile.activo !== true || exp <= Date.now()) {
       return json({ error: 'Tu cuenta no está activa.' }, 403);
     }
+    dipCuenta = String(profile.dip || '');
   } catch (_) {
     return json({ error: 'No se pudo verificar la sesión.' }, 401);
   }
@@ -807,18 +809,28 @@ Deno.serve(async (req) => {
   const serie = normSerie(body.serie || '');
   if (body.action !== 'report' && body.action !== 'bonos' && body.action !== 'perfil' && body.action !== 'linea' && body.action !== 'sync' && serie.length < 4) return json({ error: 'Escribí el número de serie (el del QR de la base).' }, 400);
 
-  // Credenciales PSA: las trae la app (sección MI PSA) o secrets del proyecto.
+  // Credenciales PSA: las trae la app (sección MI PSA), sin respaldo global.
   // El formulario de PSA pide los 8 últimos dígitos del distribuidor. La
   // interfaz de APPI suele recibirlos desde un input numérico y puede perder
   // el cero inicial; normalizar acá evita que cada cuenta tenga que adivinar
   // si debe escribir 7 u 8 dígitos. Nunca se modifica la clave.
-  const centerRaw = body.center || Deno.env.get('PSA_CENTER') || '';
-  const numberRaw = body.number || Deno.env.get('PSA_NUMBER') || '';
+  const centerRaw = body.center || '';
+  const numberRaw = body.number || '';
   const center = normalizePSACenter(centerRaw);
   const number = normalizePSANumber(numberRaw);
-  const password = String(body.password || Deno.env.get('PSA_PASSWORD') || '');
+  const password = String(body.password || '');
   if (!psaDigits(centerRaw) || !psaDigits(numberRaw) || !password) {
-    return json({ error: 'Faltan tus datos de MI PSA. Guardalos en APPI (Ajustes → MI PSA) o como secrets PSA_CENTER / PSA_NUMBER / PSA_PASSWORD.' }, 400);
+    return json({ error: 'Faltan tus datos de MI PSA. Guardalos en APPI (Ajustes → MI PSA).' }, 400);
+  }
+
+
+  // El servidor también exige que el DIP consultado sea el de la sesión APPI.
+  // No aceptar credenciales de otra persona aunque un cliente eluda la interfaz.
+  const parts = dipCuenta.split('-');
+  const normal = (v: unknown) => psaDigits(v).replace(/^0+(?=\d)/, '');
+  if (parts.length !== 2 || !normal(parts[0]) || !normal(parts[1]) ||
+      normal(parts[0]) !== normal(centerRaw) || normal(parts[1]) !== normal(numberRaw)) {
+    return json({ code: 'psa_account_mismatch', error: 'La cuenta MI PSA no coincide con esta cuenta APPI.' }, 403);
   }
 
   // 1) Login MI PSA

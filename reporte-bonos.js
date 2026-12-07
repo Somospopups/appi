@@ -20,7 +20,7 @@
 
   function supabaseCfg(){ try{ return (window.APPI_AUTH && window.APPI_AUTH.url && window.APPI_AUTH.anonKey) ? window.APPI_AUTH : null; }catch(e){ return null; } }
   function tokenActual(){ try{ var v = JSON.parse(localStorage.getItem('appi_auth_session_v1') || 'null'); return v && v.session && v.session.access_token || ''; }catch(e){ return ''; } }
-  function psaCreds(){ try{ var c = JSON.parse(localStorage.getItem('appsi_psa_creds') || 'null'); return (c && c.center && c.number && c.password) ? c : null; }catch(e){ return null; } }
+  function psaCreds(){ try{ var c = window.APPIConexionPSA.get(); return (c && c.center && c.number && c.password) ? c : null; }catch(e){ return null; } }
   function periodoActual(){ var z = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' })); return z.getFullYear() + '-' + String(z.getMonth() + 1).padStart(2, '0'); }
   function esc(t){ return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
@@ -54,6 +54,7 @@
       render();
       return Promise.reject(new Error(ultimoError));
     }
+    var ownerInicial=window.APPIConexionPSA.owner();
     var p = fetch(cfg.url + '/functions/v1/consulta-serial', {
       method: 'POST',
       headers: {
@@ -64,6 +65,7 @@
       body: JSON.stringify({ action: 'bonos', center: c.center, number: c.number, password: c.password, periodo: periodoActual() })
     }).then(function(r){ return r.json().then(function(j){ return { http: r.ok, j: j || {} }; }); })
       .then(function(rr){
+        if(!ownerInicial || window.APPIConexionPSA.owner()!==ownerInicial || !window.APPIConexionPSA.coincideGuardada(c)) throw new Error('La cuenta APPI cambió durante la consulta.');
         if (rr.http && rr.j.ok && rr.j.bonos){
           ultimoError = '';
           guardarCache(rr.j.bonos);

@@ -38,7 +38,7 @@
   }
   function hasPsa() {
     try {
-      var c = JSON.parse(localStorage.getItem('appsi_psa_creds') || 'null');
+      var c = window.APPIConexionPSA.get();
       return !!(c && c.center && c.number && c.password);
     } catch (e) { return false; }
   }
@@ -145,7 +145,7 @@
   }
   function psaDefaults() {
     var c = null;
-    try { c = JSON.parse(localStorage.getItem('appsi_psa_creds') || 'null'); } catch (e) {}
+    try { c = window.APPIConexionPSA.get(); } catch (e) {}
     var p = profile() || {};
     return {
       center: c && c.center || p.sucursal || String(p.dip || '').split('-')[0] || '',
@@ -232,12 +232,12 @@
       return;
     }
     try {
-      localStorage.setItem('appsi_psa_creds', JSON.stringify({ center: center, number: number, password: password, remember: true, ts: Date.now() }));
+      window.APPIConexionPSA.set({ center: center, number: number, password: password, remember: true, ts: Date.now() });
       localStorage.removeItem('appsi_psa_desconectado');
       state.psa = true;
       setStatus('Los datos quedaron guardados correctamente ✓', false);
       setTimeout(function () { go('notifications'); }, 500);
-    } catch (e) { setStatus('No pudimos guardar los datos en este dispositivo.', true); }
+    } catch (e) { setStatus(e.message || 'No pudimos guardar los datos en este dispositivo.', true); }
   }
   function saveNotificationChoices() {
     try {

@@ -1831,7 +1831,14 @@
      (reporte Garantías, ~1.100 equipos) y queda en memoria; cada
      escaneo busca en el teléfono al instante (sin esperar internet). */
   var basePSA = { estado: 'idle', promesa: null, filas: [], mapa: {}, total: 0, error: '' };
+  function asegurarBasePSAPropia(){
+    var actual=window.APPIConexionPSA ? window.APPIConexionPSA.owner() : '';
+    if(!actual || basePSA.owner!==actual){ basePSA={estado:'idle',promesa:null,filas:[],mapa:{},total:0,error:'',owner:actual}; }
+    return actual;
+  }
   function cargarBasePSA(){
+    var ownerInicial=asegurarBasePSAPropia();
+    if(!ownerInicial) return Promise.resolve(false);
     if (basePSA.estado === 'ok') return Promise.resolve(true);
     if (basePSA.promesa) return basePSA.promesa;
     basePSA.promesa = new Promise(function(res){
@@ -1849,6 +1856,7 @@
         body: JSON.stringify({ action: 'report', center: creds.center, number: creds.number, password: creds.password })
       }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
         .then(function(rr){
+          if(!window.APPIConexionPSA || window.APPIConexionPSA.owner()!==ownerInicial || !window.APPIConexionPSA.coincideGuardada(creds)){ asegurarBasePSAPropia(); res(false); return; }
           var j = rr.j || {};
           if (rr.ok && j.ok && Array.isArray(j.filas) && j.filas.length){
             basePSA.filas = j.filas;
@@ -1863,6 +1871,7 @@
           }
           res(basePSA.estado === 'ok');
         }).catch(function(){
+          if(!window.APPIConexionPSA || window.APPIConexionPSA.owner()!==ownerInicial){asegurarBasePSAPropia();res(false);return;}
           basePSA.promesa = null; basePSA.estado = 'fallo';
           basePSA.error = 'Sin conexión con la base de PSA.';
           res(false);
@@ -1871,6 +1880,7 @@
     return basePSA.promesa;
   }
   function buscarEnBasePSA(serie){
+    asegurarBasePSAPropia();
     var s = String(serie || '').replace(/\s+/g, '').toUpperCase();
     if (basePSA.estado !== 'ok' || !s) return null;
     var hit = basePSA.mapa[s] || null;

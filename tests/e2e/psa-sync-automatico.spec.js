@@ -72,7 +72,7 @@ test.describe('Sincronización automática de MI PSA y tareas garantizadas', () 
       localStorage.setItem('appi_tarjetas_auto', '0');
       localStorage.setItem('tutoVisto_v2', '1');
       // Credenciales de prueba
-      localStorage.setItem('appsi_psa_creds', JSON.stringify({
+      localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111111', JSON.stringify({
         center: '02',
         number: '9802014',
         password: 'clave-secreta',
@@ -84,6 +84,7 @@ test.describe('Sincronización automática de MI PSA y tareas garantizadas', () 
 
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => {
+      APPIAuth.isEnabled=()=>true; APPIAuth.isLocallyAuthorized=()=>true; APPIAuth.userId=()=> '11111111-1111-4111-8111-111111111111'; APPIAuth.currentProfile=()=>({dip:'02-9802014',rol:'usuario'});
       const lock = document.getElementById('lockScreen');
       if (lock) lock.classList.add('hidden');
       const boot = document.getElementById('bootScreen');
@@ -184,9 +185,9 @@ test.describe('Sincronización automática de MI PSA y tareas garantizadas', () 
       localStorage.setItem('welcomeSeen', '1');
       localStorage.setItem('appi_tarjetas_auto', '0');
       localStorage.setItem('tutoVisto_v2', '1');
-      localStorage.setItem('appsi_psa_creds', JSON.stringify({
+      localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111111', JSON.stringify({
         center: '02',
-        number: '9802014',
+        number: '98020174',
         password: 'clave-secreta',
         remember: false
       }));
@@ -198,6 +199,7 @@ test.describe('Sincronización automática de MI PSA y tareas garantizadas', () 
 
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => {
+      APPIAuth.isEnabled=()=>true; APPIAuth.isLocallyAuthorized=()=>true; APPIAuth.userId=()=> '11111111-1111-4111-8111-111111111111'; APPIAuth.currentProfile=()=>({dip:'02-98020174',rol:'usuario'});
       const lock = document.getElementById('lockScreen');
       if (lock) lock.classList.add('hidden');
       const boot = document.getElementById('bootScreen');
@@ -255,6 +257,7 @@ const res = await page.evaluate(async () => {
 
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => {
+      APPIAuth.isEnabled=()=>true; APPIAuth.isLocallyAuthorized=()=>true; APPIAuth.userId=()=> '11111111-1111-4111-8111-111111111111'; APPIAuth.currentProfile=()=>({dip:'02-9802014',rol:'usuario'});
       const lock = document.getElementById('lockScreen');
       if (lock) lock.classList.add('hidden');
       const boot = document.getElementById('bootScreen');
@@ -313,7 +316,7 @@ const res = await page.evaluate(async () => {
       localStorage.setItem('welcomeSeen', '1');
       localStorage.setItem('appi_tarjetas_auto', '0');
       localStorage.setItem('tutoVisto_v2', '1');
-      localStorage.setItem('appsi_psa_creds', JSON.stringify({
+      localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111111', JSON.stringify({
         center: '02',
         number: '9802014',
         password: 'clave-secreta',
@@ -324,11 +327,13 @@ const res = await page.evaluate(async () => {
 
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => {
+      APPIAuth.isEnabled=()=>true;APPIAuth.isLocallyAuthorized=()=>true;APPIAuth.userId=()=> '11111111-1111-4111-8111-111111111111';APPIAuth.currentProfile=()=>({dip:'02-9802014',rol:'usuario'});
       const lock = document.getElementById('lockScreen');
       if (lock) lock.classList.add('hidden');
       const boot = document.getElementById('bootScreen');
       if (boot) { boot.classList.add('gone'); boot.remove(); }
       document.body.classList.remove('appi-login-abierto');
+      window.iniciarApp();
       window.showView('view-usuarios');
     });
 
@@ -921,6 +926,7 @@ test('v927: línea válida actualiza categorías hacia abajo y reemplaza ausente
   await page.goto('/index.html', {waitUntil:'domcontentloaded'});
   const result=await page.evaluate(async () => {
     window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};
+    APPIAuth.isEnabled=()=>true;APPIAuth.isLocallyAuthorized=()=>true;APPIAuth.userId=()=> 'cuenta-prueba';APPIAuth.currentProfile=()=>({dip:'02-98020174',rol:'usuario'});APPIConexionPSA.set({center:'02',number:'98020174',password:'dummy'});
     localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:false,garantiasOrg:false}));
     const rows=(cat, includeOther) => [
       ['DIP Nro : 2-98020174 Nombre y Apellido : TITULAR Categoría : 5 - Líder de Equipo País : Argentina'],
@@ -948,6 +954,7 @@ test('v927: una descarga parcial avisa y no presenta línea como actualizada', a
   await page.goto('/index.html', {waitUntil:'domcontentloaded'});
   const result=await page.evaluate(async () => {
     window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};
+    APPIAuth.isEnabled=()=>true;APPIAuth.isLocallyAuthorized=()=>true;APPIAuth.userId=()=> 'cuenta-prueba';APPIAuth.currentProfile=()=>({dip:'02-98020174',rol:'usuario'});APPIConexionPSA.set({center:'02',number:'98020174',password:'dummy'});
     localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:true,garantiasOrg:false}));
     window.psaConsultaEdge=async()=>({ok:true,periodo:window.appiPeriodoBA(),idx:{},errores:[],linea:null,garantias:{filas:[{u:'CLIENTE PRUEBA',s:'ABC123',t:'3515551111'}]}});
     let info=''; const ok=await window.sincronizarTodoPSA({center:'02',number:'98020174',password:'dummy'},{done:(_ok,s)=>info=s});
@@ -960,6 +967,7 @@ test('v932: última línea reemplaza equipo aunque tenga menos de la mitad', asy
   await page.goto('/index.html', {waitUntil:'domcontentloaded'});
   const r=await page.evaluate(async()=>{
     window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};
+    APPIAuth.isEnabled=()=>true;APPIAuth.isLocallyAuthorized=()=>true;APPIAuth.userId=()=> 'cuenta-prueba';APPIAuth.currentProfile=()=>({dip:'02-98020174',rol:'usuario'});APPIConexionPSA.set({center:'02',number:'98020174',password:'dummy'});
     localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:false,garantiasOrg:false}));
     const equipo={titular:{nombre:'Titular'},personas:Array.from({length:20},(_,i)=>({nombre:'Persona '+i,codigo:String(i),nivel:1,cat:'D'})),raices:[],fechaCarga:1};
     localStorage.setItem('equipoData',JSON.stringify(equipo)); window.loadEquipoFromStorage();
@@ -976,6 +984,7 @@ test('v929: simulación 20 filas incluyendo titular y 19 distribuidores actualiz
   await page.goto('/index.html',{waitUntil:'domcontentloaded'});
   const res=await page.evaluate(async()=>{
     window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};
+    APPIAuth.isEnabled=()=>true;APPIAuth.isLocallyAuthorized=()=>true;APPIAuth.userId=()=> 'cuenta-prueba';APPIAuth.currentProfile=()=>({dip:'02-9999999',rol:'usuario'});APPIConexionPSA.set({center:'02',number:'9999999',password:'dummy'});
     localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:false,garantiasOrg:false}));
     const previo={titular:{nombre:'TITULAR PRUEBA'},personas:Array.from({length:21},(_,i)=>({id:i,nombre:'ANTERIOR '+i,codigo:'02-'+i,nivel:1,cat:'D'})),raices:[],fechaCarga:1};
     localStorage.setItem('equipoData',JSON.stringify(previo));window.loadEquipoFromStorage();
@@ -997,6 +1006,7 @@ test('v932: tabla actual manda aun con lectura auxiliar 19/20 y excluye filas po
   await page.goto('/index.html',{waitUntil:'domcontentloaded'});
   const r=await page.evaluate(async()=>{
     window.APPI_AUTH={url:'https://mock.supabase.co',anonKey:'test'};
+    APPIAuth.isEnabled=()=>true;APPIAuth.isLocallyAuthorized=()=>true;APPIAuth.userId=()=> 'cuenta-prueba';APPIAuth.currentProfile=()=>({dip:'02-9999999',rol:'usuario'});APPIConexionPSA.set({center:'02',number:'9999999',password:'dummy'});
     localStorage.setItem('appsi_psa_files',JSON.stringify({linea:true,garantias:false,garantiasOrg:false}));
     localStorage.setItem('equipoData',JSON.stringify({titular:{nombre:'TITULAR'},personas:Array.from({length:21},(_,i)=>({id:i,nombre:'ANTERIOR '+i,codigo:'02-'+i,nivel:1,cat:'D'})),raices:[],fechaCarga:1}));loadEquipoFromStorage();
     const filas=[['DIP Nro : 02-9999999 Nombre y Apellido : TITULAR PRUEBA Categoría : L País : Argentina'],['','Nivel','Nombre','Cat.','Teléfono','Estado','PB Mes Actual','Alta','Cumpleaños'],

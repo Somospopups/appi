@@ -7,7 +7,7 @@ const base = require('./helpers/app-entrar.js');
 // de v811). Acá la función consulta-serial va mockeada.
 
 const BONOS = {
-  dip: '2-98020174', nombre: 'SILVIA DEL VALLE TOLEDO', socio: 'DIAZ,GERMAN EZEQUIEL',
+  dip: '2-9802014', nombre: 'SILVIA DEL VALLE TOLEDO', socio: 'DIAZ,GERMAN EZEQUIEL',
   sucursal: '2 - CORDOBA', categoria: '5 - Líder de Equipo Pionero', pais: 'Argentina',
   periodo: 'Septiembre-2026',
   acumulacion: [
@@ -25,12 +25,10 @@ const BONOS = {
   aviso: ''
 };
 
-function credsInit() {
-  return (page) => page.addInitScript(() => {
-    try {
-      localStorage.setItem('appsi_psa_creds', JSON.stringify({ center: '02', number: '98020174', password: 'Nico2026', remember: true }));
-    } catch (e) {}
-  });
+async function credsInit(page) {
+  await page.addInitScript(id => {
+    localStorage.setItem('appi_psa_privado_v2_'+id, JSON.stringify({ center: '02', number: '9802014', password: 'clave-de-prueba', remember: true }));
+  }, base.USER_ID);
 }
 
 function mockBonos(page, { falla = false } = {}) {
@@ -109,7 +107,7 @@ test('el botón alargado vive arriba de Mi negocio y abre el popup con los datos
   await expect(sheet).toBeVisible();
   await expect(sheet).toContainText('Septiembre-2026');
   await expect(sheet).toContainText('SILVIA DEL VALLE TOLEDO');
-  await expect(sheet).toContainText('2-98020174');
+  await expect(sheet).toContainText('2-9802014');
   await expect(sheet).toContainText('Líder de Equipo Pionero');
   await expect(sheet).toContainText('285,41');
   await expect(sheet).toContainText('$ 50.445');

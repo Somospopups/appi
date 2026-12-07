@@ -65,7 +65,7 @@ async function entrar(page) {
     localStorage.setItem('welcomeSeen', '1');
     localStorage.setItem('appi_tarjetas_auto', '0');
     // Con cuenta PSA "conectada" no salta el popup obligatorio de PSA (v725).
-    localStorage.setItem('appsi_psa_creds', JSON.stringify({ center: '02', number: '9802014', password: 'clave-de-prueba', remember: true, ts: Date.now() }));
+    localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111112', JSON.stringify({ center: '02', number: '9802014', password: 'clave-de-prueba', remember: false, ts: Date.now() }));
     // Planilla de Usuarios (garantías) con N° de serie: el escáner de
     // Pendientes busca primero acá (al instante, sin internet).
     localStorage.setItem('usuarios_garantias', JSON.stringify([

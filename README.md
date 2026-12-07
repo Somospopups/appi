@@ -1,5 +1,12 @@
 # APPI
 
+## v937 · Aislamiento de conexión MI PSA
+
+- La conexión se guarda por cuenta APPI y solo se admite cuando el DIP de MI PSA coincide con el perfil activo. Se descarta la credencial antigua sin dueño comprobable y al cerrar sesión se quita la conexión del dispositivo. Cada distribuidor deberá volver a conectar su MI PSA.
+- Se evita aplicar una respuesta de PSA si cambia la cuenta o conexión en medio de la consulta. Cachés de Línea, Bonos y perfil se aíslan por cuenta. Los registros previamente mezclados pueden requerir una nueva sincronización y revisión.
+- La validación de servidor en `consulta-serial` requiere el despliegue de la Edge Function en Supabase. El BAT publica en GitHub; el workflow `Publicar recuperación histórica PSA` intenta desplegar la función automáticamente y debe verificarse en Actions. Las contraseñas recordadas siguen almacenadas localmente mientras la sesión está activa; no es almacenamiento cifrado.
+- Versión **v937 · Segura**, caché `appi-v937-cuenta-psa`.
+
 ## v936 · Popup de actividad
 
 - Popup visible con barra animada indeterminada para consultas de Línea y Garantías de PSA, cierres de Histórico y lectura de la cuenta desde la nube; informa qué se consulta, qué se leyó y si hay pendientes. Admite minimizar y reabrir el resultado de esta sesión.

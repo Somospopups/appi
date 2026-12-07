@@ -141,13 +141,14 @@ window.openStock=function(){
 <script src="./appi-popup-effects.js?v=865"></script>
 <script src="./appi-notif.js?v=894"></script>
 <script src="./recordatorios-app.js?v=931"></script>
-<script src="./appi-onboarding.js?v=927"></script>
+<script src="./appi-onboarding.js?v=937"></script>
 <script src="./telefono.js?v=639"></script>
 <script src="./whatsapp-app.js?v=618"></script>
 <script src="./auth-client.js?v=920"></script>
+<script src="./appi-psa-cuenta.js?v=937"></script>
 <script src="./prueba-banner.js?v=618"></script>
 <script src="./appi-actividad.js?v=936"></script>
-<script src="./data-sync.js?v=936"></script>
+<script src="./data-sync.js?v=937"></script>
 <script src="./js/membership-admin.js?v=618"></script>
 <script src="./admin-panel.js?v=920"></script>
 <script src="./js/compromiso-pago.js?v=618"></script>
@@ -163,19 +164,19 @@ window.openStock=function(){
 <script src="./mensajes-hielo.js?v=618"></script>
 <script src="./mensajes-usuarios.js?v=931"></script>
   <script src="./campus-preguntas.js?v=646"></script>
-  <script src="./campus-psa.js?v=936"></script>
+  <script src="./campus-psa.js?v=937"></script>
 <script src="./reactivacion.js?v=618"></script>
 
 <script src="./escalera-suenos.js?v=618"></script>
 <script src="./demo-guia.js?v=618"></script>
 <script src="./tablero-negocio.js?v=618"></script>
-<script src="./lista-precios.js?v=936"></script>
+<script src="./lista-precios.js?v=937"></script>
 <script src="./canillas-adaptadores.js?v=618"></script>
-<script src="./stock-personal.js?v=920"></script>
+<script src="./stock-personal.js?v=937"></script>
 
 <script src="./porque-vivo.js?v=618"></script>
 <script src="./home-limpio.js?v=618"></script>
-<script src="./reporte-bonos.js?v=633"></script>
+<script src="./reporte-bonos.js?v=937"></script>
   <script src="./home-tarjetas.js?v=931"></script>
   <script src="./appi-eventos.js?v=618"></script>
   <script src="./tu-mes.js?v=618"></script>
@@ -4785,7 +4786,7 @@ html body .lp-fab{
     <button class="ds-btn" data-ds="view-grabadora" onclick="openGrabadora()"><span>🎙️</span> Grabadora</button>
     <button class="ds-btn" data-ds="view-notas" onclick="showView('view-notas')"><span>📝</span> Notas Keep</button>
   </nav>
-  <div class="ds-foot">APPI · v936 · Segura</div>
+  <div class="ds-foot">APPI · v937 · Segura</div>
 </aside>
 <!-- Botón flotante para reabrir la barra (cuando está oculta) - oculto, reemplazado por nuevo -->
 <button class="ds-reopen" style="display:none !important" id="dsReopenBtn" onclick="toggleSidebar()" title="Abrir barra lateral" aria-label="Abrir barra lateral">☰</button>
@@ -13853,6 +13854,7 @@ function iniciarApp() {
     });
     return;
   }
+  try{ if(typeof programarSyncPSAAlEntrar==='function') programarSyncPSAAlEntrar(); if(typeof programarBonosPSAAlEntrar==='function') programarBonosPSAAlEntrar(); }catch(e){}
   // La aplicación ya puede mostrarse: ocultamos la elección resuelta y
   // liberamos el scroll antes de activar cualquier vista, aunque la salida
   // visual del splash continúe por encima.
@@ -14314,7 +14316,7 @@ function abrirCuentaDesdeMenu(){
           quitarBtn.disabled=true; quitarBtn.textContent='Quitando...';
           try{
             // 1. Borrar credenciales PSA
-            localStorage.removeItem('appsi_psa_creds');
+            window.APPIConexionPSA.remove();
             localStorage.removeItem('appsi_psa_lastSync');
             localStorage.removeItem('appsi_psa_cache_minegocio');
             localStorage.removeItem('appsi_psa_files');
@@ -14648,8 +14650,8 @@ function cerrarToolsMenu(){
   // con archivos viejos en pantalla.
   if ('serviceWorker' in navigator) {
     (async () => {
-    const swVersion='936';
-    const CACHE_NAME='appi-v936-actividad';
+    const swVersion='937';
+    const CACHE_NAME='appi-v937-cuenta-psa';
       const _hv=document.getElementById('homeAppVer');
       if(_hv) _hv.textContent=' · '+swVersion;
       try{ document.querySelectorAll('.ds-foot').forEach(function(el){ el.textContent='APPI · v'+swVersion+' · Segura'; }); }catch(e){}
@@ -20630,7 +20632,7 @@ function actualizarUsuariosMetaBar(){
   }catch(e){}
 }
 
-function psaGetCreds(){ try{ const r=localStorage.getItem('appsi_psa_creds'); return r?JSON.parse(r):null }catch(e){ return null } }
+function psaGetCreds(){ return window.APPIConexionPSA ? window.APPIConexionPSA.get() : null; }
 function psaGetFiles(){ try{ const f=localStorage.getItem('appsi_psa_files'); return f?JSON.parse(f):{linea:true,garantiasOrg:true,garantias:true} }catch(e){ return {linea:true,garantiasOrg:true,garantias:true} } }
 function psaSetStatus(msg,cls){ const el=document.getElementById('psaStatus'); if(!el) return; el.textContent=msg; el.className='psa-status'+(cls?' '+cls:''); }
 function psaRender(){
@@ -20676,17 +20678,17 @@ function psaGuardar(){
   if(!center || !number || !password){ psaSetStatus('Completá Centro, Número y Clave PSA.', 'err'); return; }
   const creds={center,number,password,remember,ts:Date.now()};
   try{
-    localStorage.setItem('appsi_psa_creds', JSON.stringify(creds));
+    window.APPIConexionPSA.set(creds);
     try{ localStorage.removeItem('appsi_psa_desconectado'); }catch(e){}
     psaSetStatus('✓ Guardado. '+ (remember?'Auto-actualizará al abrir APPI.':'No auto-actualizará hasta que marques la casilla.'), 'ok');
     try{ showToast('MI PSA guardado ✓'); }catch(e){}
     psaRender();
     if(remember) setTimeout(psaProbar, 400);
-  }catch(e){ psaSetStatus('No se pudo guardar (storage).', 'err'); }
+  }catch(e){ psaSetStatus(e.message || 'No se pudo guardar.', 'err'); }
 }
 function psaBorrar(){
   try{
-    localStorage.removeItem('appsi_psa_creds');
+    window.APPIConexionPSA.remove();
     localStorage.removeItem('appsi_psa_lastSync');
     localStorage.removeItem('appsi_psa_cache_minegocio');
     psaSetStatus('Borrado de este dispositivo. APPI vuelve a manual.', 'ok');
@@ -20697,6 +20699,7 @@ function psaBorrar(){
 async function psaAbrir(url){
   const c=psaGetCreds();
   if(!c){ showView('view-herramientas'); psaSetStatus('Primero guardá tu MI PSA arriba.', 'err'); return; }
+  const ownerInicial=window.APPIConexionPSA.owner();
   const isMiPsa = url.includes('mi.psa.com.ar');
   const loginUrl = isMiPsa ? 'https://mi.psa.com.ar/login' : 'https://minegocio.psa.com.ar/login';
   const action = isMiPsa ? 'https://mi.psa.com.ar/login_check' : 'https://minegocio.psa.com.ar/login_check';
@@ -20706,8 +20709,9 @@ async function psaAbrir(url){
     const r = await fetch(loginUrl, {credentials:'include', cache:'no-store'});
     const html = await r.text();
     const m = html.match(/name="_csrf_token" value="([^"]+)"/);
-    if(m){ csrf = m[1]; c.csrf=m[1]; try{ localStorage.setItem('appsi_psa_creds', JSON.stringify(c)); }catch(e){} }
+    if(m && window.APPIConexionPSA.owner()===ownerInicial && window.APPIConexionPSA.coincideGuardada(c)){ csrf = m[1]; c.csrf=m[1]; try{ window.APPIConexionPSA.set(c); }catch(e){} }
   }catch(e){}
+  if(!window.APPIConexionPSA || window.APPIConexionPSA.owner()!==ownerInicial || !window.APPIConexionPSA.coincideGuardada(c)) return;
   try{
     const form=document.createElement('form');
     form.method='POST';
@@ -20819,6 +20823,9 @@ function psaGuardarIdx(idx){
  * status HTTP se perdía al hacer .json().catch().
  */
 async function psaConsultaEdge(body, reintentar=true){
+  const ownerInicial=window.APPIConexionPSA ? window.APPIConexionPSA.owner() : '';
+  if(!ownerInicial) throw new Error('Ingresá a tu cuenta APPI antes de consultar PSA.');
+  if(!window.APPIConexionPSA.coincideGuardada(body)) throw new Error('La cuenta MI PSA no coincide con esta cuenta APPI.');
   const cfg=(window.APPI_AUTH&&window.APPI_AUTH.url&&window.APPI_AUTH.anonKey)?window.APPI_AUTH:null;
   if(!cfg) throw new Error('Sin conexión con la nube de APPI.');
   const tokenActual=()=>{
@@ -20841,6 +20848,7 @@ async function psaConsultaEdge(body, reintentar=true){
   }catch(e){ throw new Error('No se pudo conectar con APPI. Revisá tu conexión.'); }
   let data={};
   try{ data=await response.json(); }catch(e){ data={}; }
+  if(!window.APPIConexionPSA || window.APPIConexionPSA.owner()!==ownerInicial || !window.APPIConexionPSA.coincideGuardada(body)) throw new Error('La cuenta APPI o su conexión PSA cambió durante la consulta. No se aplicaron datos.');
   if(response.status===401&&reintentar&&window.APPIAuth&&typeof window.APPIAuth.refresh==='function'){
     try{ await window.APPIAuth.refresh(); return psaConsultaEdge(body,false); }catch(e){}
   }
@@ -20887,6 +20895,8 @@ window.psaTieneCredenciales=function(){const c=psaGetCreds();return !!(c&&c.cent
 async function sincronizarTodoPSA(creds, opts){
   opts = opts || {};
   const c = creds || psaGetCreds();
+  const ownerInicial=window.APPIConexionPSA&&window.APPIConexionPSA.owner();
+  if(c && (!window.APPIConexionPSA || !window.APPIConexionPSA.coincideGuardada(c))){if(typeof opts.done==='function')opts.done(false,'La cuenta MI PSA no coincide con esta cuenta APPI.');return false;}
   if(!c || !c.center || !c.number || !c.password){
     if(typeof psaSetStatus === 'function') psaSetStatus('Primero guardá Centro/Número/Clave.', 'err');
     if(typeof opts.done === 'function') opts.done(false, 'Faltan credenciales');
@@ -21034,7 +21044,7 @@ async function sincronizarTodoPSA(creds, opts){
   }catch(e){
     if(actividadPSA) window.APPIActividad.terminar(actividadPSA,'error','No se pudo actualizar desde PSA. Se conservan los datos guardados.');
     const msg=String((e&&e.message)||e||'Error de conexión con PSA.');
-    if(files.linea) try{ localStorage.setItem('appi_linea_estado', 'No se pudo actualizar; revisá la conexión'); renderEquipo(); }catch(_){}
+    if(files.linea && window.APPIConexionPSA && window.APPIConexionPSA.owner()===ownerInicial) try{ localStorage.setItem('appi_linea_estado', 'No se pudo actualizar; revisá la conexión'); renderEquipo(); }catch(_){}
     if(typeof psaSetStatus === 'function') psaSetStatus(msg, 'err');
     if(typeof opts.done === 'function') opts.done(false, msg);
     return false;
@@ -21131,7 +21141,20 @@ async function psaProbar(){
   else await sincronizarGarantiasPSA(c);
   if(typeof psaRender === 'function') psaRender();
 }
-document.addEventListener('DOMContentLoaded', ()=>{ try{ psaRender(); actualizarUsuariosMetaBar(); if(typeof renderEquipo==='function') renderEquipo(); const c=psaGetCreds(); if(c&&c.remember&&c.center&&c.number&&c.password){ setTimeout(psaProbar, 1200); } }catch(e){} });
+let psaSyncIngresoOwner='', psaBonosIngresoOwner='';
+function programarBonosPSAAlEntrar(){
+  const c=psaGetCreds(), owner=window.APPIConexionPSA&&window.APPIConexionPSA.owner();
+  if(!owner || !c || owner===psaBonosIngresoOwner)return;
+  psaBonosIngresoOwner=owner;
+  setTimeout(()=>{if(window.APPIConexionPSA && window.APPIConexionPSA.owner()===owner && window.APPIConexionPSA.coincideGuardada(c) && window.APBon)window.APBon.fetch().catch(()=>{});},1500);
+}
+function programarSyncPSAAlEntrar(){
+  const c=psaGetCreds(), owner=window.APPIConexionPSA&&window.APPIConexionPSA.owner();
+  if(!owner || !c || !c.remember || owner===psaSyncIngresoOwner)return;
+  psaSyncIngresoOwner=owner;
+  setTimeout(()=>{if(window.APPIConexionPSA && window.APPIConexionPSA.owner()===owner && window.APPIConexionPSA.coincideGuardada(c))psaProbar();},1200);
+}
+document.addEventListener('DOMContentLoaded', ()=>{ try{ psaRender(); actualizarUsuariosMetaBar(); if(typeof renderEquipo==='function') renderEquipo(); programarSyncPSAAlEntrar(); }catch(e){} });
 setTimeout(()=>{ try{ actualizarUsuariosMetaBar(); if(typeof renderEquipo==='function') renderEquipo(); }catch(e){} }, 900);
 setTimeout(()=>{ try{ psaRender(); }catch(e){} }, 800);
 
@@ -21949,7 +21972,7 @@ setTimeout(()=>{ try{ psaRender(); }catch(e){} }, 800);
 (function(){
   function psaConectado(){
     try{
-      const c = JSON.parse(localStorage.getItem('appsi_psa_creds')||'null');
+      const c = psaGetCreds();
       return !!(c && c.center && c.number && c.password);
     }catch(e){ return false; }
   }
@@ -21993,7 +22016,7 @@ body.dark .modal-overlay.psa-popup-blur .modal{background:rgba(28,29,46,0.96);bo
 <script id="psa-guard-popup">
 (function(){
   function psaConectado(){
-    try{ const c=JSON.parse(localStorage.getItem('appsi_psa_creds')||'null'); return !!(c && c.center && c.number && c.password); }catch(e){ return false; }
+    try{ const c=psaGetCreds(); return !!(c && c.center && c.number && c.password); }catch(e){ return false; }
   }
   function sesionAppiOk(){
     try{
@@ -22032,7 +22055,7 @@ body.dark .modal-overlay.psa-popup-blur .modal{background:rgba(28,29,46,0.96);bo
     }
     const creds={center:centro, number:numero, password:clave, remember:!!recordar, ts:Date.now()};
     try{
-      localStorage.setItem('appsi_psa_creds', JSON.stringify(creds));
+      window.APPIConexionPSA.set(creds);
       localStorage.removeItem('appsi_psa_desconectado');
       try{
         sessionStorage.removeItem('psaPopupYaMostrado');
@@ -22048,7 +22071,7 @@ body.dark .modal-overlay.psa-popup-blur .modal{background:rgba(28,29,46,0.96);bo
       try{ if(typeof psaProbar==='function') setTimeout(()=>psaProbar(), 400); }catch(e){}
       try{ showToast('Cuenta PSA conectada ✓ — actualizando...', 2200); }catch(e){}
     }catch(e){
-      if(st){ st.textContent='No se pudo guardar.'; st.style.color='#d93025'; }
+      if(st){ st.textContent=e.message || 'No se pudo guardar.'; st.style.color='#d93025'; }
       return false;
     }
     return true;
@@ -22140,7 +22163,7 @@ body.dark .modal-overlay.psa-popup-blur .modal{background:rgba(28,29,46,0.96);bo
     setTimeout(()=>{
       try{ document.getElementById('modalOverlay')?.classList.add('psa-popup-blur'); }catch(e){}
       try{
-        const c=JSON.parse(localStorage.getItem('appsi_psa_creds')||'null');
+        const c=psaGetCreds();
         if(c){
           const ce=document.getElementById('psaPopupCentro'); if(ce && c.center) ce.value=c.center;
           const nu=document.getElementById('psaPopupNumero'); if(nu && c.number) nu.value=c.number;
