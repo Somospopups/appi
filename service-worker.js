@@ -1,4 +1,4 @@
-const CACHE_NAME = 'appi-v937-cuenta-psa';
+const CACHE_NAME = 'appi-v938-sin-popup';
 const CACHE_PREFIX = 'appi-';
 // Donde el SW aparta una compartición hasta que la app la consume. No
 // empieza con el prefijo de la app para que el prune del activate no la borre.
@@ -24,7 +24,6 @@ const APP_SHELL = [
   './auth-client.js',
   './appi-psa-cuenta.js',
   './prueba-banner.js',
-  './appi-actividad.js',
   './data-sync.js',
   './js/membership-admin.js',
   './admin-panel.js',

@@ -438,20 +438,16 @@ async function syncHistoricalPeriod(id,options={}){
   if(!navigator.onLine){const error=new Error('Sin conexión. La carga manual sigue disponible como respaldo.');if(options.user)toast(error.message,3000);return {status:'error',error};}
   if(typeof window.psaSincronizarHistorico!=='function'){const error=new Error('La conexión automática con MI PSA no está disponible.');if(options.user)toast(error.message,3200);return {status:'error',error};}
   H.autoSyncing=true;H.autoPeriod=id;H.autoError='';H.autoMessage=`Consultando ${id} en MI PSA…`;if(H.ready)render();
-  const actividadHist=window.APPIActividad&&window.APPIActividad.iniciar(`Consultando en PSA Línea, Garantías e Ingresos de ${id}…`);
   try{
     const response=await window.psaSincronizarHistorico(id);
     if(!response||response.motor!=='historico-directo-v879')throw new Error('La función segura de Histórico todavía no está actualizada. Esperá que termine la publicación e intentá nuevamente.');
-    if(actividadHist) window.APPIActividad.etapa(actividadHist,`Leyendo y guardando el cierre de ${id}…`);
     const result=await importPSAHistoricalResponse(response,{period:id,silent:!!options.silent,deferCloud:!!options.deferCloud,archive:!!options.archive});
-    if(actividadHist) window.APPIActividad.terminar(actividadHist,result.status==='manual-pending'?'error':'ok',result.status==='manual-pending'?`Cierre ${id}: hay una carga manual pendiente.`:`Cierre ${id}: Línea, Garantías e Ingresos leídos.`);
     const label=result.status==='created'?'Cierre creado':result.status==='updated'?'Cierre actualizado':result.status==='manual-pending'?'Hay una carga manual pendiente':'El cierre ya estaba al día';
     H.autoMessage=`${label} · ${id}`;H.autoError='';
     if(result.status!=='manual-pending')localStorage.setItem(`hist_psa_auto_${id}`,String(Date.now()));
     if(options.user)toast(`✓ ${label} desde MI PSA`,2800);
     return result;
   }catch(error){
-    if(actividadHist) window.APPIActividad.terminar(actividadHist,'error',`No se pudo actualizar el cierre ${id}. Se conserva el cierre guardado.`);
     (options.user?console.error:console.warn)('Histórico automático',error);H.autoError=String(error&&error.message||error);H.autoMessage='No se pudo completar la actualización automática';
     if(options.user)toast(`${H.autoMessage}. ${H.autoError}`,4200);
     return {status:'error',error};

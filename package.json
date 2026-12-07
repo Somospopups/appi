@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "937.0.0",
-  "cacheName": "appi-v937-cuenta-psa",
+  "version": "938.0.0",
+  "cacheName": "appi-v938-sin-popup",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {

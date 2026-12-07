@@ -147,8 +147,7 @@ window.openStock=function(){
 <script src="./auth-client.js?v=920"></script>
 <script src="./appi-psa-cuenta.js?v=937"></script>
 <script src="./prueba-banner.js?v=618"></script>
-<script src="./appi-actividad.js?v=936"></script>
-<script src="./data-sync.js?v=937"></script>
+<script src="./data-sync.js?v=938"></script>
 <script src="./js/membership-admin.js?v=618"></script>
 <script src="./admin-panel.js?v=920"></script>
 <script src="./js/compromiso-pago.js?v=618"></script>
@@ -164,13 +163,13 @@ window.openStock=function(){
 <script src="./mensajes-hielo.js?v=618"></script>
 <script src="./mensajes-usuarios.js?v=931"></script>
   <script src="./campus-preguntas.js?v=646"></script>
-  <script src="./campus-psa.js?v=937"></script>
+  <script src="./campus-psa.js?v=938"></script>
 <script src="./reactivacion.js?v=618"></script>
 
 <script src="./escalera-suenos.js?v=618"></script>
 <script src="./demo-guia.js?v=618"></script>
 <script src="./tablero-negocio.js?v=618"></script>
-<script src="./lista-precios.js?v=937"></script>
+<script src="./lista-precios.js?v=938"></script>
 <script src="./canillas-adaptadores.js?v=618"></script>
 <script src="./stock-personal.js?v=937"></script>
 
@@ -4786,7 +4785,7 @@ html body .lp-fab{
     <button class="ds-btn" data-ds="view-grabadora" onclick="openGrabadora()"><span>🎙️</span> Grabadora</button>
     <button class="ds-btn" data-ds="view-notas" onclick="showView('view-notas')"><span>📝</span> Notas Keep</button>
   </nav>
-  <div class="ds-foot">APPI · v937 · Segura</div>
+  <div class="ds-foot">APPI · v938 · Segura</div>
 </aside>
 <!-- Botón flotante para reabrir la barra (cuando está oculta) - oculto, reemplazado por nuevo -->
 <button class="ds-reopen" style="display:none !important" id="dsReopenBtn" onclick="toggleSidebar()" title="Abrir barra lateral" aria-label="Abrir barra lateral">☰</button>
@@ -14650,8 +14649,8 @@ function cerrarToolsMenu(){
   // con archivos viejos en pantalla.
   if ('serviceWorker' in navigator) {
     (async () => {
-    const swVersion='937';
-    const CACHE_NAME='appi-v937-cuenta-psa';
+    const swVersion='938';
+    const CACHE_NAME='appi-v938-sin-popup';
       const _hv=document.getElementById('homeAppVer');
       if(_hv) _hv.textContent=' · '+swVersion;
       try{ document.querySelectorAll('.ds-foot').forEach(function(el){ el.textContent='APPI · v'+swVersion+' · Segura'; }); }catch(e){}
@@ -19309,20 +19308,16 @@ async function syncHistoricalPeriod(id,options={}){
   if(!navigator.onLine){const error=new Error('Sin conexión. La carga manual sigue disponible como respaldo.');if(options.user)toast(error.message,3000);return {status:'error',error};}
   if(typeof window.psaSincronizarHistorico!=='function'){const error=new Error('La conexión automática con MI PSA no está disponible.');if(options.user)toast(error.message,3200);return {status:'error',error};}
   H.autoSyncing=true;H.autoPeriod=id;H.autoError='';H.autoMessage=`Consultando ${id} en MI PSA…`;if(H.ready)render();
-  const actividadHist=window.APPIActividad&&window.APPIActividad.iniciar(`Consultando en PSA Línea, Garantías e Ingresos de ${id}…`);
   try{
     const response=await window.psaSincronizarHistorico(id);
     if(!response||response.motor!=='historico-directo-v879')throw new Error('La función segura de Histórico todavía no está actualizada. Esperá que termine la publicación e intentá nuevamente.');
-    if(actividadHist) window.APPIActividad.etapa(actividadHist,`Leyendo y guardando el cierre de ${id}…`);
     const result=await importPSAHistoricalResponse(response,{period:id,silent:!!options.silent,deferCloud:!!options.deferCloud,archive:!!options.archive});
-    if(actividadHist) window.APPIActividad.terminar(actividadHist,result.status==='manual-pending'?'error':'ok',result.status==='manual-pending'?`Cierre ${id}: hay una carga manual pendiente.`:`Cierre ${id}: Línea, Garantías e Ingresos leídos.`);
     const label=result.status==='created'?'Cierre creado':result.status==='updated'?'Cierre actualizado':result.status==='manual-pending'?'Hay una carga manual pendiente':'El cierre ya estaba al día';
     H.autoMessage=`${label} · ${id}`;H.autoError='';
     if(result.status!=='manual-pending')localStorage.setItem(`hist_psa_auto_${id}`,String(Date.now()));
     if(options.user)toast(`✓ ${label} desde MI PSA`,2800);
     return result;
   }catch(error){
-    if(actividadHist) window.APPIActividad.terminar(actividadHist,'error',`No se pudo actualizar el cierre ${id}. Se conserva el cierre guardado.`);
     (options.user?console.error:console.warn)('Histórico automático',error);H.autoError=String(error&&error.message||error);H.autoMessage='No se pudo completar la actualización automática';
     if(options.user)toast(`${H.autoMessage}. ${H.autoError}`,4200);
     return {status:'error',error};
@@ -20929,10 +20924,8 @@ async function sincronizarTodoPSA(creds, opts){
   if(prev && (prev.linea || prev.garantiasOrg || prev.garantias)) body.idx = prev;
 
   if(typeof psaSetStatus === 'function') psaSetStatus('Sincronizando los informes de MI PSA…', '');
-  const actividadPSA=window.APPIActividad&&window.APPIActividad.iniciar('Consultando en PSA: '+datasets.map(x=>({linea:'Línea descendente',garantiasOrg:'Garantías por organización',garantias:'Garantías de usuarios'})[x]).join(', ')+'…');
   try{
     const j = await psaConsultaEdge(body);
-    if(actividadPSA) window.APPIActividad.etapa(actividadPSA,'Leyendo y guardando los informes recibidos de PSA…');
     const periodoEsperado = typeof window.appiPeriodoBA === 'function' ? window.appiPeriodoBA() : '';
     const periodoLineaValido = !!(j && j.periodo && periodoEsperado && j.periodo === periodoEsperado);
     const serverIdx=(j&&j.idx&&typeof j.idx==='object')?j.idx:{};
@@ -21024,7 +21017,6 @@ async function sincronizarTodoPSA(creds, opts){
 
     psaGuardarIdx(nuevos);
     const problemas = [...new Set([...(j.errores || []).filter(Boolean), ...errores])];
-    if(actividadPSA){const leidos=Object.keys(nuevos).map(x=>({linea:'Línea descendente',garantiasOrg:'Garantías por organización',garantias:'Garantías de usuarios'})[x]).filter(Boolean);const pendientes=datasets.filter(x=>!Object.prototype.hasOwnProperty.call(nuevos,x)).map(x=>({linea:'Línea descendente',garantiasOrg:'Garantías por organización',garantias:'Garantías de usuarios'})[x]);window.APPIActividad.terminar(actividadPSA,problemas.length||pendientes.length?'error':'ok',(leidos.length?'Actualizados: '+leidos.join(', ')+'. ':'')+(pendientes.length?'Pendientes: '+pendientes.join(', ')+'. Se conservan los datos guardados.':problemas.length?'Hay avisos de PSA; revisá la conexión.':''));}
     if(files.linea && !lineaAplicada) localStorage.setItem('appi_linea_estado', problemas.filter(e=>/^Línea/i.test(e)).join(' · ') || 'No se pudo verificar la línea');
     if(alguno){
       localStorage.setItem('appsi_psa_lastSync', new Date().toISOString());
@@ -21042,7 +21034,6 @@ async function sincronizarTodoPSA(creds, opts){
     }
     return alguno;
   }catch(e){
-    if(actividadPSA) window.APPIActividad.terminar(actividadPSA,'error','No se pudo actualizar desde PSA. Se conservan los datos guardados.');
     const msg=String((e&&e.message)||e||'Error de conexión con PSA.');
     if(files.linea && window.APPIConexionPSA && window.APPIConexionPSA.owner()===ownerInicial) try{ localStorage.setItem('appi_linea_estado', 'No se pudo actualizar; revisá la conexión'); renderEquipo(); }catch(_){}
     if(typeof psaSetStatus === 'function') psaSetStatus(msg, 'err');

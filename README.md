@@ -1,5 +1,10 @@
 # APPI
 
+## v938 · Sin popup de carga
+
+- Se elimina el popup y el botón flotante de actividad. Las consultas de PSA, Histórico y la sincronización de la cuenta siguen funcionando; sus estados y errores propios permanecen disponibles.
+- Versión **v938 · Segura**, caché `appi-v938-sin-popup`.
+
 ## v937 · Aislamiento de conexión MI PSA
 
 - La conexión se guarda por cuenta APPI y solo se admite cuando el DIP de MI PSA coincide con el perfil activo. Se descarta la credencial antigua sin dueño comprobable y al cerrar sesión se quita la conexión del dispositivo. Cada distribuidor deberá volver a conectar su MI PSA.
