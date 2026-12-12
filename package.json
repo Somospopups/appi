@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "940.0.0",
-  "cacheName": "appi-v940-financiacion",
+  "version": "941.0.0",
+  "cacheName": "appi-v941-reintentos",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {

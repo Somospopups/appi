@@ -3,11 +3,11 @@ name: Precios lista PSA
 # Lee tienda.psa.com.ar y actualiza precios, catálogo, planes e imágenes.
 # También verifica los PDF de comparativas oficiales de PSA: si el contenido
 # cambia aunque conserve la URL, regenera la imagen usada en las fichas.
-# Revisión cada tres horas, todos los días, y a mano con workflow_dispatch.
+# Verificación cada tres horas y cada 15 minutos cerca de un vencimiento.
 # Los horarios de GitHub Actions pueden demorarse; un fallo queda visible en Actions.
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -24,23 +24,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Decidir frecuencia por vigencia
+        id: planificacion
+        run: python3 scripts/planificar-verificacion-psa.py
+
       - name: Instalar dependencias
+        if: github.event_name == 'workflow_dispatch' || steps.planificacion.outputs.ejecutar == 'true'
         run: |
           python3 -m pip install --quiet pillow pypdf pymupdf
           sudo apt-get update -qq
           sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-spa
 
       - name: Verificar financiación oficial
+        if: github.event_name == 'workflow_dispatch' || steps.planificacion.outputs.ejecutar == 'true'
         id: planes
         continue-on-error: true
         run: APPI_SOLO_PLANES=1 python3 scripts/actualizar-precios-psa.py
 
       - name: Verificar imágenes oficiales y sus fechas
+        if: github.event_name == 'workflow_dispatch' || steps.planificacion.outputs.ejecutar == 'true'
         id: imagenes
         continue-on-error: true
         run: python3 scripts/actualizar-imagenes-financiacion.py
 
       - name: Verificar precios y catálogo oficiales
+        if: github.event_name == 'workflow_dispatch' || steps.planificacion.outputs.ejecutar == 'true'
         id: precios
         continue-on-error: true
         run: |
@@ -48,6 +56,7 @@ jobs:
           APPI_SOLO_PRECIOS=1 python3 scripts/actualizar-precios-psa.py
 
       - name: Cotejar precios de lista con PDF oficial
+        if: github.event_name == 'workflow_dispatch' || steps.planificacion.outputs.ejecutar == 'true'
         id: cotejo
         continue-on-error: true
         env:
@@ -59,11 +68,13 @@ jobs:
           python3 scripts/comparar-lista-sugeridos.py --actualizar
 
       - name: Verificar comparativas oficiales
+        if: github.event_name == 'workflow_dispatch' || steps.planificacion.outputs.ejecutar == 'true'
         id: comparativas
         continue-on-error: true
         run: python3 scripts/actualizar-comparativas-psa.py
 
       - name: Preparar únicamente resultados verificados
+        if: github.event_name == 'workflow_dispatch' || steps.planificacion.outputs.ejecutar == 'true'
         env:
           PLANES_RESULT: ${{ steps.planes.outcome }}
           IMAGENES_RESULT: ${{ steps.imagenes.outcome }}

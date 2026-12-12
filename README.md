@@ -1,5 +1,11 @@
 # APPI
 
+## v941 · Reintentos al vencer financiación (avance parcial)
+
+- El programador intenta revisar las fuentes cada 15 minutos el día anterior o el día de vencimiento y mientras falte reemplazo para una entidad vencida. En otros momentos mantiene la revisión habitual. GitHub Actions puede retrasar o interrumpir ejecuciones.
+- **No completa la lectura automática de cuotas para nuevas ediciones:** si el extractor no puede comprobar una edición desconocida sigue sin publicarla. La lectura automática completa de piezas y legales continúa pendiente.
+- Versión **v941 · Segura**, caché `appi-v941-reintentos`.
+
 ## v940 · Financiación del 11 al 19 de diciembre
 
 - Se cargan las promociones oficiales del 11 al 19 de diciembre, conservando las del 1 al 10 hasta su vencimiento. Santander e Hipotecario incluyen advertencia y confirmación por diferencias en el legal; Credicoop muestra 3, 6, 9, 12 y 18 cuotas.
