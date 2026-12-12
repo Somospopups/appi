@@ -1,5 +1,10 @@
 # APPI
 
+## v939 · Herramientas
+
+- Se retira la tarjeta de Presentación de negocio y su enlace externo porque el material ya no está disponible. Las demás herramientas se conservan.
+- Versión **v939 · Segura**, caché `appi-v939-herramientas`.
+
 ## v938 · Sin popup de carga
 
 - Se elimina el popup y el botón flotante de actividad. Las consultas de PSA, Histórico y la sincronización de la cuenta siguen funcionando; sus estados y errores propios permanecen disponibles.
