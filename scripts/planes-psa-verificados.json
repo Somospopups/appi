@@ -633,5 +633,640 @@
         "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion.jpg": "bf67fd660681e9f0258c3a4aa96d3fa964a27d3af9b84c126ba54f7889775c7c"
       }
     }
+  },
+  "legales-financiacion-vigencia_11-12-2026.pdf": {
+    "vigencia": "1 al 19 de diciembre de 2026, según plan",
+    "cuotas": [
+      2,
+      3,
+      5,
+      6,
+      9,
+      12,
+      15,
+      18
+    ],
+    "bancos": [
+      {
+        "id": "cuota-simple",
+        "nombre": "Cuota Simple",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12,
+          15,
+          18
+        ],
+        "tarjetas": "Visa, Mastercard y Cordobesa Mastercard",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12, 15, 18 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "Visa/Mastercard solo emitidas por entidades bancarias (banca personal, empresas, corporate y business). Cordobesa: solo Mastercard cuyo número empiece con 542702, 544764 o 550073. No aplica a BBVA, Santander, Galicia, BNA, Macro ni Hipotecario.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_88.jpg"
+      },
+      {
+        "id": "banco-nacion",
+        "nombre": "Banco Nación",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12,
+          15,
+          18
+        ],
+        "tarjetas": "Visa y Mastercard",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12, 15, 18 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "Tarjetas participantes según BIN. Consultar legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_88.jpg"
+      },
+      {
+        "id": "banco-provincia",
+        "nombre": "Banco Provincia",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12,
+          15,
+          18
+        ],
+        "tarjetas": "Visa y Mastercard",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 y 15 cuotas sin interés; 18 cuotas sin interés con 10% de reintegro sin tope",
+        "canal": "CABA, Gran Buenos Aires y provincia de Buenos Aires",
+        "condiciones": "18 cuotas: 10% de reintegro sin tope; no acumulable. Excluye Visa Regalo, Recargable, Corporate, Business y Purchasing. No aplica MPOS, botón de pago, billeteras virtuales ni portales de pago online. Consultar BIN en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_88.jpg"
+      },
+      {
+        "id": "hipotecario",
+        "nombre": "Hipotecario",
+        "cuotas": [
+          9,
+          12
+        ],
+        "tarjetas": "Visa y Mastercard",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "9, 12 cuotas sin interés",
+        "canal": "Pieza: exclusivo MODO; legal: excluye billetera electrónica",
+        "condiciones": "Tarjetas de crédito Banco Hipotecario sin mora. Consultar BIN en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_88.jpg",
+        "advertencia": "ATENCIÓN: la imagen indica MODO, pero el legal excluye billetera electrónica. Confirmar canal con PSA antes de ofrecer."
+      },
+      {
+        "id": "tarjeta-naranja",
+        "nombre": "Naranja X",
+        "cuotas": [
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "Naranja X",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "6, 9, 12 cuotas sin interés",
+        "canal": "Solo medios de pago online (ATM > Link de Pago)",
+        "condiciones": "También disponible Plan Zeta. Excluye tarjetas que comienzan con 402917 o 402918.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_88.jpg"
+      },
+      {
+        "id": "bbva",
+        "nombre": "BBVA",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "Visa y Mastercard",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "Consultar BIN participantes y demás condiciones en los legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_54.jpg"
+      },
+      {
+        "id": "banco-galicia",
+        "nombre": "Galicia",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "Visa, Mastercard y American Express",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "BIN participantes: 454640, 454641, 454642, 433830, 459354, 371593, 377797, 377796, 377795, 549416, 549427, 545652, 523937, 550568, 425821, 425822, 450910, 455349, 459473, 465403, 469724, 472039, 450911, 490699, 492043, 492137, 536087, 554999, 553638, 525489, 524702, 525692, 377804, 370399, 377802, 377803.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_54.jpg"
+      },
+      {
+        "id": "santander",
+        "nombre": "Santander",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "Visa, Mastercard y American Express",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "Consultar BIN participantes y demás condiciones en los legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_54.jpg"
+      },
+      {
+        "id": "macro",
+        "nombre": "Macro",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "Visa, Mastercard y American Express",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "Consultar BIN participantes y demás condiciones en los legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_54.jpg"
+      },
+      {
+        "id": "amex",
+        "nombre": "American Express",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "American Express emitida directamente por American Express",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 cuotas sin interés",
+        "canal": "Consultar canal con PSA",
+        "condiciones": "No acumulable con otras promociones.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_54.jpg"
+      },
+      {
+        "id": "cabal",
+        "nombre": "Credicoop / Cabal",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12,
+          15,
+          18
+        ],
+        "tarjetas": "Cabal emitida por Banco Credicoop",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12, 15, 18 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "Consultar condiciones con PSA.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_54.jpg",
+        "advertencia": "ATENCIÓN: la imagen incluye 15 cuotas, pero el legal solo menciona 3, 6, 9, 12 y 18. Confirmar las 15 cuotas con PSA antes de ofrecer."
+      },
+      {
+        "id": "patagonia-365",
+        "nombre": "Patagonia 365",
+        "cuotas": [
+          3,
+          6,
+          12
+        ],
+        "tarjetas": "Patagonia",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "3, 6, 12 cuotas sin interés",
+        "canal": "Consultar canal con PSA",
+        "condiciones": "Consultar alcance y condiciones en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion.jpg"
+      },
+      {
+        "id": "tuya",
+        "nombre": "Tuya",
+        "cuotas": [
+          3,
+          5,
+          9
+        ],
+        "tarjetas": "Tuya",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "3, 5, 9 cuotas sin interés",
+        "canal": "Consultar canal con PSA",
+        "condiciones": "Consultar condiciones en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion.jpg"
+      },
+      {
+        "id": "data",
+        "nombre": "Data",
+        "cuotas": [
+          2,
+          3,
+          6
+        ],
+        "tarjetas": "Data",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "2, 3, 6 cuotas sin interés",
+        "canal": "Consultar canal con PSA",
+        "condiciones": "Consultar condiciones en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion.jpg"
+      },
+      {
+        "id": "banco-del-sol",
+        "nombre": "Banco del Sol",
+        "cuotas": [
+          15,
+          18
+        ],
+        "tarjetas": "Mastercard",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "15, 18 cuotas sin interés",
+        "canal": "Consultar canal con PSA",
+        "condiciones": "Consultar condiciones en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion.jpg"
+      },
+      {
+        "id": "tarjeta-sol",
+        "nombre": "Tarjeta Sol",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "Tarjeta Sol",
+        "desde": "2026-12-01",
+        "hasta": "2026-12-10",
+        "vigencia": "1 al 10 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 cuotas sin interés",
+        "canal": "Consultar canal con PSA",
+        "condiciones": "Consultar condiciones en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_1-12-2026-.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion.jpg"
+      },
+      {
+        "id": "cuota-simple",
+        "nombre": "Cuota Simple",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12,
+          15,
+          18
+        ],
+        "tarjetas": "Visa, Mastercard y Cordobesa Mastercard",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12, 15, 18 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "Visa/Mastercard solo emitidas por entidades bancarias (banca personal, empresas, corporate y business). Cordobesa: solo Mastercard cuyo número empiece con 542702, 544764 o 550073. No aplica a BBVA, Santander, Galicia, BNA, Macro ni Hipotecario.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_90.jpg"
+      },
+      {
+        "id": "banco-nacion",
+        "nombre": "Banco Nación",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12,
+          15,
+          18
+        ],
+        "tarjetas": "Visa y Mastercard",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12, 15, 18 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "Tarjetas participantes según BIN. Consultar legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_90.jpg"
+      },
+      {
+        "id": "banco-provincia",
+        "nombre": "Banco Provincia",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12,
+          15,
+          18
+        ],
+        "tarjetas": "Visa y Mastercard",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12, 15 y 18 cuotas sin interés",
+        "canal": "CABA, Gran Buenos Aires y provincia de Buenos Aires",
+        "condiciones": "Excluye Visa Regalo, Recargable, Corporate, Business y Purchasing. No aplica MPOS, botón de pago, billeteras virtuales ni portales online. No acumulable; consultar BIN en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_90.jpg"
+      },
+      {
+        "id": "hipotecario",
+        "nombre": "Hipotecario",
+        "cuotas": [
+          9,
+          12
+        ],
+        "tarjetas": "Visa y Mastercard",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "9, 12 cuotas sin interés",
+        "canal": "Pieza: exclusivo MODO; legal: excluye billetera electrónica",
+        "condiciones": "Tarjetas de crédito Banco Hipotecario sin mora. Consultar BIN en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_90.jpg",
+        "advertencia": "ATENCIÓN: la imagen indica MODO, pero el legal excluye billetera electrónica. Confirmar canal con PSA antes de ofrecer."
+      },
+      {
+        "id": "tarjeta-naranja",
+        "nombre": "Naranja X",
+        "cuotas": [
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "Naranja X",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "6, 9, 12 cuotas sin interés",
+        "canal": "Solo medios de pago online (ATM > Link de Pago)",
+        "condiciones": "También disponible Plan Zeta. Excluye tarjetas que comienzan con 402917 o 402918.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_90.jpg"
+      },
+      {
+        "id": "bbva",
+        "nombre": "BBVA",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "Visa y Mastercard",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "Consultar BIN participantes y demás condiciones en los legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_58.jpg"
+      },
+      {
+        "id": "banco-galicia",
+        "nombre": "Galicia",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "Visa, Mastercard y American Express",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "BIN participantes: 454640, 454641, 454642, 433830, 459354, 371593, 377797, 377796, 377795, 549416, 549427, 545652, 523937, 550568, 425821, 425822, 450910, 455349, 459473, 465403, 469724, 472039, 450911, 490699, 492043, 492137, 536087, 554999, 553638, 525489, 524702, 525692, 377804, 370399, 377802, 377803.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_58.jpg"
+      },
+      {
+        "id": "santander",
+        "nombre": "Santander",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "Visa, Mastercard y American Express",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "Consultar BIN participantes y demás condiciones en los legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_58.jpg",
+        "advertencia": "ATENCIÓN: la pieza indica hasta el 19 de diciembre, pero el legal escribe 109/12/2026. Confirmar la vigencia con PSA antes de ofrecer."
+      },
+      {
+        "id": "macro",
+        "nombre": "Macro",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "Visa, Mastercard y American Express",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "Consultar BIN participantes y demás condiciones en los legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_58.jpg"
+      },
+      {
+        "id": "amex",
+        "nombre": "American Express",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "American Express emitida directamente por American Express",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 cuotas sin interés",
+        "canal": "Consultar canal con PSA",
+        "condiciones": "No acumulable con otras promociones.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_58.jpg"
+      },
+      {
+        "id": "cabal",
+        "nombre": "Credicoop / Cabal",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12,
+          18
+        ],
+        "tarjetas": "Cabal emitida por Banco Credicoop",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 y 18 cuotas sin interés",
+        "canal": "Exclusivo MODO",
+        "condiciones": "Cabal emitida por Banco Credicoop; operaciones válidas a través de MODO. Consultar legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_58.jpg"
+      },
+      {
+        "id": "patagonia-365",
+        "nombre": "Patagonia 365",
+        "cuotas": [
+          3,
+          6,
+          12
+        ],
+        "tarjetas": "Patagonia",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "3, 6, 12 cuotas sin interés",
+        "canal": "Consultar canal con PSA",
+        "condiciones": "Consultar alcance y condiciones en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion_2.jpg"
+      },
+      {
+        "id": "tuya",
+        "nombre": "Tuya",
+        "cuotas": [
+          3,
+          5,
+          9
+        ],
+        "tarjetas": "Tuya",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "3, 5, 9 cuotas sin interés",
+        "canal": "Consultar canal con PSA",
+        "condiciones": "Consultar condiciones en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion_2.jpg"
+      },
+      {
+        "id": "data",
+        "nombre": "Data",
+        "cuotas": [
+          2,
+          3,
+          6
+        ],
+        "tarjetas": "Data",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "2, 3, 6 cuotas sin interés",
+        "canal": "Consultar canal con PSA",
+        "condiciones": "Consultar condiciones en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion_2.jpg"
+      },
+      {
+        "id": "banco-del-sol",
+        "nombre": "Banco del Sol",
+        "cuotas": [
+          15,
+          18
+        ],
+        "tarjetas": "Mastercard",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "15, 18 cuotas sin interés",
+        "canal": "Consultar canal con PSA",
+        "condiciones": "Consultar condiciones en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion_2.jpg"
+      },
+      {
+        "id": "tarjeta-sol",
+        "nombre": "Tarjeta Sol",
+        "cuotas": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "tarjetas": "Tarjeta Sol",
+        "desde": "2026-12-11",
+        "hasta": "2026-12-19",
+        "vigencia": "11 al 19 de diciembre de 2026",
+        "beneficio": "3, 6, 9, 12 cuotas sin interés",
+        "canal": "Consultar canal con PSA",
+        "condiciones": "Consultar condiciones en legales.",
+        "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
+        "fuente_imagen": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion_2.jpg"
+      }
+    ],
+    "fuente_actualizacion": "Piezas oficiales y legales del 11 de diciembre; versiones por vigencia y advertencias",
+    "verificacion_fuentes": {
+      "pdf_sha256": "a21639358f465016bfe5eb406656d90262e436e5b729e01f2823135011117cc1",
+      "imagenes_sha256": {
+        "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_58.jpg": "9c310a749cd3b3a58efab779711ffbaabdee664044578e065f6e24d2c7393e9e",
+        "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_90.jpg": "59e7d854cae67ae7e27e57f0b55f85ab513798c4a15b9194cf330c485585d818",
+        "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion_2.jpg": "5b754a4b442acfd24d1908d9193b0c2887574d058a1037f2944c9c35897bafb1"
+      }
+    }
   }
 }

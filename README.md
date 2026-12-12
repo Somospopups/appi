@@ -1,5 +1,11 @@
 # APPI
 
+## v940 · Financiación del 11 al 19 de diciembre
+
+- Se cargan las promociones oficiales del 11 al 19 de diciembre, conservando las del 1 al 10 hasta su vencimiento. Santander e Hipotecario incluyen advertencia y confirmación por diferencias en el legal; Credicoop muestra 3, 6, 9, 12 y 18 cuotas.
+- Edición auditada con hash de las piezas y el legal. El workflow existente verifica esta edición; la lectura automática de futuras ediciones desconocidas continúa pendiente y no debe darse por resuelta. No se modifican precios.
+- Versión **v940 · Segura**, caché `appi-v940-financiacion`.
+
 ## v939 · Herramientas
 
 - Se retira la tarjeta de Presentación de negocio y su enlace externo porque el material ya no está disponible. Las demás herramientas se conservan.

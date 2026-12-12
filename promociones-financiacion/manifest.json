@@ -1,6 +1,6 @@
 {
   "fuente": "https://tienda.psa.com.ar/promociones_vigentes",
-  "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_7-12-2026.pdf",
+  "fuente_legal": "https://contenidos.psa.com.ar/uploads/legales-financiacion-vigencia_11-12-2026.pdf",
   "imagenes": [
     {
       "nombre": "Promociones Nacionales",
@@ -25,6 +25,30 @@
       "hasta": "2026-12-10",
       "fuente": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion.jpg",
       "sha256": "bf67fd660681e9f0258c3a4aa96d3fa964a27d3af9b84c126ba54f7889775c7c"
+    },
+    {
+      "nombre": "Promociones Nacionales",
+      "archivo": "promociones-financiacion/pieza-9c310a749cd3b3a58efa.jpg",
+      "desde": "2026-12-11",
+      "hasta": "2026-12-19",
+      "fuente": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_58.jpg",
+      "sha256": "9c310a749cd3b3a58efab779711ffbaabdee664044578e065f6e24d2c7393e9e"
+    },
+    {
+      "nombre": "Promociones Nacionales",
+      "archivo": "promociones-financiacion/pieza-59e7d854cae67ae7e27e.jpg",
+      "desde": "2026-12-11",
+      "hasta": "2026-12-19",
+      "fuente": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_90.jpg",
+      "sha256": "59e7d854cae67ae7e27e57f0b55f85ab513798c4a15b9194cf330c485585d818"
+    },
+    {
+      "nombre": "Promociones Provinciales",
+      "archivo": "promociones-financiacion/pieza-5b754a4b442acfd24d19.jpg",
+      "desde": "2026-12-11",
+      "hasta": "2026-12-19",
+      "fuente": "https://tienda.psa.com.ar/media/wysiwyg/Resumidas_Provinciales_Usuario_PSAAccion_2.jpg",
+      "sha256": "5b754a4b442acfd24d1908d9193b0c2887574d058a1037f2944c9c35897bafb1"
     }
   ]
 }

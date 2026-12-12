@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { entrar, continuarLista } = require('./helpers/app-entrar.js');
 async function presupuesto(page, dia) {
-  await page.addInitScript(d => window.__APPI_FECHA_PROMO__ = d, dia);
+  await page.addInitScript(d => {window.__APPI_FECHA_PROMO__ = d;localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111113',JSON.stringify({center:'02',number:'9802014',password:'clave-de-prueba',remember:false}));}, dia);
   await entrar(page); await page.evaluate(() => window.abrirLista());
   await page.waitForSelector('.lp-item'); await continuarLista(page);
   await page.fill('#lpSearch','611010510');
@@ -17,7 +17,7 @@ test('planes de diciembre muestran discrepancia de Cabal y fuentes', async ({pag
  await expect(page.locator('#lpPlanInfo a')).toHaveCount(2);
 });
 test('los planes de diciembre no aparecen antes ni después de la vigencia', async ({page}) => {
- await presupuesto(page,'2026-12-11');
+ await presupuesto(page,'2026-12-20');
  await expect(page.getByRole('button',{name:'Credicoop / Cabal',exact:true})).toHaveCount(0);
  await expect(page.locator('#lpPlanAlerta')).toBeVisible();
 });
@@ -85,4 +85,16 @@ test('una selección guardada de una versión anterior también exige confirmaci
   await expect(page.locator('#appiDialogMessage')).toContainText('15 cuotas');
   await page.locator('#appiDialogCancel').click();
   expect(await page.evaluate(()=>window.__prompt)).toBe(0);
+});
+
+
+test('planes del 11 al 19: Cabal sin 15 y advertencia Santander', async ({page})=>{
+ await presupuesto(page,'2026-12-11');
+ await page.getByRole('button',{name:'Credicoop / Cabal',exact:true}).click();
+ await expect(page.locator('#lpCuotas')).toContainText('18 cuotas');
+ await expect(page.locator('#lpCuotas')).not.toContainText('15 cuotas');
+ await page.getByRole('button',{name:'Santander',exact:true}).click();
+ await expect(page.locator('#lpPlanInfo')).toContainText('109/12/2026');
+ await page.locator('#lpSheetPdf').click();
+ await expect(page.locator('#appiDialogTitle')).toHaveText('Confirmar financiación');
 });
