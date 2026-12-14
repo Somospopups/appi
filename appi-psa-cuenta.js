@@ -97,10 +97,10 @@ function get(){
  const raw=leerCrudo(id);
  if(!raw)return null;
  if(esPlano(raw)){ // formato anterior en claro: se usa y se re-cifra
-  try{const o=JSON.parse(raw);mem[id]=o;recifrar(id,o);return o}catch(e){return null}}
+  try{const o=JSON.parse(raw);if(!coincide(o))return null;mem[id]=o;recifrar(id,o);return o}catch(e){return null}}
  if(esCifrado(raw)){
   if(!pend[id]){
-   pend[id]=descifrar(id,raw).then(function(o){mem[id]=o;return o}).catch(function(){return null}).then(function(o){delete pend[id];return o});
+   pend[id]=descifrar(id,raw).then(function(o){if(owner()!==id || leerCrudo(id)!==raw || !coincide(o))return null;mem[id]=o;return o}).catch(function(){return null}).then(function(o){delete pend[id];return o});
   }
   return mem[id]||null;
  }
@@ -126,6 +126,7 @@ function remove(){
  let id='';try{id=String(window.APPIAuth.userId()||'')}catch(e){}
  if(id){delete mem[id];try{localStorage.removeItem(PREFIX+id)}catch(e){}}
  try{localStorage.removeItem(LEGACY)}catch(e){}
+ try{document.dispatchEvent(new CustomEvent('appi-psa-desconectada'))}catch(e){}
 }
 function unlock(){
  if(unlockPromise)return unlockPromise;
@@ -135,11 +136,11 @@ function unlock(){
   const raw=leerCrudo(id);
   if(!raw)return null;
   if(esPlano(raw)){
-   try{const o=JSON.parse(raw);mem[id]=o;await recifrarAsync(id,o);}catch(e){}
+   try{const o=JSON.parse(raw);if(!coincide(o))return null;mem[id]=o;await recifrarAsync(id,o);}catch(e){}
    return mem[id];
   }
   if(esCifrado(raw)){
-   try{const o=await descifrar(id,raw);mem[id]=o;return o}catch(e){return null}
+   try{const o=await descifrar(id,raw);if(owner()!==id || leerCrudo(id)!==raw || !coincide(o))return null;mem[id]=o;return o}catch(e){return null}
   }
   return null;
  })();
@@ -150,6 +151,6 @@ async function recifrarAsync(id,obj){try{const cif=await cifrar(id,obj);if(mem[i
 // Se arranca el descifrado apenas carga el módulo: así el resto de la app
 // encuentra la credencial lista cuando la pide.
 try{if(owner())unlock()}catch(e){}
-try{window.addEventListener('auth:changed',function(){unlockPromise=null;try{if(owner())unlock()}catch(e){}})}catch(e){}
+try{window.addEventListener('appi-auth-change',function(){unlockPromise=null;try{if(owner())unlock()}catch(e){}})}catch(e){}
 
 window.APPIConexionPSA={get,set,remove,owner,coincideGuardada,unlock,ready:function(){return unlock()}};})();

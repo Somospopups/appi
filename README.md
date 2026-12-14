@@ -1,5 +1,12 @@
 # APPI
 
+## v943 · Aislamiento de novedades por cuenta
+
+- Las novedades se limpian al cambiar cuenta o desconectar PSA y no se muestran respuestas tardías de otra cuenta. Se corrige el evento de autenticación que activa el descifrado de la conexión.
+- El workflow agrega el archivo de medios de pago LPM cuando la actualización de precios se completa; depende de las claves y ejecuciones de GitHub.
+- La financiación de nuevas ediciones sigue dependiendo de la lectura auditada de planes y legales. Los precios LPM aún se muestran como dato adicional, no reemplazan automáticamente todos los precios de presupuesto. Flyers de PSA en Acción se muestran como enlaces; no se implementa descarga local.
+- Pruebas simuladas; no se verificó una sesión real de PSA en Acción. Versión **v943 · Segura**, caché `appi-v943-novedades-cuenta`.
+
 ## v942 · Conexión única a los tres servicios de PSA
 
 - **Lista de Precios (`lpm.psa.com.ar`)** queda integrada de verdad: APPI lee el catálogo vigente del distribuidor con la firma de cliente de la app oficial (sin credenciales de distribuidor) y muestra por producto **lista, precio de canje, promoción, fecha de control y vigencia del catálogo**. Aporta también `psa-medios-pago.json` con los medios de pago y planes de cuotas oficiales; como ese origen no publica fechas, la vigencia aplicable sigue siendo la del legal auditado de `psa-planes.json`.

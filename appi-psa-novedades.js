@@ -10,8 +10,23 @@
  */
 (function () { 'use strict';
   var V = '?v=942';
-  var CARGANDO = false;
+  var CARGANDO = null;
   var CACHE = null;
+  var GENERACION = 0;
+
+  function propietario() {
+    try { return String(window.APPIConexionPSA && window.APPIConexionPSA.owner() || ''); } catch (e) { return ''; }
+  }
+  function mismaConexion(owner, original) {
+    try { return !!owner && propietario() === owner && !!(window.APPIConexionPSA && window.APPIConexionPSA.coincideGuardada(original)); } catch (e) { return false; }
+  }
+  function limpiar() {
+    GENERACION++; CACHE = null; CARGANDO = null;
+    var body = document.getElementById('psaNovedadesBody');
+    var wrap = document.getElementById('psaNovedadesWrap');
+    if (body) { body.innerHTML = ''; body.hidden = true; }
+    if (wrap) wrap.hidden = !creds();
+  }
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -32,13 +47,17 @@
   }
 
   function cargar(cb) {
-    if (CACHE) { cb(null, CACHE); return; }
-    if (CARGANDO) return;
+    var owner = propietario();
     var c = cfg();
     var psa = creds();
     if (!c) { cb('sin-config'); return; }
-    if (!psa) { cb('sin-credencial'); return; }
-    CARGANDO = true;
+    if (!owner || !psa || !mismaConexion(owner, psa)) { cb('sin-credencial'); return; }
+    if (CACHE && CACHE.owner === owner && mismaConexion(owner, CACHE.credencial)) { cb(null, CACHE.datos); return; }
+    if (CARGANDO && CARGANDO.owner === owner && mismaConexion(owner, CARGANDO.credencial)) return;
+    var intento = { owner: owner, credencial: psa, generacion: GENERACION };
+    CARGANDO = intento;
+    function vigente() { return intento.generacion === GENERACION && mismaConexion(owner, psa); }
+    function terminar() { if (CARGANDO === intento) CARGANDO = null; }
     fetch(c.url + '/functions/v1/psa-en-accion' + V, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: c.anonKey, Authorization: 'Bearer ' + (token() || c.anonKey) },
@@ -46,16 +65,17 @@
     }).then(function (r) {
       return r.json().then(function (j) { return { ok: r.ok, j: j }; });
     }).then(function (res) {
-      CARGANDO = false;
+      terminar();
+      if (!vigente()) return;
       if (!res.ok || !res.j || res.j.ok === false) {
         cb((res.j && res.j.error) || 'No se pudieron leer las novedades de PSA.');
         return;
       }
-      CACHE = res.j;
-      cb(null, CACHE);
+      CACHE = { owner: owner, credencial: psa, datos: res.j };
+      cb(null, CACHE.datos);
     }).catch(function () {
-      CARGANDO = false;
-      cb('Sin conexión con PSA en Acción.');
+      terminar();
+      if (vigente()) cb('Sin conexión con PSA en Acción.');
     });
   }
 
@@ -126,10 +146,13 @@
     };
     // Se muestra sólo cuando hay credencial PSA conectada.
     if (creds()) wrap.hidden = false;
-    document.addEventListener('appi-psa-conectada', function () { if (creds()) wrap.hidden = false; });
+    document.addEventListener('appi-psa-conectada', limpiar);
+    document.addEventListener('appi-psa-desconectada', limpiar);
+    window.addEventListener('appi-auth-change', limpiar);
+    window.addEventListener('appi-person-change', limpiar);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
-  window.APPINovedadesPSA = { abrir: abrir, recargar: function () { CACHE = null; abrir(); } };
+  window.APPINovedadesPSA = { abrir: abrir, recargar: function () { limpiar(); abrir(); } };
 })();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'appi-v942-novedades';
+const CACHE_NAME = 'appi-v943-novedades-cuenta';
 const CACHE_PREFIX = 'appi-';
 // Donde el SW aparta una compartición hasta que la app la consume. No
 // empieza con el prefijo de la app para que el prune del activate no la borre.
@@ -23,6 +23,7 @@ const APP_SHELL = [
   './whatsapp-app.js',
   './auth-client.js',
   './appi-psa-cuenta.js',
+  './appi-psa-novedades.js',
   './prueba-banner.js',
   './data-sync.js',
   './js/membership-admin.js',

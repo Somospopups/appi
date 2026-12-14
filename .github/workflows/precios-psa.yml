@@ -92,7 +92,7 @@ jobs:
         run: |
           if [ "$PLANES_RESULT" = success ]; then git add psa-planes.json; fi
           if [ "$IMAGENES_RESULT" = success ]; then git add promociones-financiacion; fi
-          if [ "$PRECIOS_RESULT" = success ]; then git add psa-precios.json psa-catalogo.json psa-beneficios.json psa-ganancias.json catalogo-img; fi
+          if [ "$PRECIOS_RESULT" = success ]; then git add psa-precios.json psa-catalogo.json psa-beneficios.json psa-ganancias.json psa-medios-pago.json catalogo-img; fi
           if [ "$COTEJO_RESULT" = success ]; then git add psa-catalogo.json; fi
           if [ "$COMPARATIVAS_RESULT" = success ]; then git add psa-comparativas.json comparativas-img; fi
           git config user.name "APPI precios"
