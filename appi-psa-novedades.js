@@ -140,24 +140,51 @@
     return '<p style="margin:0">' + esc(motivo || 'Cargando novedades…') + '</p>';
   }
 
+  // El HTML que envía PSA es contenido no confiable. El template es inerte:
+  // sólo reconstruimos etiquetas de texto conocidas y nunca copiamos atributos.
+  function mensajeSeguro(texto) {
+    var template = document.createElement('template');
+    template.innerHTML = String(texto || '');
+    var permitidas = {P:'p', BR:'br', STRONG:'strong', B:'strong', EM:'em', I:'em', UL:'ul', OL:'ol', LI:'li'};
+    function limpiarNodo(n) {
+      if (n.nodeType === 3) return esc(n.nodeValue);
+      if (n.nodeType !== 1) return '';
+      var tag = n.tagName.toUpperCase();
+      if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|SVG|MATH|IMG|VIDEO|AUDIO|FORM)$/.test(tag)) return '';
+      var hijos = Array.from(n.childNodes).map(limpiarNodo).join('');
+      if (tag === 'A') {
+        try {
+          var u = new URL(n.getAttribute('href') || '');
+          if (u.protocol === 'https:' && !u.username && !u.password)
+            return '<a href="' + esc(u.href) + '" target="_blank" rel="noopener noreferrer">' + hijos + '</a>';
+        } catch (_) {}
+        return hijos;
+      }
+      var salida = permitidas[tag];
+      if (!salida) return hijos;
+      return salida === 'br' ? '<br>' : '<' + salida + '>' + hijos + '</' + salida + '>';
+    }
+    return Array.from(template.content.childNodes).map(limpiarNodo).join('');
+  }
+
   function htmlDatos(j) {
     var chats = (j && j.chats) || [];
-    if (!chats.length) return '<p style="margin:0">PSA no tiene novedades de difusión publicadas por ahora.</p>' + galeria(j);
+    if (!chats.length) return '<p class="psa-novedades-vacio">PSA no tiene novedades de difusión publicadas por ahora.</p>' + galeria(j);
     var out = '';
     chats.forEach(function (c) {
       var ms = (c && c.mensajes) || [];
       var conTexto = ms.filter(function (m) { return m && m.texto; });
-      var adj = [];
-      ms.forEach(function (m) { if (m && m.adjunto) adj.push(m.adjunto); });
-      if (!conTexto.length && !adj.length) return;
-      out += '<div style="margin:0 0 12px">' +
-        '<b>' + esc((c && c.nombre) || 'Novedad PSA') + '</b>';
+      var adj = ms.some(function (m) { return m && m.adjunto; });
+      if (!conTexto.length && !adj && !(c && c.detalle)) return;
+      out += '<details class="psa-novedad"><summary><span class="psa-novedad-icono" aria-hidden="true">📣</span><span class="psa-novedad-titulo">' + esc((c && c.nombre) || 'Novedad PSA') + '<small>Tocá para ver las novedades</small></span><span class="psa-novedad-flecha" aria-hidden="true">⌄</span></summary><div class="psa-novedad-mensajes">';
       conTexto.slice(0, 4).forEach(function (m) {
-        out += '<p style="margin:4px 0 0">' + esc(m.texto) + (m.fecha ? ' <small style="color:#7a7a85">· ' + esc(String(m.fecha).slice(0, 10)) + '</small>' : '') + '</p>';
+        out += '<article class="psa-mensaje">' + (m.fecha ? '<time>' + esc(String(m.fecha).slice(0, 10)) + '</time>' : '') + '<div class="psa-mensaje-texto">' + mensajeSeguro(m.texto) + '</div></article>';
       });
-      out += '</div>';
+      if (c && c.detalle) out += '<p>No se pudieron cargar todos los mensajes de esta novedad. Volvé a intentar más tarde.</p>';
+      else if (!conTexto.length && adj) out += '<p>Los archivos disponibles aparecen en Flyers para compartir.</p>';
+      out += '</div></details>';
     });
-    return (out || '<p style="margin:0">Sin novedades nuevas.</p>') + galeria(j);
+    return '<div class="psa-novedades-lista">' + (out || '<p>Sin novedades nuevas.</p>') + '</div>' + galeria(j);
   }
 
   function pintar(motivo, datos) {

@@ -73,3 +73,18 @@ test('permite descargar un flyer válido de PSA cuando el navegador lo admite',a
  expect((await descarga).suggestedFilename()).toBe('flyer-psa.pdf');
  await expect(page.locator('.psa-flyer-estado')).toContainText('Se inició la descarga');
 });
+test('presenta novedades con formato legible y elimina contenido peligroso',async({page})=>{
+ await setup(page);await page.evaluate(()=>{window.__alerta=false;APPINovedadesPSA.abrir()});
+ await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[{nombre:'Argentina',mensajes:[{texto:'<p><strong>Legales con vigencia</strong></p><p>Información oficial y <a href="https://psa.com.ar/ayuda" onclick="window.__alerta=true">ver más</a>.</p><script>window.__alerta=true</script><img src=x onerror="window.__alerta=true"><a href="javascript:alert(1)">Enlace inseguro</a>'}]}]})}));
+ const card=page.locator('.psa-novedad');await expect(card.locator('summary')).toContainText('Argentina');
+ await expect(card.locator('.psa-mensaje-texto')).toBeHidden();await card.locator('summary').click();
+ await expect(card.locator('strong')).toHaveText('Legales con vigencia');
+ await expect(card.locator('.psa-mensaje-texto')).not.toContainText('<strong>');
+ await expect(card.locator('a')).toHaveCount(1);await expect(card.locator('a')).toHaveAttribute('rel','noopener noreferrer');
+ expect(await page.evaluate(()=>window.__alerta)).toBe(false);
+});
+test('informa si falló la lectura de mensajes de un canal',async({page})=>{
+ await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
+ await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[{nombre:'PSA',mensajes:[],detalle:'Fallo remoto'}]})}));
+ await page.locator('.psa-novedad summary').click();await expect(page.getByText('No se pudieron cargar todos los mensajes de esta novedad. Volvé a intentar más tarde.')).toBeVisible();
+});

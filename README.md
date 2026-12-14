@@ -1,5 +1,12 @@
 # APPI
 
+## v947 · Novedades PSA legibles
+
+- Mensajes organizados en tarjetas desplegables, con formato de texto seguro y tamaño legible.
+- La función deja de cortar cada mensaje a 600 caracteres (límite de seguridad: 20.000); exige que se publique el nuevo backend.
+- Presentación y aislamiento probados con contenido simulado. La actualización automática de financiación y precios LPM en presupuestos continúa pendiente.
+- Versión **v947 · Segura**, caché `appi-v947-novedades-legibles`.
+
 ## v946 · Despliegue automático de PSA en Acción
 
 - El flujo de publicación confirma el despliegue no interactivo, usa `--remote` y comprueba que OPTIONS devuelva HTTP 200.

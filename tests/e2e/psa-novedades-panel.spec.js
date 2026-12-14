@@ -82,7 +82,9 @@ test('Novedades PSA abre y cierra el panel real de inicio con respuesta simulada
  await head.click();
  await expect(page.locator('#psaNovedadesWrap')).toHaveClass(/open/);
  await expect(page.locator('#psaNovedadesBody')).toBeVisible();
+ await page.locator('.psa-novedad summary').click();
  await expect(page.locator('#psaNovedadesBody')).toContainText('Mensaje simulado');
+ await expect(page.getByText('Mensaje simulado')).toBeVisible();
  await expect(head).toHaveAttribute('aria-expanded','true');
  await head.click();
  await expect(page.locator('#psaNovedadesBody')).toBeHidden();

@@ -119,7 +119,7 @@ function adjuntoDe(m: Json): Adjunto | null {
 
 function textoDe(m: Json): string {
   const t = pick(m, ['text', 'mensaje', 'body', 'contenido', 'content', 'message']);
-  return typeof t === 'string' ? t.trim().slice(0, 600) : '';
+  return typeof t === 'string' ? t.trim().slice(0, 20000) : '';
 }
 
 function fechaDe(m: Json): string {
