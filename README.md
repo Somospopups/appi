@@ -1,6 +1,12 @@
+## v959 · Administrador Pulse
+
+Diseño Pulse aplicado al panel real: paleta violeta empresarial, tarjetas y navegación adaptada a celular y computadora. Analíticas tiene su propia pestaña; las funciones de cuentas, solicitudes, ingresos y configuración conservan su lógica y datos reales.
+
+Caché: `appi-v959-admin-pulse`.
+
 ## v958 · Analíticas generales de uso
 
-Administración → Más → Analíticas de uso. Los eventos son aperturas agregadas por día y sección, no usuarios únicos. El servidor autoriza la petición pero sólo guarda día, sección y contador; no guarda identificadores, búsquedas, contactos ni contenido. Dispositivo sin conexión o con medición desactivada no aporta eventos; no hay historial anterior. El usuario puede desactivar la medición en el aviso de privacidad de Inicio en cada dispositivo. Los datos agregados de más de 365 días se eliminan al registrar un nuevo uso; consultas de 7, 30 o 90 días. No se debe interpretar cero como prueba de que nadie usa una función. La instalación SQL se hace mediante el workflow `Instalar analíticas generales` y requiere su resultado en verde.
+Administración → Analíticas → Analíticas de uso. Los eventos son aperturas agregadas por día y sección, no usuarios únicos. El servidor autoriza la petición pero sólo guarda día, sección y contador; no guarda identificadores, búsquedas, contactos ni contenido. Dispositivo sin conexión o con medición desactivada no aporta eventos; no hay historial anterior. El usuario puede desactivar la medición en el aviso de privacidad de Inicio en cada dispositivo. Los datos agregados de más de 365 días se eliminan al registrar un nuevo uso; consultas de 7, 30 o 90 días. No se debe interpretar cero como prueba de que nadie usa una función. La instalación SQL se hace mediante el workflow `Instalar analíticas generales` y requiere su resultado en verde.
 
 Caché: `appi-v958-analiticas-generales`.
 
@@ -34,7 +40,7 @@ Caché: `appi-v954-perfil-costos`.
 
 - Costos debajo de los botones, según categoría comercial y condición tributaria reconocidas del perfil conectado; si faltan datos no se adivinan costos.
 - La conexión y el mapeo requieren comprobarse con cuentas reales; hay productos sin costos y el PDF de costos puede no estar actualizado.
-- Versión **v958 · Segura**, caché `appi-v958-analiticas-generales`.
+- Versión **v959 · Segura**, caché `appi-v959-admin-pulse`.
 
 ## v952 · Lista y presupuesto más ordenados
 

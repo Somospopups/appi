@@ -146,12 +146,12 @@ window.openStock=function(){
 <script src="./whatsapp-app.js?v=618"></script>
 <script src="./auth-client.js?v=920"></script>
 <script src="./appi-psa-cuenta.js?v=943"></script>
-<script src="./appi-psa-novedades.js?v=958"></script>
+<script src="./appi-psa-novedades.js?v=959"></script>
 <script src="./prueba-banner.js?v=618"></script>
 <script src="./data-sync.js?v=938"></script>
 <script src="./js/membership-admin.js?v=618"></script>
-<script src="./admin-panel.js?v=958"></script>
-<script src="./appi-analiticas.js?v=958"></script>
+<script src="./admin-panel.js?v=959"></script>
+<script src="./appi-analiticas.js?v=959"></script>
 <script src="./js/compromiso-pago.js?v=618"></script>
 <link rel="stylesheet" href="./css/membership-admin.css?v=618">
 <link rel="stylesheet" href="./appi-tema.css?v=618">
@@ -165,13 +165,13 @@ window.openStock=function(){
 <script src="./mensajes-hielo.js?v=618"></script>
 <script src="./mensajes-usuarios.js?v=931"></script>
   <script src="./campus-preguntas.js?v=646"></script>
-  <script src="./campus-psa.js?v=958"></script>
+  <script src="./campus-psa.js?v=959"></script>
 <script src="./reactivacion.js?v=618"></script>
 
 <script src="./escalera-suenos.js?v=618"></script>
 <script src="./demo-guia.js?v=618"></script>
 <script src="./tablero-negocio.js?v=618"></script>
-<script src="./lista-precios.js?v=958"></script>
+<script src="./lista-precios.js?v=959"></script>
 <script src="./canillas-adaptadores.js?v=618"></script>
 <script src="./stock-personal.js?v=937"></script>
 
@@ -4787,7 +4787,7 @@ html body .lp-fab{
     <button class="ds-btn" data-ds="view-grabadora" onclick="openGrabadora()"><span>🎙️</span> Grabadora</button>
     <button class="ds-btn" data-ds="view-notas" onclick="showView('view-notas')"><span>📝</span> Notas Keep</button>
   </nav>
-  <div class="ds-foot">APPI · v958 · Segura</div>
+  <div class="ds-foot">APPI · v959 · Segura</div>
 </aside>
 <!-- Botón flotante para reabrir la barra (cuando está oculta) - oculto, reemplazado por nuevo -->
 <button class="ds-reopen" style="display:none !important" id="dsReopenBtn" onclick="toggleSidebar()" title="Abrir barra lateral" aria-label="Abrir barra lateral">☰</button>
@@ -6677,6 +6677,57 @@ body.dark .admin-sec-btn.danger {
 }
 
   </style>
+  <style id="admin-pulse-style">
+body.appi-admin #view-admin{background:#f5f4fb;color:#302c48;min-height:100vh;padding-bottom:125px}
+body.appi-admin #view-admin .admin-top{background:transparent;padding:25px 20px 10px;margin:0 auto;max-width:1200px}
+body.appi-admin #view-admin .admin-top h1{color:#302c48;font-size:26px;letter-spacing:-.04em}
+body.appi-admin #view-admin .admin-top .script{color:#7561bb!important}
+body.appi-admin #view-admin .admin-ver-pill-sub{background:#ebe5f9;color:#59468d;border-color:#ddd3f2}
+body.appi-admin #view-admin .admin-dashboard{max-width:1200px;padding:12px 16px 90px}
+body.appi-admin #view-admin .admin-pulse-welcome{padding:20px 22px;border-radius:20px;background:linear-gradient(115deg,#e8e1fa,#f5edf9);margin-bottom:14px;color:#302c48}
+body.appi-admin #view-admin .admin-pulse-welcome span{font-size:10px;font-weight:900;letter-spacing:.12em;color:#6651a6}
+body.appi-admin #view-admin .admin-pulse-welcome h2{font-size:24px;letter-spacing:-.035em;margin:7px 0 4px;color:#302c48}
+body.appi-admin #view-admin .admin-pulse-welcome p{font-size:12px;line-height:1.5;margin:0;color:#6d6781}
+body.appi-admin #view-admin .admin-hero{background:linear-gradient(130deg,#55418f,#7c60bd 65%,#a083cf)!important;border-radius:22px;box-shadow:0 10px 25px rgba(84,65,143,.2)}
+body.appi-admin #view-admin .admin-card{background:#fff!important;border:1px solid #e9e6f3!important;border-radius:20px;box-shadow:0 8px 24px rgba(74,49,112,.06);padding:20px!important}
+body.appi-admin #view-admin .admin-card-head h2,body.appi-admin #view-admin .admin-collapse-head h2{color:#302c48}
+body.appi-admin #view-admin .admin-fab{background:linear-gradient(135deg,#7561bb,#9e86df);box-shadow:0 10px 24px rgba(100,76,170,.3)}
+body.appi-admin #adminTabs{background:#fff;border:1px solid #e3ddec;box-shadow:0 10px 28px rgba(60,45,90,.15);max-width:640px}
+body.appi-admin #adminTabs button{color:#6d6880;font-size:10px;min-width:0;gap:4px;letter-spacing:0}
+body.appi-admin #adminTabs button.active{color:#634cad}
+body.appi-admin #adminTabs button svg{width:22px;height:22px}
+body.appi-admin #adminTabs .pt-indicator{background:#eee9fa}
+body.dark.appi-admin #view-admin{background:#211d30;color:#f2eff9}
+body.dark.appi-admin #view-admin .admin-top h1{color:#f2eff9}
+body.dark.appi-admin #view-admin .admin-card{background:#302b40!important;border-color:#4b425f!important;box-shadow:none}
+body.dark.appi-admin #view-admin .admin-card-head h2,body.dark.appi-admin #view-admin .admin-collapse-head h2{color:#f3eefb}
+body.dark.appi-admin #view-admin .admin-pulse-welcome{background:linear-gradient(115deg,#3b3155,#2f2a41);color:#f4f0fb}
+body.dark.appi-admin #view-admin .admin-pulse-welcome h2{color:#f4f0fb}
+body.dark.appi-admin #view-admin .admin-pulse-welcome span{color:#c7b4f1}
+body.dark.appi-admin #view-admin .admin-pulse-welcome p{color:#c9bfd7}
+body.dark.appi-admin #adminTabs{background:#302b40;border-color:#4b425f}
+body.dark.appi-admin #adminTabs button{color:#d6ccdf}
+body.dark.appi-admin #adminTabs button.active{color:#d2bdff}
+body.dark.appi-admin #adminTabs .pt-indicator{background:#51426b}
+@media(min-width:1024px){
+ body.appi-admin .app{max-width:none!important;width:auto!important;margin-left:220px!important;margin-right:0!important;padding:0!important}
+ body.appi-admin #view-admin{min-width:0}
+ body.appi-admin #view-admin .admin-top{padding:34px 32px 10px}
+ body.appi-admin #view-admin .admin-dashboard{padding:18px 32px 90px}
+ body.appi-admin #adminPane-hoy .admin-pulse-welcome{grid-column:1/-1;margin-bottom:0}
+ body.appi-admin #adminTabs{top:0;left:0;bottom:0;transform:none;width:220px;max-width:none;height:100vh;border:0;border-radius:0 24px 24px 0;background:#382f60;box-shadow:none;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:28px 14px;z-index:80}
+ body.appi-admin #adminTabs::before{content:'✳  APPI';display:block;color:#fff;font-size:21px;font-weight:950;letter-spacing:.08em;padding:5px 12px 32px}
+ body.appi-admin #adminTabs::after{content:'PANEL DE ADMINISTRACIÓN';color:#c9bddf;font-size:9px;font-weight:800;letter-spacing:.09em;padding:16px 12px;margin-top:auto}
+ body.appi-admin #adminTabs .pt-indicator{display:none!important}
+ body.appi-admin #adminTabs button{flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:12px;text-align:left;padding:14px 12px;font-size:13px;color:#d4cdec;border-radius:12px}
+ body.appi-admin #adminTabs button.active{background:rgba(255,255,255,.17);color:white}
+ body.appi-admin #adminTabs button.alerta::before{left:18px;top:10px;transform:none}
+ body.appi-admin #adminTabs .admin-tab-badge{right:12px;top:12px}
+ body.appi-admin #view-admin .admin-fab{right:32px;bottom:32px}
+ body.dark.appi-admin #adminTabs{background:#302746}
+}
+@media(max-width:370px){body.appi-admin #adminTabs button{font-size:9px;padding:9px 2px 8px}body.appi-admin #adminTabs button svg{width:20px;height:20px}}
+  </style>
   <section id="view-admin" class="view admin-view">
     <header class="top admin-top">
       <button type="button" class="admin-round-password" id="btnAdminPanelPassword" aria-label="Cambiar contraseña" title="Cambiar contraseña">🔑</button>
@@ -6689,6 +6740,7 @@ body.dark .admin-sec-btn.danger {
     <div class="admin-dashboard">
 
       <div class="admin-pane" id="adminPane-hoy">
+        <div class="admin-pulse-welcome"><span>ESPACIO DE ADMINISTRACIÓN</span><h2>Tu panel, en orden.</h2><p>Tus cuentas, solicitudes e información importante en un solo lugar.</p></div>
         <div class="admin-hero" id="adminHero"><div class="admin-hero-load">Cargando tablero…</div></div>
         <section class="glass admin-card" id="adminAtencionCard">
           <div class="admin-card-head"><div><h2>Hoy tenés</h2><p>Lo urgente, acá.</p></div></div>
@@ -6729,7 +6781,7 @@ body.dark .admin-sec-btn.danger {
         </section>
       </div>
 
-      <div class="admin-pane" id="adminPane-mas" hidden>
+      <div class="admin-pane" id="adminPane-analiticas" hidden>
         <section class="glass admin-card" id="adminAnaliticasCard">
           <button type="button" class="admin-collapse-head" id="adminAnaliticasToggle" aria-expanded="false"><div><h2>📊 Analíticas de uso</h2><p>Aperturas generales, sin datos personales.</p></div><span class="admin-collapse-chevron">▸</span></button>
           <div id="adminAnaliticasBody" hidden>
@@ -6739,6 +6791,9 @@ body.dark .admin-sec-btn.danger {
             <button type="button" class="btn btn-secondary" id="adminAnaliticasActualizar">Actualizar</button>
           </div>
         </section>
+      </div>
+
+      <div class="admin-pane" id="adminPane-mas" hidden>
         <section class="glass admin-card">
           <button type="button" class="admin-collapse-head" id="adminAccionesToggle" aria-expanded="false">
             <div><h2>Cumplimiento diario</h2><p id="adminAccionesResumen">Tocá para ver el detalle de cada cuenta.</p></div>
@@ -6846,6 +6901,10 @@ body.dark .admin-sec-btn.danger {
       <button type="button" data-admin-tab="cuentas">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
         <span>Cuentas</span>
+      </button>
+      <button type="button" data-admin-tab="analiticas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 17v-5M12 17V5M18 17V9"/></svg>
+        <span>Analíticas</span>
       </button>
       <button type="button" data-admin-tab="mas">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
@@ -14701,8 +14760,8 @@ function cerrarToolsMenu(){
   // con archivos viejos en pantalla.
   if ('serviceWorker' in navigator) {
     (async () => {
-    const swVersion='958';
-    const CACHE_NAME='appi-v958-analiticas-generales';
+    const swVersion='959';
+    const CACHE_NAME='appi-v959-admin-pulse';
       const _hv=document.getElementById('homeAppVer');
       if(_hv) _hv.textContent=' · '+swVersion;
       try{ document.querySelectorAll('.ds-foot').forEach(function(el){ el.textContent='APPI · v'+swVersion+' · Segura'; }); }catch(e){}

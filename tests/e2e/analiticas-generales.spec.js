@@ -17,8 +17,8 @@ test('solo manda códigos generales; permite desactivar y no envía datos de for
 test('panel administrador presenta agregados, ceros y aviso de no usuarios únicos',async({page})=>{
  await entrar(page);
  await page.route('**/rest/v1/rpc/appi_analitica_resumen',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{dia:'2026-12-14',seccion:'lista_precios',aperturas:4},{dia:'2026-12-14',seccion:'notas',aperturas:2}])}));
- await page.evaluate(()=>{const anterior=window.APPIAuth.currentProfile;window.APPIAuth.currentProfile=()=>({...anterior(),rol:'admin'});window.showView('view-admin');window.APPIAdminPanel.open();window.APPIAdminPanel.showAdminTab('mas')});
- await page.locator('#adminAnaliticasToggle').click();await expect(page.locator('#adminAnaliticasBody')).toContainText('no personas distintas');
+ await page.evaluate(()=>{const anterior=window.APPIAuth.currentProfile;window.APPIAuth.currentProfile=()=>({...anterior(),rol:'admin'});window.showView('view-admin');window.APPIAdminPanel.open();window.APPIAdminPanel.showAdminTab('analiticas')});
+ await expect(page.locator('#adminAnaliticasBody')).toContainText('no personas distintas');
  await expect(page.locator('#adminAnaliticasResultado')).toContainText('Aperturas registradas: 6');
  await expect(page.locator('#adminAnaliticasResultado')).toContainText('Lista de precios');await expect(page.locator('#adminAnaliticasResultado')).toContainText('Notas');
  await page.selectOption('#adminAnaliticasPeriodo','7');await expect(page.locator('#adminAnaliticasResultado')).toContainText('Aperturas registradas: 6');

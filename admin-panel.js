@@ -1077,13 +1077,14 @@ function moverIndicadorAdmin(){
 }
 function showAdminTab(tab){
   state.tab=tab||'hoy';
-  ['hoy','solicitudes','cuentas','mas'].forEach(t=>{
+  ['hoy','solicitudes','cuentas','analiticas','mas'].forEach(t=>{
     const pan=$('adminPane-'+t);
     if(pan) pan.hidden = (t!==state.tab);
   });
   document.querySelectorAll('#adminTabs [data-admin-tab]').forEach(b=>b.classList.toggle('active', b.dataset.adminTab===state.tab));
+  if(state.tab==='analiticas'){const pan=$('adminAnaliticasBody'),tog=$('adminAnaliticasToggle');if(pan&&pan.hidden){pan.hidden=false;if(tog)tog.setAttribute('aria-expanded','true');cargarAnaliticas()}}
   const fab=$('adminFabCreate');
-  if(fab) fab.classList.toggle('hid', state.tab==='mas'||state.tab==='solicitudes');
+  if(fab) fab.classList.toggle('hid', state.tab==='mas'||state.tab==='solicitudes'||state.tab==='analiticas');
   pintarBadgeSolic();
   requestAnimationFrame(moverIndicadorAdmin);
 }
