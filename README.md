@@ -1,3 +1,9 @@
+## v957 · Presupuesto más limpio
+
+Sin franja de total para un carrito vacío, sin el texto de deslizar y sin el listado gráfico de tarjetas. Se conservan el total cuando hay productos, el gesto para borrar, las placas de financiación verificadas y sus advertencias.
+
+Caché: `appi-v957-presupuesto-limpio`.
+
 ## v956 · Lista más directa
 
 La pantalla de lista comienza con la búsqueda y categorías. En Presupuesto, un ícono junto a ganancias abre los medios de pago y las placas de financiación vigentes. Las tarjetas mostradas son representaciones gráficas con los nombres de la Lista PSA, no imágenes oficiales recuperadas de ella. Conserva vigencia, confirmación de condiciones y advertencias de cotejo.
@@ -22,7 +28,7 @@ Caché: `appi-v954-perfil-costos`.
 
 - Costos debajo de los botones, según categoría comercial y condición tributaria reconocidas del perfil conectado; si faltan datos no se adivinan costos.
 - La conexión y el mapeo requieren comprobarse con cuentas reales; hay productos sin costos y el PDF de costos puede no estar actualizado.
-- Versión **v956 · Segura**, caché `appi-v956-lista-limpia`.
+- Versión **v957 · Segura**, caché `appi-v957-presupuesto-limpio`.
 
 ## v952 · Lista y presupuesto más ordenados
 

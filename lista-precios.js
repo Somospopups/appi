@@ -954,12 +954,11 @@
       '.lp-sheet-top button.lp-gan-toggle{width:46px;height:42px;padding:0;display:grid;place-items:center;background:#087a5b;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:0 5px 12px rgba(3,76,55,.25)}' +
       '.lp-sheet-top button.lp-gan-toggle[aria-expanded="true"]{background:#056349;color:#fff}' +
       '.lp-sheet-top button.lp-medios-toggle{width:46px;height:42px;padding:0;display:grid;place-items:center;background:#0b5878;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:12px;font-size:19px;box-shadow:0 5px 12px rgba(3,76,55,.18)}.lp-sheet-top button.lp-medios-toggle[aria-expanded="true"]{background:#083f59}' +
-      '.lp-medios-panel[hidden]{display:none!important}.lp-medios-panel{margin:0 0 15px;padding:15px;border:1px solid #c7dedb;border-radius:16px;background:#f6fbf8;color:#173e3d}.lp-medios-panel h3{margin:0 0 5px;font-size:17px}.lp-medios-panel h4{margin:15px 0 6px;color:#0b5878}.lp-medios-panel p{font-size:11px;line-height:1.5;color:#5c6d6a}.lp-medios-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lp-medio-card{min-height:79px;padding:10px 11px;border-radius:12px;background:linear-gradient(135deg,#104c6b,#0f7180);color:#fff;display:flex;flex-direction:column;gap:4px;box-shadow:0 4px 10px #164e5324}.lp-medio-card span{font-size:16px;color:#e7c66e}.lp-medio-card b{font-size:11px;line-height:1.15;overflow-wrap:anywhere}.lp-medio-card small{font-size:9px;opacity:.8}.lp-medios-panel .lp-img-panel{box-shadow:none}body.dark .lp-medios-panel{background:#25273a;border-color:#526e71;color:#f4f4f7}body.dark .lp-medios-panel p{color:#cbd9d5}' +
+      '.lp-medios-panel[hidden]{display:none!important}.lp-medios-panel{margin:0 0 15px;padding:15px;border:1px solid #c7dedb;border-radius:16px;background:#f6fbf8;color:#173e3d}.lp-medios-panel h3{margin:0 0 5px;font-size:17px}.lp-medios-panel h4{margin:15px 0 6px;color:#0b5878}.lp-medios-panel p{font-size:11px;line-height:1.5;color:#5c6d6a}.lp-medios-panel .lp-img-panel{box-shadow:none}body.dark .lp-medios-panel{background:#25273a;border-color:#526e71;color:#f4f4f7}body.dark .lp-medios-panel p{color:#cbd9d5}' +
       '.lp-sheet-body{padding:16px 14px calc(20px + env(safe-area-inset-bottom))}' +
-      '.lp-total-card{margin:0 0 12px;padding:17px 18px 15px;border-radius:21px;background:linear-gradient(145deg,#169a78 0%,#087a5b 64%,#055d47 100%);color:#fff;box-shadow:0 10px 22px rgba(5,105,78,.2)}' +
+      '.lp-total-card[hidden]{display:none!important}.lp-total-card{margin:0 0 12px;padding:17px 18px 15px;border-radius:21px;background:linear-gradient(145deg,#169a78 0%,#087a5b 64%,#055d47 100%);color:#fff;box-shadow:0 10px 22px rgba(5,105,78,.2)}' +
       '.lp-total-label{font-size:10px;letter-spacing:.09em;font-weight:950;opacity:.9}.lp-total-num{display:block;margin-top:2px;font-size:32px;line-height:1.08;font-weight:950;letter-spacing:-.8px}' +
       '.lp-total-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.lp-total-meta span{padding:6px 9px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(255,255,255,.15);font-size:10px;font-weight:850}' +
-      '.lp-swipe-help{min-height:31px;margin:0 3px 7px;display:flex;align-items:center;gap:7px;color:#b84410;font-size:10.5px;font-weight:900}.lp-swipe-help span{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#ffe0ca;font-size:17px;flex:none}' +
       '#lpSheetLines{overflow:hidden;border:1px solid #f0d8c4;border-radius:18px;background:#fff;box-shadow:0 4px 12px rgba(83,50,26,.05)}' +
       '.lp-line-block{position:relative;overflow:hidden;border-bottom:1px solid #f0dfd0;background:#db4037}.lp-line-block:last-child{border-bottom:0}' +
       '.lp-line-delete-bg{position:absolute;z-index:1;right:0;top:0;width:108px;height:58px;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#ef6551,#d93631);color:#fff;font-size:11px;font-weight:950}.lp-line-delete-bg span{font-size:17px}' +
@@ -1037,9 +1036,8 @@
         '<div class="lp-sheet-top"><h2>Presupuesto</h2><div class="lp-sheet-top-actions"><button type="button" class="lp-medios-toggle" aria-label="Ver tarjetas y financiación" aria-controls="lpMediosPanel" aria-expanded="false" title="Tarjetas y financiación">💳</button><button type="button" class="lp-gan-toggle" aria-label="Ver ganancias, solo para vos" aria-controls="lpSheetGanancia" aria-expanded="false" title="Ganancias · solo para vos">💵</button><button type="button" data-cerrar aria-label="Cerrar">×</button></div></div>' +
         '<div class="lp-sheet-body">' +
           '<div id="lpSheetGanancia" hidden></div>' +
-          '<section id="lpMediosPanel" class="lp-medios-panel" aria-label="Tarjetas y financiación" hidden><h3>Tarjetas y financiación</h3><p>Medios de la Lista PSA y placas oficiales para compartir. Consultá siempre vigencia y condiciones antes de ofrecer.</p><section id="lpPromocionesImagenes" aria-label="Imágenes de financiación"></section><div id="lpMediosLpm"></div><div id="lpInfoCotejo"></div></section>' +
-          '<div class="lp-total-card" id="lpSheetTot"></div>' +
-          '<div class="lp-swipe-help"><span aria-hidden="true">←</span> Deslizá un artículo a la izquierda para eliminarlo</div>' +
+          '<section id="lpMediosPanel" class="lp-medios-panel" aria-label="Tarjetas y financiación" hidden><h3>Imágenes de financiación</h3><p>Placas oficiales para compartir. Consultá siempre vigencia y condiciones antes de ofrecer.</p><section id="lpPromocionesImagenes" aria-label="Imágenes de financiación"></section><div id="lpInfoCotejo"></div></section>' +
+          '<div class="lp-total-card" id="lpSheetTot" hidden></div>' +
           '<div id="lpSheetLines"></div>' +
           '<div class="lp-discount-help">Tocá el precio para aplicar o editar el descuento.</div>' +
           '<div class="lp-sec">Forma de pago</div>' +
@@ -1578,6 +1576,7 @@
     var host = $('lpSheetTot');
     if (!host) return;
     r = r || resumen();
+    host.hidden = !r.n;
     if (!r.n) { host.innerHTML = ''; return; }
     var pago = pagoActual();
     var nombrePago = pago.banco ? pago.banco.nombre : 'Contado';
@@ -1633,12 +1632,6 @@
           (bAct.condiciones ? '<small><em>Importante:</em> ' + esc(bAct.condiciones) + '</small>' : '') +
           (bAct.advertencia ? '<strong class="lp-plan-alerta" style="display:block">' + esc(bAct.advertencia) + ' <a target="_blank" rel="noopener noreferrer" href="' + esc(bAct.fuente_legal || PLANES.fuente_legal || '') + '">Legales PSA</a> · <a target="_blank" rel="noopener noreferrer" href="' + esc(bAct.fuente_imagen || PLANES.fuente || '') + '">Pieza PSA</a></strong>' : '');
       }
-    }
-    var hostM = $('lpMediosLpm');
-    if (hostM) {
-      var mp = (MEDIOS_LPM && MEDIOS_LPM.bancos) || [];
-      hostM.innerHTML = '<h4>Medios de pago · Lista PSA</h4><p class="lp-medios-nota">Lista leída: ' + esc(String((MEDIOS_LPM && MEDIOS_LPM.actualizado) || 'sin fecha')) + '. Este origen no publica fechas de vigencia. Las tarjetas son representaciones visuales; confirmá con PSA cuotas, interés y condiciones antes de ofrecer.</p>' +
-        (mp.length ? '<div class="lp-medios-grid">' + mp.map(function(m){ return '<div class="lp-medio-card"><span aria-hidden="true">▰</span><b>' + esc(m.nombre || '') + '</b><small>' + esc(m.tipo === 'debit_card' ? 'Débito' : m.tipo === 'credit_card' ? 'Crédito' : 'Medio de pago') + '</small></div>'; }).join('') + '</div>' : '<p class="lp-medios-nota">No hay medios de pago disponibles. Consultá la Lista PSA.</p>');
     }
     var cotejoHost=$('lpInfoCotejo');
     if (cotejoHost) cotejoHost.innerHTML = CAT && CAT.cotejo_pdf ? '<p class="lp-medios-nota">Precios: PDF oficial consultado ' + esc(CAT.cotejo_pdf.fecha) + ' · ' + esc(CAT.cotejo_pdf.verificados) + ' precios individuales cotejados. Los productos sin verificar, packs y opciones de ingreso requieren confirmación con PSA. Si la fecha no es reciente, confirmá todos los precios.</p>' : '';
