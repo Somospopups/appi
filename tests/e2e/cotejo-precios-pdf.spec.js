@@ -1,7 +1,7 @@
 const {test, expect} = require('@playwright/test');
 const {entrar, continuarLista} = require('./helpers/app-entrar.js');
 async function lista(page,dia){
- await page.addInitScript(d => {window.__APPI_FECHA_PROMO__=d;},dia);
+ await page.addInitScript(d => {window.__APPI_FECHA_PROMO__=d; localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111113', JSON.stringify({center:'02',number:'9802014',password:'solo-prueba',remember:false}));},dia);
  await entrar(page); await page.evaluate(() => window.abrirLista()); await continuarLista(page);
 }
 test('señala productos no verificados también al presupuestar', async ({page}) => {

@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "951.0.0",
-  "cacheName": "appi-v951-costos-psa",
+  "version": "952.0.0",
+  "cacheName": "appi-v952-lista-visual",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {

@@ -770,6 +770,24 @@
       '.lp-sec{margin:12px 0 6px;font-size:11px;font-weight:900;color:#0b5878;letter-spacing:.4px;text-transform:uppercase}' +
       '.lp-canje{ background:rgba(91,141,239,0.06); border-left:3px solid #5b8def; } .lp-canje .lp-item-txt b{ color:#3d63c9; } .lp-item{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 8px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.8);position:relative;transition:all .2s ease}' +
       '.lp-item-txt{flex:1;min-width:0}' +
+      '.lp-item.lp-item-con-costo{flex-wrap:wrap}' +
+      '.lp-item .lp-costo{flex:0 0 100%;min-width:0;margin-top:5px;border-top:1px solid rgba(11,88,120,.1);padding-top:6px}' +
+      '.lp-item-has-canje .lp-costo{grid-column:1/-1}' +
+      '.lp-costo summary,.lp-meta-cotejo summary,.lp-medios-extra summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px}' +
+      '.lp-costo summary::-webkit-details-marker,.lp-meta-cotejo summary::-webkit-details-marker,.lp-medios-extra summary::-webkit-details-marker{display:none}' +
+      '.lp-costo summary{width:fit-content;color:#0b5878;font-size:11px;line-height:1.3;font-weight:800;padding:5px 7px;border-radius:9px;background:rgba(11,88,120,.07)}' +
+      '.lp-costo summary:after,.lp-meta-cotejo summary:after,.lp-medios-extra summary:after{content:"⌄";margin-left:auto;font-size:15px;line-height:1}' +
+      '.lp-costo[open] summary:after,.lp-meta-cotejo[open] summary:after,.lp-medios-extra[open] summary:after{transform:rotate(180deg)}' +
+      '.lp-costo-datos{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 14px;padding:9px 7px 3px;font-size:12px;line-height:1.4;color:#356154}' +
+      '.lp-costo-datos strong{font-size:13px;color:#075d52;white-space:nowrap}.lp-costo-datos small{font-size:10px;opacity:.8}' +
+      '.lp-meta-cotejo{margin:8px 0 12px;color:#4b666d;font-size:11px;line-height:1.4}' +
+      '.lp-meta-cotejo summary{width:fit-content;padding:6px 9px;border-radius:9px;background:rgba(11,88,120,.06);font-weight:800;color:#315f6d}' +
+      '.lp-meta-cotejo p{margin:7px 4px 0;max-width:650px;line-height:1.45}' +
+      '.lp-medios-extra{margin:15px 0 14px;border:1px solid rgba(11,88,120,.15);border-radius:14px;background:rgba(11,88,120,.04);overflow:hidden}' +
+      '.lp-medios-extra[hidden]{display:none!important}.lp-medios-extra summary{min-height:48px;padding:0 13px;color:#0b5878;font-size:12px;font-weight:850}' +
+      '.lp-medios-extra .lp-plan-info{margin:0 8px 8px;background:transparent;border:0;padding:8px}' +
+      'body.dark .lp-costo summary,body.dark .lp-meta-cotejo summary,body.dark .lp-medios-extra summary{color:#a5dbe7;background:rgba(112,181,200,.12)}' +
+      'body.dark .lp-costo-datos,body.dark .lp-costo-datos strong,body.dark .lp-meta-cotejo{color:#c5e4e6}' +
       '.lp-item-has-canje{display:grid;grid-template-columns:44px minmax(0,1fr) repeat(2,minmax(0,min(160px,calc(28% - 5px))));align-items:center;column-gap:6px;row-gap:0}' +
       '.lp-item-has-canje.lp-item-no-photo{grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,min(160px,calc(28% - 5px))))}' +
       '.lp-item-has-canje .lp-item-txt,.lp-item-has-canje.lp-item-no-photo .lp-item-txt{grid-column:auto}' +
@@ -1032,8 +1050,7 @@
           '<div class="lp-sec" id="lpCuotasLab" hidden>Cuotas</div>' +
           '<div class="lp-chips-wrap" id="lpCuotasWrap" hidden><div class="lp-chips" id="lpCuotas"></div></div>' +
           '<div class="lp-plan-info" id="lpPlanInfo" hidden></div>' +
-          '<div class="lp-sec" id="lpMediosLpmTit" hidden>Medios de pago · Lista de Precios PSA</div>' +
-          '<div class="lp-plan-info" id="lpMediosLpm" hidden></div>' +
+          '<details class="lp-medios-extra" id="lpMediosLpmTit" hidden><summary>Ver medios de pago · Lista PSA</summary><div class="lp-plan-info" id="lpMediosLpm" hidden></div></details>' +
           '<div class="lp-actions">' +
             '<button type="button" class="lp-pdf" id="lpSheetPdf">📝 Presupuestar</button>' +
             '<button type="button" class="lp-clear" id="lpSheetClear" title="Vaciar pedido" aria-label="Vaciar pedido">🗑️</button>' +
@@ -1128,7 +1145,7 @@
     return '<div class="lp-wrap">' +
       '<p class="lp-note"><span>Lista \'Precios Sugeridos con Acuerdo\' de PSA' + (fecha ? ' · ' + esc(fecha) : '') + (totalProds ? ' <b style="opacity:.85;font-weight:700">(' + totalProds + ' productos)</b>' : '') + '. Elegí productos y cotizá.</span>' +
       '<button type="button" class="lp-actualizar" id="lpActualizar" title="Actualizar precios desde la lista de PSA">🔄 Actualizar precios</button></p>' +
-      (CAT && CAT.cotejo_pdf ? '<p class="lp-plan-alerta">PDF oficial consultado ' + esc(CAT.cotejo_pdf.fecha) + ': ' + esc(CAT.cotejo_pdf.verificados) + ' precios individuales cotejados. Los productos marcados sin verificar, packs y opciones de ingreso requieren confirmación con PSA. Si esta fecha no es reciente, confirmá todos los precios.</p>' : '') + promoStrip +
+      (CAT && CAT.cotejo_pdf ? '<details class="lp-meta-cotejo"><summary>Precios: consultá vigencia y verificación</summary><p>PDF oficial consultado ' + esc(CAT.cotejo_pdf.fecha) + ': ' + esc(CAT.cotejo_pdf.verificados) + ' precios individuales cotejados. Los productos marcados sin verificar, packs y opciones de ingreso requieren confirmación con PSA. Si esta fecha no es reciente, confirmá todos los precios.</p></details>' : '') + promoStrip +
       '<section id="lpPromocionesImagenes" aria-label="Imágenes de financiación"></section>' +
       '<input class="lp-search" id="lpSearch" type="search" placeholder="Buscar modelo, recarga o SKU" value="' + esc(busca) + '">' +
       '<div class="lp-chips" id="lpChips">' + chips + '</div>' +
@@ -1182,17 +1199,18 @@
       var lpmTxt = '';
       if (L.lpm && Number(L.lpm.lista) > 0) {
         var lpmVig = (L.lpm.vigencia && L.lpm.vigencia.to) ? String(L.lpm.vigencia.to).slice(0, 10) : '';
-        lpmTxt = '<small class="lp-item-lpm" style="display:block;color:#0b6b4f" title="Lista de Precios PSA · catálogo vigente hasta ' + esc(lpmVig) + '">' +
-          (L.lpm.audiencia === 'D' ? 'Costo PSA (' + esc(L.lpm.segmento === 'DJ_RI' ? 'Junior RI/Mono' : (L.lpm.segmento || 'segmento no informado')) + ')' : 'Valor Lista PSA (audiencia ' + esc(L.lpm.audiencia || 'no informada') + ')') + ' ' + money(L.lpm.lista) +
-          (Number(L.lpm.canje) > 0 ? (L.lpm.audiencia === 'D' ? ' · costo canje ' : ' · canje ') + money(L.lpm.canje) : '') +
-          (Number(L.lpm.promo) > 0 ? ' · promo ' + money(L.lpm.promo) : '') +
-          (L.lpm.control ? ' · control ' + esc(String(L.lpm.control).slice(0, 10)) : '') +
-          '</small>';
+        var tituloCosto = L.lpm.audiencia === 'D' ? 'Costo distribuidor' : 'Valor Lista PSA';
+        var segmentoCosto = L.lpm.audiencia === 'D' ? (L.lpm.segmento === 'DJ_RI' ? 'Junior · RI/Mono' : (L.lpm.segmento || 'Segmento no informado')) : ('Audiencia ' + (L.lpm.audiencia || 'no informada'));
+        lpmTxt = '<details class="lp-costo"><summary>Ver ' + esc(tituloCosto.toLowerCase()) + '</summary><div class="lp-costo-datos"><span>' + esc(segmentoCosto) + '</span><strong>' + money(L.lpm.lista) + '</strong>' +
+          (Number(L.lpm.canje) > 0 ? '<span>Canje: <strong>' + money(L.lpm.canje) + '</strong></span>' : '') +
+          (Number(L.lpm.promo) > 0 ? '<span>Promo: <strong>' + money(L.lpm.promo) + '</strong></span>' : '') +
+          (L.lpm.control ? '<small>Control: ' + esc(String(L.lpm.control).slice(0, 10)) + '</small>' : '') +
+          (lpmVig ? '<small>Catálogo hasta: ' + esc(lpmVig) + '</small>' : '') + '</div></details>';
       }
-      var clsItem = 'lp-item' + (tieneCanje ? ' lp-item-has-canje' : '') + (tieneCanje && !L.foto ? ' lp-item-no-photo' : '') + (seleccionado ? ' lp-item-selected' : '') + ((L.grupo === 'packs' || L.grupo === 'ingreso') ? ' lp-item-is-pack' : '');
+      var clsItem = 'lp-item' + (lpmTxt ? ' lp-item-con-costo' : '') + (tieneCanje ? ' lp-item-has-canje' : '') + (tieneCanje && !L.foto ? ' lp-item-no-photo' : '') + (seleccionado ? ' lp-item-selected' : '') + ((L.grupo === 'packs' || L.grupo === 'ingreso') ? ' lp-item-is-pack' : '');
       html += '<div class="' + clsItem + '" data-sku="' + esc(L.clave) + '">' +
         fotoHtml +
-        '<div class="lp-item-txt"><b>' + esc(L.nombre) + '</b><span>' + subTxt + '</span>' + lpmTxt + (necesitaCotejoPrecio(L) ? '<small style="color:#a34405">⚠ Precio sin verificar en PDF: confirmar con PSA</small>' : '') + (CAT && CAT.cotejo_pdf && tieneCanje && !L.canje_verificado_pdf ? '<small style="color:#a34405">⚠ Precio de canje sin verificar: confirmar con PSA</small>' : '') + promoBadge + descHtml +
+        '<div class="lp-item-txt"><b>' + esc(L.nombre) + '</b><span>' + subTxt + '</span>' + (necesitaCotejoPrecio(L) ? '<small style="color:#a34405">⚠ Precio sin verificar en PDF: confirmar con PSA</small>' : '') + (CAT && CAT.cotejo_pdf && tieneCanje && !L.canje_verificado_pdf ? '<small style="color:#a34405">⚠ Precio de canje sin verificar: confirmar con PSA</small>' : '') + promoBadge + descHtml +
           (tieneCanje ? '' : (benNormal ? '<em><s>' + money(L.precio_original) + '</s> ' + money(L.precio) + '</em>' : '<em>' + money(L.precio) + '</em>')) + '</div>';
       if (tieneCanje) {
         html += '<div class="lp-price-options">' +
@@ -1213,7 +1231,7 @@
           '<button type="button" data-act="mas" aria-label="Agregar">+</button>' +
         '</div>';
       }
-      html += '</div>';
+      html += lpmTxt + '</div>';
     });
     host.innerHTML = html;
   }
@@ -2120,6 +2138,7 @@
   function abrirSheet() {
     var sh = $('lpSheet');
     if (!sh) return;
+    var mediosExtra = $('lpMediosLpmTit'); if (mediosExtra) mediosExtra.open = false;
     pintarSheet();
     sh.classList.add('open');
     cargarPerfil();
@@ -3174,6 +3193,7 @@
     };
     var list = $('lpList');
     if (list) list.onclick = function (e) {
+      if (e.target.closest('.lp-costo')) return;
       var flyerBtn = e.target.closest('[data-flyer-popup]');
       if (flyerBtn) {
         e.stopPropagation();

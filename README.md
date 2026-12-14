@@ -1,5 +1,11 @@
 # APPI
 
+## v952 · Lista y presupuesto más ordenados
+
+- Medios de pago LPM bajo desplegable cerrado; los costos por producto se consultan en una sección compacta sin agregarlos al carrito.
+- El aviso de cotejo se presenta de forma discreta y desplegable, conservando sus advertencias; los avisos específicos al presupuestar siguen activos.
+- Versión **v952 · Segura**, caché `appi-v952-lista-visual`.
+
 ## v951 · Costos y descuentos en presupuestos
 
 - Los valores LPM se identifican como costo y se muestra su segmento; no se sustituyen por precios al público. La ganancia considera el descuento del presupuesto.
