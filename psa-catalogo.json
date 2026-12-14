@@ -9952,5 +9952,12 @@
     "productos": 335,
     "total": 353,
     "audiencia": "D"
+  },
+  "cotejo_pdf": {
+    "fecha": "2026-12-13",
+    "verificados": 324,
+    "individuales": 329,
+    "sin_verificar": 38,
+    "fuente": "https://dip.psa.com.ar/adjuntos/Image/promociones/exterior/listas-precios/vigente/argentina/argentina-sugeridos-con-acuerdo.pdf"
   }
 }
