@@ -37,6 +37,7 @@ test('desconectar elimina el contenido visible y la respuesta pendiente',async({
 test('presenta galería sin duplicados y rechaza URLs ajenas a PSA',async({page})=>{
  await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
  await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[{nombre:'Difusión',mensajes:[{texto:'Novedad',adjunto:{tipo:'IMG',url:'https://assets.psa.com.ar/flyer.jpg'}}]}],flyers:[{tipo:'IMG',url:'https://assets.psa.com.ar/flyer.jpg'},{tipo:'PDF',url:'https://psaenaccion.psa.com.ar/media/aviso.pdf'},{tipo:'IMG',url:'https://example.com/flyer.jpg'},{tipo:'IMG',url:'javascript:alert(1)'}]})}));
+ await page.locator('.psa-novedad summary').click();
  await expect(page.getByText('Flyers para compartir')).toBeVisible();
  await expect(page.locator('.psa-flyer')).toHaveCount(2);
  await expect(page.locator('.psa-flyer img')).toHaveCount(1);
@@ -47,7 +48,7 @@ test('presenta galería sin duplicados y rechaza URLs ajenas a PSA',async({page}
 test('si falla la descarga informa abrir en PSA sin fingir éxito',async({page})=>{
  await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
  await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[],flyers:[{tipo:'PDF',url:'https://psaenaccion.psa.com.ar/media/aviso.pdf'}]})}));
- await expect(page.getByText('Flyers para compartir')).toBeVisible();
+ await expect(page.getByText('Archivos sin categoría identificada')).toBeVisible();
  await page.locator('[data-psa-flyer]').click();
  await page.evaluate(()=>window.__requests[1]({ok:false}));
  await expect(page.locator('.psa-flyer-estado')).toContainText('No se pudo preparar el archivo');
@@ -87,4 +88,32 @@ test('informa si falló la lectura de mensajes de un canal',async({page})=>{
  await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
  await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[{nombre:'PSA',mensajes:[],detalle:'Fallo remoto'}]})}));
  await page.locator('.psa-novedad summary').click();await expect(page.getByText('No se pudieron cargar todos los mensajes de esta novedad. Volvé a intentar más tarde.')).toBeVisible();
+});
+
+test('asocia flyers solamente con su canal y separa los archivos sin origen',async({page})=>{
+ await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
+ await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[
+  {nombre:'Argentina',mensajes:[{texto:'Uno',adjunto:{tipo:'IMG',url:'https://assets.psa.com.ar/ar.jpg'}}]},
+  {nombre:'Bolivia',mensajes:[{texto:'Dos',adjunto:{tipo:'IMG',url:'https://assets.psa.com.ar/bo.jpg'}}]}],
+  flyers:[{tipo:'IMG',url:'https://assets.psa.com.ar/ar.jpg'},{tipo:'IMG',url:'https://assets.psa.com.ar/bo.jpg'},{tipo:'PDF',url:'https://assets.psa.com.ar/otro.pdf'}]})}));
+ const ar=page.locator('.psa-novedad').filter({hasText:'Argentina'}), bo=page.locator('.psa-novedad').filter({hasText:'Bolivia'});
+ await ar.locator('summary').click();await bo.locator('summary').click();
+ await expect(ar.locator('img')).toHaveAttribute('src','https://assets.psa.com.ar/ar.jpg');
+ await expect(bo.locator('img')).toHaveAttribute('src','https://assets.psa.com.ar/bo.jpg');
+ await expect(page.locator('#psaNovedadesBody > .psa-flyers')).toContainText('Archivos sin categoría identificada');
+ await expect(page.locator('#psaNovedadesBody > .psa-flyers .psa-flyer a')).toHaveAttribute('href','https://assets.psa.com.ar/otro.pdf');
+ await ar.locator('[data-psa-flyer]').click();await page.evaluate(()=>window.__requests[1]({ok:false}));
+ await expect(ar.locator('.psa-flyer-estado')).toContainText('No se pudo preparar');
+ await expect(bo.locator('.psa-flyer-estado')).toBeEmpty();
+});
+test('vuelve clickeables enlaces de texto y HTML sin ejecutar enlaces inseguros',async({page})=>{
+ await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
+ await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[{nombre:'Argentina',mensajes:[{texto:'<p>Visita https://ejemplo.com/promo?x=1&amp;y=2, o bit.ly/prueba. <a href="https://psa.com.ar/oferta">Oferta</a> <a href="javascript:alert(1)">No seguro</a></p>'}]}]})}));
+ await page.locator('.psa-novedad summary').click();
+ let links=page.locator('.psa-mensaje-texto a');await expect(links).toHaveCount(3);
+ await expect(links.nth(0)).toHaveAttribute('href','https://ejemplo.com/promo?x=1&y=2');
+ await expect(links.nth(1)).toHaveAttribute('href','https://bit.ly/prueba');
+ await expect(links.nth(2)).toHaveAttribute('href','https://psa.com.ar/oferta');
+ await expect(links.nth(0)).toHaveAttribute('target','_blank');
+ await expect(links.nth(0)).toHaveAttribute('rel','noopener noreferrer');
 });

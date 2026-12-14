@@ -99,18 +99,18 @@
     });
     return salida.slice(0, 40);
   }
-  function galeria(j) {
-    var flyers = flyersUnicos(j);
-    if (!flyers.length) return '<p class="psa-flyers-vacio">No se encontraron flyers disponibles en esta consulta.</p>';
-    return '<section class="psa-flyers"><h3>Flyers para compartir</h3><p>Material recibido de PSA en Acción. Consultá su vigencia antes de compartir.</p><div class="psa-flyers-grid">' + flyers.map(function (f, i) {
-      return '<article class="psa-flyer">' + (f.tipo === 'IMG' ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(f.url) + '" alt="Flyer PSA ' + (i+1) + '">' : '<div class="psa-flyer-pdf">Documento PDF</div>') +
+  function galeria(flyers, indices, sinCategoria) {
+    if (!indices.length) return '';
+    return '<section class="psa-flyers"><h3>' + (sinCategoria ? 'Archivos sin categoría identificada' : 'Flyers para compartir') + '</h3><p>' + (sinCategoria ? 'PSA no indicó a qué categoría pertenecen estos archivos. Revisalos antes de compartir.' : 'Material de esta categoría. Consultá su vigencia antes de compartir.') + '</p><div class="psa-flyers-grid">' + indices.map(function (i) {
+      var f = flyers[i];
+      return '<article class="psa-flyer">' + (f.tipo === 'IMG' ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(f.url) + '" alt="Flyer PSA">' : '<div class="psa-flyer-pdf">Documento PDF</div>') +
         '<div class="psa-flyer-acciones"><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">Abrir</a>' +
         '<button type="button" data-psa-flyer="' + i + '">Guardar o compartir</button></div></article>';
     }).join('') + '</div><p class="psa-flyer-estado" aria-live="polite"></p></section>';
   }
-  async function guardarFlyer(f, owner, credencial, generacion) {
+  async function guardarFlyer(f, owner, credencial, generacion, boton) {
     function vigente() { return generacion === GENERACION && mismaConexion(owner, credencial); }
-    var status = document.querySelector('.psa-flyer-estado');
+    var status = boton && boton.closest('.psa-flyers') && boton.closest('.psa-flyers').querySelector('.psa-flyer-estado');
     function avisar(texto) { if (vigente() && status) status.textContent = texto; }
     if (!f || !vigente()) return;
     avisar('Preparando archivo…');
@@ -140,23 +140,42 @@
     return '<p style="margin:0">' + esc(motivo || 'Cargando novedades…') + '</p>';
   }
 
+  // Los enlaces se muestran tal como los publicó PSA; no se adivinan destinos.
+  function hrefSeguro(valor) {
+    try {
+      var u = new URL(valor);
+      return (u.protocol === 'https:' || u.protocol === 'http:') && !u.username && !u.password ? u.href : '';
+    } catch (_) { return ''; }
+  }
+  function enlazarTexto(valor) {
+    var re = /(?:https?:\/\/|www\.|bit\.ly\/)[^\s<>"']+/gi, out = '', pos = 0, m;
+    while ((m = re.exec(valor))) {
+      var visible = m[0], final = '';
+      while (/[.,;:!?\]}]$/.test(visible) || (visible.endsWith(')') && (visible.match(/\)/g) || []).length > (visible.match(/\(/g) || []).length)) { final = visible.slice(-1) + final; visible = visible.slice(0, -1); }
+      var destino = hrefSeguro(/^(www\.|bit\.ly\/)/i.test(visible) ? 'https://' + visible : visible);
+      out += esc(valor.slice(pos, m.index));
+      out += destino ? '<a href="' + esc(destino) + '" target="_blank" rel="noopener noreferrer">' + esc(visible) + '</a>' : esc(visible);
+      out += esc(final); pos = re.lastIndex;
+    }
+    return out + esc(valor.slice(pos));
+  }
+
   // El HTML que envía PSA es contenido no confiable. El template es inerte:
   // sólo reconstruimos etiquetas de texto conocidas y nunca copiamos atributos.
   function mensajeSeguro(texto) {
     var template = document.createElement('template');
     template.innerHTML = String(texto || '');
     var permitidas = {P:'p', BR:'br', STRONG:'strong', B:'strong', EM:'em', I:'em', UL:'ul', OL:'ol', LI:'li'};
-    function limpiarNodo(n) {
-      if (n.nodeType === 3) return esc(n.nodeValue);
+    function limpiarNodo(n, enEnlace) {
+      if (n.nodeType === 3) return enEnlace ? esc(n.nodeValue) : enlazarTexto(n.nodeValue);
       if (n.nodeType !== 1) return '';
       var tag = n.tagName.toUpperCase();
       if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|SVG|MATH|IMG|VIDEO|AUDIO|FORM)$/.test(tag)) return '';
-      var hijos = Array.from(n.childNodes).map(limpiarNodo).join('');
+      var hijos = Array.from(n.childNodes).map(function(h) { return limpiarNodo(h, enEnlace || tag === 'A'); }).join('');
       if (tag === 'A') {
         try {
-          var u = new URL(n.getAttribute('href') || '');
-          if (u.protocol === 'https:' && !u.username && !u.password)
-            return '<a href="' + esc(u.href) + '" target="_blank" rel="noopener noreferrer">' + hijos + '</a>';
+          var u = hrefSeguro(n.getAttribute('href') || '');
+          if (u) return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + hijos + '</a>';
         } catch (_) {}
         return hijos;
       }
@@ -164,27 +183,34 @@
       if (!salida) return hijos;
       return salida === 'br' ? '<br>' : '<' + salida + '>' + hijos + '</' + salida + '>';
     }
-    return Array.from(template.content.childNodes).map(limpiarNodo).join('');
+    return Array.from(template.content.childNodes).map(function(n) { return limpiarNodo(n, false); }).join('');
   }
 
   function htmlDatos(j) {
-    var chats = (j && j.chats) || [];
-    if (!chats.length) return '<p class="psa-novedades-vacio">PSA no tiene novedades de difusión publicadas por ahora.</p>' + galeria(j);
+    var chats = (j && j.chats) || [], flyers = flyersUnicos(j), asociados = Object.create(null);
+    var porUrl = Object.create(null);
+    flyers.forEach(function (f, i) { porUrl[f.url] = i; });
     var out = '';
     chats.forEach(function (c) {
       var ms = (c && c.mensajes) || [];
       var conTexto = ms.filter(function (m) { return m && m.texto; });
-      var adj = ms.some(function (m) { return m && m.adjunto; });
-      if (!conTexto.length && !adj && !(c && c.detalle)) return;
-      out += '<details class="psa-novedad"><summary><span class="psa-novedad-icono" aria-hidden="true">📣</span><span class="psa-novedad-titulo">' + esc((c && c.nombre) || 'Novedad PSA') + '<small>Tocá para ver las novedades</small></span><span class="psa-novedad-flecha" aria-hidden="true">⌄</span></summary><div class="psa-novedad-mensajes">';
+      var indices = [], vistos = Object.create(null);
+      ms.forEach(function (m) {
+        var url = m && m.adjunto && urlOficial(m.adjunto.url);
+        var i = url && porUrl[url];
+        if (i !== undefined && i !== null && url && !vistos[i]) { indices.push(i); vistos[i] = true; asociados[i] = true; }
+      });
+      if (!conTexto.length && !indices.length && !(c && c.detalle)) return;
+      out += '<details class="psa-novedad"><summary><span class="psa-novedad-icono" aria-hidden="true">📣</span><span class="psa-novedad-titulo">' + esc((c && c.nombre) || 'Novedad PSA') + '<small>Tocá para ver las novedades y flyers</small></span><span class="psa-novedad-flecha" aria-hidden="true">⌄</span></summary><div class="psa-novedad-mensajes">';
       conTexto.slice(0, 4).forEach(function (m) {
         out += '<article class="psa-mensaje">' + (m.fecha ? '<time>' + esc(String(m.fecha).slice(0, 10)) + '</time>' : '') + '<div class="psa-mensaje-texto">' + mensajeSeguro(m.texto) + '</div></article>';
       });
       if (c && c.detalle) out += '<p>No se pudieron cargar todos los mensajes de esta novedad. Volvé a intentar más tarde.</p>';
-      else if (!conTexto.length && adj) out += '<p>Los archivos disponibles aparecen en Flyers para compartir.</p>';
-      out += '</div></details>';
+      out += galeria(flyers, indices, false) + '</div></details>';
     });
-    return '<div class="psa-novedades-lista">' + (out || '<p>Sin novedades nuevas.</p>') + '</div>' + galeria(j);
+    var sueltos = flyers.map(function (_, i) { return i; }).filter(function (i) { return !asociados[i]; });
+    var vacio = chats.length ? 'Sin novedades nuevas.' : 'PSA no tiene novedades de difusión publicadas por ahora.';
+    return '<div class="psa-novedades-lista">' + (out || '<p>' + vacio + '</p>') + '</div>' + galeria(flyers, sueltos, true);
   }
 
   function pintar(motivo, datos) {
@@ -192,7 +218,7 @@
     if (!body) return;
     body.innerHTML = motivo ? htmlVacio(motivo) : htmlDatos(datos);
     var lista = flyersUnicos(datos); var owner = propietario(); var credencial = creds(); var gen = GENERACION;
-    body.querySelectorAll('[data-psa-flyer]').forEach(function (el) { el.onclick = function () { guardarFlyer(lista[Number(el.getAttribute('data-psa-flyer'))], owner, credencial, gen); }; });
+    body.querySelectorAll('[data-psa-flyer]').forEach(function (el) { el.onclick = function () { guardarFlyer(lista[Number(el.getAttribute('data-psa-flyer'))], owner, credencial, gen, el); }; });
     var btn = body.querySelector('[data-psa-conectar]');
     if (btn) btn.onclick = function () { try { window.APPIOnboarding && window.APPIOnboarding.abrir && window.APPIOnboarding.abrir(); } catch (e) {} };
   }

@@ -1,5 +1,12 @@
 # APPI
 
+## v948 · Flyers por categoría y enlaces
+
+- Los adjuntos se muestran dentro del canal de origen; los archivos que no se pueden asociar se distinguen como sin categoría identificada.
+- Los enlaces web del texto y del formato HTML son clickeables y se abren en una nueva pestaña; no se presupone que los destinos externos sean oficiales.
+- Pruebas simuladas de agrupación, enlaces y aislamiento. Pendiente comprobar con datos y descargas reales.
+- Versión **v948 · Segura**, caché `appi-v948-flyers-categoria`.
+
 ## v947 · Novedades PSA legibles
 
 - Mensajes organizados en tarjetas desplegables, con formato de texto seguro y tamaño legible.

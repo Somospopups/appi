@@ -102,7 +102,7 @@ test.describe('arranque PWA real en Android', () => {
       }
     });
     await expect.poll(() => page.evaluate(async () => {
-      const cache=await caches.open('appi-v947-novedades-legibles');
+      const cache=await caches.open('appi-v948-flyers-categoria');
       return !!(await cache.match('./index.html'));
     }), { timeout: 15000 }).toBe(true);
 
