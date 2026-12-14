@@ -1,0 +1,36 @@
+name: Instalar analíticas generales
+on:
+  push:
+    branches: [main]
+    paths: ['SUPABASE_ANALITICAS_GENERALES.sql', '.github/workflows/analiticas-generales.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: instalar-analiticas-generales
+  cancel-in-progress: false
+jobs:
+  instalar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: tqwnjfnaywjmyfplvatm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Probar contadores y restricciones en PostgreSQL local
+        run: |
+          npm install --no-save --no-package-lock @electric-sql/pglite@0.6.3
+          node tests/analiticas-db.cjs
+      - name: Comprobar token de instalación
+        run: test -n "$SUPABASE_ACCESS_TOKEN" || (echo 'Falta SUPABASE_ACCESS_TOKEN' && exit 1)
+      - name: Instalar contadores agregados y permisos
+        run: |
+          jq -Rs '{query: ., read_only: false}' SUPABASE_ANALITICAS_GENERALES.sql > /tmp/analytics.json
+          curl --fail-with-body --silent --show-error --request POST \
+            --url "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/database/query" \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            --header "Content-Type: application/json" --data-binary @/tmp/analytics.json

@@ -1,3 +1,9 @@
+## v958 · Analíticas generales de uso
+
+Administración → Más → Analíticas de uso. Los eventos son aperturas agregadas por día y sección, no usuarios únicos. El servidor autoriza la petición pero sólo guarda día, sección y contador; no guarda identificadores, búsquedas, contactos ni contenido. Dispositivo sin conexión o con medición desactivada no aporta eventos; no hay historial anterior. El usuario puede desactivar la medición en el aviso de privacidad de Inicio en cada dispositivo. Los datos agregados de más de 365 días se eliminan al registrar un nuevo uso; consultas de 7, 30 o 90 días. No se debe interpretar cero como prueba de que nadie usa una función. La instalación SQL se hace mediante el workflow `Instalar analíticas generales` y requiere su resultado en verde.
+
+Caché: `appi-v958-analiticas-generales`.
+
 ## v957 · Presupuesto más limpio
 
 Sin franja de total para un carrito vacío, sin el texto de deslizar y sin el listado gráfico de tarjetas. Se conservan el total cuando hay productos, el gesto para borrar, las placas de financiación verificadas y sus advertencias.
@@ -28,7 +34,7 @@ Caché: `appi-v954-perfil-costos`.
 
 - Costos debajo de los botones, según categoría comercial y condición tributaria reconocidas del perfil conectado; si faltan datos no se adivinan costos.
 - La conexión y el mapeo requieren comprobarse con cuentas reales; hay productos sin costos y el PDF de costos puede no estar actualizado.
-- Versión **v957 · Segura**, caché `appi-v957-presupuesto-limpio`.
+- Versión **v958 · Segura**, caché `appi-v958-analiticas-generales`.
 
 ## v952 · Lista y presupuesto más ordenados
 

@@ -2088,6 +2088,7 @@
   }
 
   function abrirSheet() {
+    try { if(window.APPIAnaliticas) window.APPIAnaliticas.registrar('presupuesto_lista'); } catch (_) {}
     var sh = $('lpSheet');
     if (!sh) return;
     var mediosPanel=$('lpMediosPanel'); if(mediosPanel) mediosPanel.hidden=true; var mediosBtn=sh.querySelector('.lp-medios-toggle'); if(mediosBtn) mediosBtn.setAttribute('aria-expanded','false');

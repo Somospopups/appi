@@ -1,4 +1,4 @@
-const CACHE_NAME = 'appi-v957-presupuesto-limpio';
+const CACHE_NAME = 'appi-v958-analiticas-generales';
 const CACHE_PREFIX = 'appi-';
 // Donde el SW aparta una compartición hasta que la app la consume. No
 // empieza con el prefijo de la app para que el prune del activate no la borre.
@@ -28,6 +28,7 @@ const APP_SHELL = [
   './data-sync.js',
   './js/membership-admin.js',
   './admin-panel.js',
+  './appi-analiticas.js',
   './js/compromiso-pago.js',
   './account-request.js',
   './qr-code.js',

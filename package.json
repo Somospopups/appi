@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "957.0.0",
-  "cacheName": "appi-v957-presupuesto-limpio",
+  "version": "958.0.0",
+  "cacheName": "appi-v958-analiticas-generales",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {

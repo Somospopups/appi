@@ -1230,11 +1230,28 @@ function renderPagos(){
   pintarOjos();
   renderHero();
 }
+async function cargarAnaliticas(){
+  const host=$('adminAnaliticasResultado'),periodo=$('adminAnaliticasPeriodo');if(!host||!window.APPIAnaliticasAdmin)return;
+  host.textContent='Cargando analíticas…';
+  try{
+    const rows=await window.APPIAnaliticasAdmin.cargar(Number(periodo.value)||30);
+    host.replaceChildren();
+    if(!Array.isArray(rows)||!rows.length){host.textContent='Todavía no hay aperturas registradas en este período. La medición comienza al activar esta versión; no hay datos anteriores.';return;}
+    const totales=Object.create(null), etiquetas=window.APPIAnaliticasAdmin.etiquetas;
+    for(const r of rows){if(Object.prototype.hasOwnProperty.call(etiquetas,r.seccion))totales[r.seccion]=(totales[r.seccion]||0)+(Number(r.aperturas)||0)}
+    const orden=Object.keys(etiquetas).sort((a,b)=>(totales[b]||0)-(totales[a]||0));
+    const max=Math.max(1,...Object.values(totales));
+    const resumen=document.createElement('p');resumen.textContent='Aperturas registradas: '+Object.values(totales).reduce((a,b)=>a+b,0).toLocaleString('es-AR');resumen.style.fontWeight='800';host.appendChild(resumen);
+    orden.forEach(k=>{const row=document.createElement('div');row.style.cssText='margin:10px 0';const line=document.createElement('div');line.style.cssText='display:flex;justify-content:space-between;gap:8px;font-size:12px';const name=document.createElement('span');name.textContent=etiquetas[k];const count=document.createElement('b');count.textContent=(totales[k]||0).toLocaleString('es-AR');line.append(name,count);const track=document.createElement('div');track.style.cssText='height:6px;border-radius:9px;background:#dcebe7;margin-top:5px';const bar=document.createElement('div');bar.style.cssText='height:100%;border-radius:9px;background:#15987a;width:'+Math.round((totales[k]||0)*100/max)+'%';track.appendChild(bar);row.append(line,track);host.appendChild(row)});
+  }catch(_){host.textContent='No se pudieron cargar las estadísticas. Revisá la conexión y que la instalación de analíticas haya terminado correctamente.';}
+}
 function bind(){if(state.bound)return;state.bound=true;['adminSucursal','adminNumero','adminNombre','adminPartnerName','adminTempPassword'].forEach(id=>{const input=$(id);if(input)input.value=''});document.querySelectorAll('[data-create-membership]').forEach(button=>button.onclick=()=>{state.createMembership=(button.dataset.createMembership==='prueba'||button.dataset.createMembership==='siempre')?button.dataset.createMembership:Number(button.dataset.createMembership);document.querySelectorAll('[data-create-membership]').forEach(item=>item.classList.toggle('active',item===button))});$('adminHasPartner').onchange=()=>{$('adminPartnerField').hidden=!$('adminHasPartner').checked;if($('adminHasPartner').checked)setTimeout(()=>$('adminPartnerName').focus(),40);else $('adminPartnerName').value=''};$('adminGeneratePassword').onclick=()=>$('adminTempPassword').value=randomPassword();$('adminCreateUser').onclick=create;$('adminRefreshUsers').onclick=load;$('adminRefreshRequests').onclick=load;
   const openCreate=$('adminOpenCreate');if(openCreate)openCreate.onclick=abrirCrearCuenta;
   const closeCreate=$('adminCreateClose');if(closeCreate)closeCreate.onclick=cerrarCrearCuenta;
   const cancelCreate=$('adminCreateCancel');if(cancelCreate)cancelCreate.onclick=cerrarCrearCuenta;
   const createOverlay=$('adminCreateOverlay');if(createOverlay)createOverlay.addEventListener('click',event=>{if(event.target===createOverlay)cerrarCrearCuenta()});
+  const at=$('adminAnaliticasToggle');if(at)at.onclick=()=>{const body=$('adminAnaliticasBody');body.hidden=!body.hidden;at.setAttribute('aria-expanded',String(!body.hidden));if(!body.hidden)cargarAnaliticas()};
+  const ap=$('adminAnaliticasPeriodo');if(ap)ap.onchange=cargarAnaliticas;const ar=$('adminAnaliticasActualizar');if(ar)ar.onclick=cargarAnaliticas;
   const accionesToggle=$('adminAccionesToggle');if(accionesToggle)accionesToggle.onclick=()=>{const body=$('adminAccionesBody'),chev=$('adminAccionesChevron');const abrir=body.hidden;body.hidden=!abrir;accionesToggle.setAttribute('aria-expanded',abrir?'true':'false');if(chev)chev.classList.toggle('open',abrir)};
   const accionesSearch=$('adminAccionesSearch');if(accionesSearch)accionesSearch.oninput=event=>{state.accionesFiltro=event.target.value;renderAcciones()};
   const refreshPagos=$('adminRefreshPagos');if(refreshPagos)refreshPagos.onclick=()=>loadPagos();

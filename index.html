@@ -146,11 +146,12 @@ window.openStock=function(){
 <script src="./whatsapp-app.js?v=618"></script>
 <script src="./auth-client.js?v=920"></script>
 <script src="./appi-psa-cuenta.js?v=943"></script>
-<script src="./appi-psa-novedades.js?v=957"></script>
+<script src="./appi-psa-novedades.js?v=958"></script>
 <script src="./prueba-banner.js?v=618"></script>
 <script src="./data-sync.js?v=938"></script>
 <script src="./js/membership-admin.js?v=618"></script>
-<script src="./admin-panel.js?v=920"></script>
+<script src="./admin-panel.js?v=958"></script>
+<script src="./appi-analiticas.js?v=958"></script>
 <script src="./js/compromiso-pago.js?v=618"></script>
 <link rel="stylesheet" href="./css/membership-admin.css?v=618">
 <link rel="stylesheet" href="./appi-tema.css?v=618">
@@ -164,13 +165,13 @@ window.openStock=function(){
 <script src="./mensajes-hielo.js?v=618"></script>
 <script src="./mensajes-usuarios.js?v=931"></script>
   <script src="./campus-preguntas.js?v=646"></script>
-  <script src="./campus-psa.js?v=957"></script>
+  <script src="./campus-psa.js?v=958"></script>
 <script src="./reactivacion.js?v=618"></script>
 
 <script src="./escalera-suenos.js?v=618"></script>
 <script src="./demo-guia.js?v=618"></script>
 <script src="./tablero-negocio.js?v=618"></script>
-<script src="./lista-precios.js?v=957"></script>
+<script src="./lista-precios.js?v=958"></script>
 <script src="./canillas-adaptadores.js?v=618"></script>
 <script src="./stock-personal.js?v=937"></script>
 
@@ -4786,7 +4787,7 @@ html body .lp-fab{
     <button class="ds-btn" data-ds="view-grabadora" onclick="openGrabadora()"><span>🎙️</span> Grabadora</button>
     <button class="ds-btn" data-ds="view-notas" onclick="showView('view-notas')"><span>📝</span> Notas Keep</button>
   </nav>
-  <div class="ds-foot">APPI · v957 · Segura</div>
+  <div class="ds-foot">APPI · v958 · Segura</div>
 </aside>
 <!-- Botón flotante para reabrir la barra (cuando está oculta) - oculto, reemplazado por nuevo -->
 <button class="ds-reopen" style="display:none !important" id="dsReopenBtn" onclick="toggleSidebar()" title="Abrir barra lateral" aria-label="Abrir barra lateral">☰</button>
@@ -5170,6 +5171,7 @@ body.dark #pageTabs button.active{color:#c5d6ff}
     <div class="footer-quote">
       Tu mes en foco, tus datos ordenados y tu próximo paso siempre claro.
     </div>
+    <section id="analiticasPrivacidad" hidden aria-label="Privacidad de analíticas" style="margin:18px 16px;padding:14px;border:1px solid #dbe7e0;border-radius:14px;background:#f4faf6;color:#285346"><strong style="font-size:13px">Uso general de APPI</strong><p style="font-size:11px;line-height:1.5"></p><button type="button" class="btn btn-secondary" style="font-size:11px">Desactivar medición en este dispositivo</button></section>
   </section>
 
   <!-- MI AVANCE · acompañamiento comercial con evidencia real -->
@@ -6728,6 +6730,15 @@ body.dark .admin-sec-btn.danger {
       </div>
 
       <div class="admin-pane" id="adminPane-mas" hidden>
+        <section class="glass admin-card" id="adminAnaliticasCard">
+          <button type="button" class="admin-collapse-head" id="adminAnaliticasToggle" aria-expanded="false"><div><h2>📊 Analíticas de uso</h2><p>Aperturas generales, sin datos personales.</p></div><span class="admin-collapse-chevron">▸</span></button>
+          <div id="adminAnaliticasBody" hidden>
+            <p style="font-size:12px;line-height:1.5;color:#6d7777">Aperturas registradas desde la activación. Son eventos, no personas distintas. Sin conexión o con medición desactivada pueden faltar usos; reaperturas en 30 segundos pueden contarse una sola vez. No se registra contenido.</p>
+            <label for="adminAnaliticasPeriodo" style="font-size:12px;font-weight:700">Período</label> <select id="adminAnaliticasPeriodo"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option></select>
+            <div id="adminAnaliticasResultado" aria-live="polite" style="margin:12px 0;font-size:13px">Abrí el panel para consultar.</div>
+            <button type="button" class="btn btn-secondary" id="adminAnaliticasActualizar">Actualizar</button>
+          </div>
+        </section>
         <section class="glass admin-card">
           <button type="button" class="admin-collapse-head" id="adminAccionesToggle" aria-expanded="false">
             <div><h2>Cumplimiento diario</h2><p id="adminAccionesResumen">Tocá para ver el detalle de cada cuenta.</p></div>
@@ -7757,6 +7768,7 @@ function showView(id,opts){
   }
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   target.classList.add('active');
+  try { if(window.APPIAnaliticas)window.APPIAnaliticas.vista(id); } catch (_) {}
   document.querySelectorAll('nav.tabs button').forEach(b=>{
     b.classList.toggle('active', b.dataset.view===id);
   });
@@ -14689,8 +14701,8 @@ function cerrarToolsMenu(){
   // con archivos viejos en pantalla.
   if ('serviceWorker' in navigator) {
     (async () => {
-    const swVersion='957';
-    const CACHE_NAME='appi-v957-presupuesto-limpio';
+    const swVersion='958';
+    const CACHE_NAME='appi-v958-analiticas-generales';
       const _hv=document.getElementById('homeAppVer');
       if(_hv) _hv.textContent=' · '+swVersion;
       try{ document.querySelectorAll('.ds-foot').forEach(function(el){ el.textContent='APPI · v'+swVersion+' · Segura'; }); }catch(e){}
