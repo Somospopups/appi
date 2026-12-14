@@ -101,7 +101,7 @@
   }
   function galeria(flyers, indices, sinCategoria) {
     if (!indices.length) return '';
-    return '<section class="psa-flyers"><h3>' + (sinCategoria ? 'Archivos sin categoría identificada' : 'Flyers para compartir') + '</h3><p>' + (sinCategoria ? 'PSA no indicó a qué categoría pertenecen estos archivos. Revisalos antes de compartir.' : 'Material de esta categoría. Consultá su vigencia antes de compartir.') + '</p><div class="psa-flyers-grid">' + indices.map(function (i) {
+    return '<section class="psa-flyers"><h3>' + (sinCategoria ? 'Archivos sin categoría identificada' : 'Flyers para compartir') + '</h3><p>' + (sinCategoria ? 'PSA no indicó a qué categoría pertenecen estos archivos. Revisalos antes de compartir.' : 'Adjunto recibido en este mensaje de PSA. Consultá su vigencia antes de compartir.') + '</p><div class="psa-flyers-grid">' + indices.map(function (i) {
       var f = flyers[i];
       return '<article class="psa-flyer">' + (f.tipo === 'IMG' ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(f.url) + '" alt="Flyer PSA">' : '<div class="psa-flyer-pdf">Documento PDF</div>') +
         '<div class="psa-flyer-acciones"><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">Abrir</a>' +
@@ -193,20 +193,21 @@
     var out = '';
     chats.forEach(function (c) {
       var ms = (c && c.mensajes) || [];
-      var conTexto = ms.filter(function (m) { return m && m.texto; });
-      var indices = [], vistos = Object.create(null);
-      ms.forEach(function (m) {
+      var relevantes = ms.map(function(m) {
         var url = m && m.adjunto && urlOficial(m.adjunto.url);
         var i = url && porUrl[url];
-        if (i !== undefined && i !== null && url && !vistos[i]) { indices.push(i); vistos[i] = true; asociados[i] = true; }
-      });
-      if (!conTexto.length && !indices.length && !(c && c.detalle)) return;
+        var indice = i !== undefined && i !== null && url ? i : null;
+        if (indice !== null) asociados[indice] = true;
+        return { mensaje: m, indice: indice };
+      }).filter(function(item) { return item.mensaje && (item.mensaje.texto || item.indice !== null); });
+      if (!relevantes.length && !(c && c.detalle)) return;
       out += '<details class="psa-novedad"><summary><span class="psa-novedad-icono" aria-hidden="true">📣</span><span class="psa-novedad-titulo">' + esc((c && c.nombre) || 'Novedad PSA') + '<small>Tocá para ver las novedades y flyers</small></span><span class="psa-novedad-flecha" aria-hidden="true">⌄</span></summary><div class="psa-novedad-mensajes">';
-      conTexto.slice(0, 4).forEach(function (m) {
-        out += '<article class="psa-mensaje">' + (m.fecha ? '<time>' + esc(String(m.fecha).slice(0, 10)) + '</time>' : '') + '<div class="psa-mensaje-texto">' + mensajeSeguro(m.texto) + '</div></article>';
+      relevantes.forEach(function (item) {
+        var m = item.mensaje;
+        out += '<article class="psa-mensaje">' + (m.fecha ? '<time>' + esc(String(m.fecha).slice(0, 10)) + '</time>' : '') + (m.texto ? '<div class="psa-mensaje-texto">' + mensajeSeguro(m.texto) + '</div>' : '') + (item.indice === null ? '' : galeria(flyers, [item.indice], false)) + '</article>';
       });
       if (c && c.detalle) out += '<p>No se pudieron cargar todos los mensajes de esta novedad. Volvé a intentar más tarde.</p>';
-      out += galeria(flyers, indices, false) + '</div></details>';
+      out += '</div></details>';
     });
     var sueltos = flyers.map(function (_, i) { return i; }).filter(function (i) { return !asociados[i]; });
     var vacio = chats.length ? 'Sin novedades nuevas.' : 'PSA no tiene novedades de difusión publicadas por ahora.';

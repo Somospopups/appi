@@ -117,3 +117,20 @@ test('vuelve clickeables enlaces de texto y HTML sin ejecutar enlaces inseguros'
  await expect(links.nth(0)).toHaveAttribute('target','_blank');
  await expect(links.nth(0)).toHaveAttribute('rel','noopener noreferrer');
 });
+test('cada placa queda junto al mensaje del que proviene, incluso a partir del quinto mensaje',async({page})=>{
+ await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
+ await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[
+  {nombre:'Argentina',mensajes:[
+   {texto:'Anuncio uno',adjunto:{tipo:'IMG',url:'https://assets.psa.com.ar/uno.jpg'}},
+   {texto:'Anuncio dos',adjunto:{tipo:'IMG',url:'https://assets.psa.com.ar/dos.jpg'}},
+   {texto:'Tercero'},{texto:'Cuarto'},
+   {texto:'Quinto',adjunto:{tipo:'IMG',url:'https://assets.psa.com.ar/cinco.jpg'}}]},
+  {nombre:'Bolivia',mensajes:[{texto:'Otro país',adjunto:{tipo:'IMG',url:'https://assets.psa.com.ar/bolivia.jpg'}}]}],flyers:[]})}));
+ const ar=page.locator('.psa-novedad').filter({hasText:'Argentina'}), bo=page.locator('.psa-novedad').filter({hasText:'Bolivia'});
+ await ar.locator('summary').click();await bo.locator('summary').click();
+ await expect(ar.locator('.psa-mensaje')).toHaveCount(5);
+ await expect(ar.locator('.psa-mensaje').nth(0).locator('img')).toHaveAttribute('src','https://assets.psa.com.ar/uno.jpg');
+ await expect(ar.locator('.psa-mensaje').nth(1).locator('img')).toHaveAttribute('src','https://assets.psa.com.ar/dos.jpg');
+ await expect(ar.locator('.psa-mensaje').nth(4).locator('img')).toHaveAttribute('src','https://assets.psa.com.ar/cinco.jpg');
+ await expect(bo.locator('img')).toHaveAttribute('src','https://assets.psa.com.ar/bolivia.jpg');
+});

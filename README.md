@@ -1,5 +1,11 @@
 # APPI
 
+## v949 · Flyers junto a su mensaje de origen
+
+- Cada adjunto se presenta dentro del mismo mensaje y canal del que PSA lo devolvió, sin mezclarlo con otros mensajes. Archivos sin vínculo permanecen separados.
+- La asociación se comprueba con datos simulados; todavía no se verificaron los adjuntos ni su contenido real con la cuenta del usuario. El canal de origen no demuestra por sí solo el país de validez.
+- Versión **v949 · Segura**, caché `appi-v949-flyers-mensaje`.
+
 ## v948 · Flyers por categoría y enlaces
 
 - Los adjuntos se muestran dentro del canal de origen; los archivos que no se pueden asociar se distinguen como sin categoría identificada.
