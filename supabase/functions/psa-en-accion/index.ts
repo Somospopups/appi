@@ -17,6 +17,8 @@
 // body: { center, number, password, accion?: 'novedades' | 'flyers' | 'perfil' }
 // resp: { ok, chats, flyers } | { ok:false, error }
 
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.8';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -128,6 +130,24 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ ok: false, error: 'Método no permitido' }, 405);
 
+  // La función nunca acepta credenciales PSA de otro perfil APPI, aunque un
+  // cliente modificado ignore los controles del navegador.
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const serviceRole = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!supabaseUrl || !serviceRole) return json({ ok: false, error: 'Servicio no configurado.' }, 503);
+  const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!jwt) return json({ ok: false, error: 'Iniciá sesión en APPI.' }, 401);
+  const supabase = createClient(supabaseUrl, serviceRole, { auth: { autoRefreshToken: false, persistSession: false } });
+  let dipCuenta = '';
+  try {
+    const { data, error } = await supabase.auth.getUser(jwt);
+    if (error || !data.user) return json({ ok: false, error: 'Sesión APPI no válida.' }, 401);
+    const { data: perfil } = await supabase.from('appi_perfiles').select('user_id,rol,activo,membresia_vence,dip').eq('user_id', data.user.id).maybeSingle();
+    const venc = perfil?.membresia_vence ? new Date(perfil.membresia_vence).getTime() : 0;
+    if (!perfil || perfil.rol !== 'usuario' || perfil.activo !== true || !Number.isFinite(venc) || venc <= Date.now()) return json({ ok: false, error: 'Tu cuenta no está activa.' }, 403);
+    dipCuenta = String(perfil.dip || '');
+  } catch (_) { return json({ ok: false, error: 'No se pudo verificar la sesión APPI.' }, 401); }
+
   let body: Json = {};
   try { body = (await req.json()) as Json; } catch { body = {}; }
 
@@ -138,6 +158,12 @@ Deno.serve(async (req) => {
 
   if (!center || !number || !password) {
     return json({ ok: false, error: 'Faltan credenciales PSA (centro, número y clave).' }, 400);
+  }
+
+  const normal = (v: unknown) => String(v || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  const partes = dipCuenta.split('-');
+  if (partes.length !== 2 || !normal(partes[0]) || !normal(partes[1]) || normal(partes[0]) !== normal(center) || normal(partes[1]) !== normal(number)) {
+    return json({ ok: false, error: 'La cuenta PSA no coincide con esta cuenta APPI.' }, 403);
   }
 
   try {

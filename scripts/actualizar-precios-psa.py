@@ -935,8 +935,11 @@ def aplicar_lpm(productos, fecha):
         raise SystemExit(f"Lista de Precios vencida (catálogo {cat_ar.get('code')} hasta {hasta}): no se publica.")
     cubiertos = 0
     for p in productos:
-        cods = [str(p.get("sku") or "")] + [str(c) for c in (p.get("items_skus") or [])]
-        hit = next((idx[c] for c in cods if c in idx), None)
+        # Nunca atribuir al precio de un pack/ingreso el de su primer
+        # componente: ese valor corresponde a una unidad, no al conjunto.
+        # Tampoco adivinar equivalencias por items_skus en otros productos.
+        codigo = str(p.get("sku") or "").strip()
+        hit = None if p.get("grupo") in ("packs", "ingreso") else idx.get(codigo)
         if hit:
             p["lpm"] = hit
             cubiertos += 1

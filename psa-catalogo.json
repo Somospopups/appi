@@ -18,20 +18,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 3.30 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Portátil.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-P-S4-BIANCO",
@@ -49,20 +36,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 3.30 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Portátil.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-P-SENIOR-BIANCO",
@@ -80,20 +54,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 2.70 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Portátil.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 502150,
-        "canje": 451935,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-P-VERO-BIANCO",
@@ -111,20 +72,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 1.45 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Portátil.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 326700,
-        "canje": 294030,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-P-S1000-BIANCO",
@@ -142,20 +90,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 3.45 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Portátil.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 778030,
-        "canje": 700227,
-        "promo": null,
-        "control": "2026-08-28T14:46:00-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-P-SENIK-BIANCO",
@@ -173,20 +108,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 3.75 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Portátil.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 912340,
-        "canje": 821106,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-P-4xS4-BIANCO",
@@ -204,20 +126,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 13.20 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Portátil.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-P-3SEN-2S4",
@@ -236,20 +145,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 14.70 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Portátil.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 502150,
-        "canje": 451935,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-P-3S4-SEN-RIN",
@@ -268,20 +164,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 13.75 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Portátil.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-P-3S4-DUCHA-BURBY-RIN",
@@ -299,20 +182,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 13.75 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Portátil.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-P-3xS4-BIANCO",
@@ -330,20 +200,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 9.90 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Portátil.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-M-S4-NERO",
@@ -361,20 +218,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 3.30 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Mini.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-M-S4-BIANCO",
@@ -392,20 +236,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 3.30 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Mini.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-M-SENIOR-BIANCO",
@@ -423,20 +254,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 2.70 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Mini.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 502150,
-        "canje": 451935,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-M-VERO-BIANCO",
@@ -454,20 +272,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 1.45 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Mini.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 326700,
-        "canje": 294030,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-M-S1000-BIANCO",
@@ -485,20 +290,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 3.45 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Mini.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 778030,
-        "canje": 700227,
-        "promo": null,
-        "control": "2026-08-28T14:46:00-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-M-SENIK-BIANCO",
@@ -516,20 +308,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 3.75 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Mini.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 912340,
-        "canje": 821106,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-M-4xS4-BIANCO",
@@ -547,20 +326,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 13.20 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Mini.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-M-3SEN-2S4",
@@ -579,20 +345,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 14.70 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Mini.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 502150,
-        "canje": 451935,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-M-3S4-SEN-RIN",
@@ -611,20 +364,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 13.75 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Mini.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-M-3S4-C3-BURBY-RIN",
@@ -643,20 +383,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 13.75 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Mini.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "ING-M-3xS4-BIANCO",
@@ -674,20 +401,7 @@
       ],
       "desc": "Opción de ingreso al sistema PSA (flyer oficial Argentina, vigencia 9-sep-2026). 9.90 PB. Contado categorizado (Dist. Junior RI). Kit de Acceso Mini.",
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "PACK-BASICO",
@@ -707,20 +421,7 @@
       ],
       "novedad": false,
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "PACK-BELLEZA",
@@ -740,20 +441,7 @@
       ],
       "novedad": false,
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "PACK-ALTO-RENDIMIENTO",
@@ -773,20 +461,7 @@
       ],
       "novedad": false,
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 778030,
-        "canje": 700227,
-        "promo": null,
-        "control": "2026-08-28T14:46:00-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "PACK-ALTO-RENDIMIENTO-NERO",
@@ -806,20 +481,7 @@
       ],
       "novedad": false,
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 778030,
-        "canje": 700227,
-        "promo": null,
-        "control": "2026-08-28T14:46:00-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "PACK-SENIK",
@@ -839,20 +501,7 @@
       ],
       "novedad": false,
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 912340,
-        "canje": 821106,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "PACK-DUREZA",
@@ -872,20 +521,7 @@
       ],
       "novedad": false,
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 929280,
-        "canje": 836352,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "PACK-BURBUJAS",
@@ -907,20 +543,7 @@
       ],
       "novedad": false,
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "PACK-INTEGRAL",
@@ -940,20 +563,7 @@
       ],
       "novedad": false,
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 1605670,
-        "canje": 1445103,
-        "promo": null,
-        "control": "2026-08-28T14:46:00-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "PACK-PISCINA",
@@ -975,20 +585,7 @@
       ],
       "novedad": false,
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "SUPER-PACK",
@@ -1011,20 +608,7 @@
       ],
       "novedad": false,
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 612260,
-        "canje": 551034,
-        "promo": null,
-        "control": "2026-08-28T14:45:59-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "PACK-INTEGRAL-PLUS",
@@ -1047,20 +631,7 @@
       ],
       "novedad": false,
       "precio_verificado_pdf": false,
-      "canje_verificado_pdf": false,
-      "lpm": {
-        "lista": 1605670,
-        "canje": 1445103,
-        "promo": null,
-        "control": "2026-08-28T14:46:00-03:00",
-        "vigencia": {
-          "from": "2026-09-09T00:00:00-03:00",
-          "to": "2027-03-31T23:59:59-03:00"
-        },
-        "segmento": "DJ_RI",
-        "audiencia": "D",
-        "moneda": "ars"
-      }
+      "canje_verificado_pdf": false
     },
     {
       "sku": "626030750",
@@ -9949,7 +9520,7 @@
       "from": "2026-09-09T00:00:00-03:00",
       "to": "2027-03-31T23:59:59-03:00"
     },
-    "productos": 335,
+    "productos": 302,
     "total": 353,
     "audiencia": "D"
   },

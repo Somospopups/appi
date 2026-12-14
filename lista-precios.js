@@ -1649,17 +1649,20 @@
         if (titM) titM.hidden = true;
       } else {
         var filasM = mp.map(function (m) {
-          var cuotas = (m.planes || []).filter(function (pl) { return Number(pl.cuotas) > 1; })
-            .map(function (pl) { return Number(pl.cuotas); })
-            .filter(function (n, i, a) { return a.indexOf(n) === i; })
-            .sort(function (a, b) { return a - b; });
+          var planes = (m.planes || []).filter(function (pl) { return Number(pl.cuotas) > 1; })
+            .map(function (pl) {
+              var tasa = pl.tasa;
+              var detalle = (tasa === null || tasa === undefined || tasa === '') ? 'tasa no informada' :
+                (Number(tasa) === 0 ? 'sin interés' : 'tasa ' + String(tasa) + '%');
+              return Number(pl.cuotas) + ' cuotas (' + detalle + ')';
+            }).filter(function (v, i, a) { return a.indexOf(v) === i; });
           return '<span style="display:inline-block;margin:0 10px 6px 0">' + esc(m.nombre) + ': ' +
-            (cuotas.length ? cuotas.join(' · ') + ' cuotas sin interés' : 'un pago') + '</span>';
+            (planes.length ? esc(planes.join(' · ')) : 'un pago') + '</span>';
         }).join('');
         hostM.hidden = false;
         if (titM) titM.hidden = false;
-        hostM.innerHTML = '<span style="display:block"><em>Planes oficiales sin interés según la Lista de Precios PSA (' +
-          esc(String(MEDIOS_LPM.actualizado || '')) + '). Este origen no publica fechas: la vigencia aplicable es la del legal auditado.</em></span>' + filasM;
+        hostM.innerHTML = '<span style="display:block"><em>Medios de pago según la Lista de Precios PSA (' +
+          esc(String(MEDIOS_LPM.actualizado || '')) + '). Este origen no publica fechas: consultá vigencia y condiciones de cada promoción.</em></span>' + filasM;
       }
     }
     if (hostC) {

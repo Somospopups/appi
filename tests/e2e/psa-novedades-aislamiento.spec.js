@@ -34,3 +34,42 @@ test('desconectar elimina el contenido visible y la respuesta pendiente',async({
  await setup(page);await page.evaluate(()=>{APPINovedadesPSA.abrir();window.__owner='';document.dispatchEvent(new Event('appi-psa-desconectada'));window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[{nombre:'Cuenta A',mensajes:[{texto:'Ejemplo'}]}]})})});
  await page.waitForTimeout(100);await expect(page.locator('#psaNovedadesBody')).not.toContainText('Cuenta A');await expect(page.locator('#psaNovedadesWrap')).toBeHidden();
 });
+test('presenta galería sin duplicados y rechaza URLs ajenas a PSA',async({page})=>{
+ await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
+ await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[{nombre:'Difusión',mensajes:[{texto:'Novedad',adjunto:{tipo:'IMG',url:'https://assets.psa.com.ar/flyer.jpg'}}]}],flyers:[{tipo:'IMG',url:'https://assets.psa.com.ar/flyer.jpg'},{tipo:'PDF',url:'https://psaenaccion.psa.com.ar/media/aviso.pdf'},{tipo:'IMG',url:'https://example.com/flyer.jpg'},{tipo:'IMG',url:'javascript:alert(1)'}]})}));
+ await expect(page.getByText('Flyers para compartir')).toBeVisible();
+ await expect(page.locator('.psa-flyer')).toHaveCount(2);
+ await expect(page.locator('.psa-flyer img')).toHaveCount(1);
+ await expect(page.locator('.psa-flyer a')).toHaveCount(2);
+ expect(await page.locator('.psa-flyer a').allTextContents()).toEqual(['Abrir','Abrir']);
+ expect(await page.locator('.psa-flyer a').evaluateAll(a=>a.every(x=>x.href.startsWith('https://') && new URL(x.href).hostname.endsWith('.psa.com.ar')))).toBe(true);
+});
+test('si falla la descarga informa abrir en PSA sin fingir éxito',async({page})=>{
+ await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
+ await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[],flyers:[{tipo:'PDF',url:'https://psaenaccion.psa.com.ar/media/aviso.pdf'}]})}));
+ await expect(page.getByText('Flyers para compartir')).toBeVisible();
+ await page.locator('[data-psa-flyer]').click();
+ await page.evaluate(()=>window.__requests[1]({ok:false}));
+ await expect(page.locator('.psa-flyer-estado')).toContainText('No se pudo preparar el archivo');
+});
+test('respuesta de archivo no inicia descarga si cambió de cuenta',async({page})=>{
+ await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
+ await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[],flyers:[{tipo:'PDF',url:'https://psaenaccion.psa.com.ar/media/aviso.pdf'}]})}));
+ await page.locator('[data-psa-flyer]').click();
+ await page.evaluate(()=>{window.__owner='B';window.dispatchEvent(new Event('appi-auth-change'));window.__requests[1]({ok:true,url:'https://psaenaccion.psa.com.ar/media/aviso.pdf',blob:async()=>new Blob(['%PDF'],{type:'application/pdf'})})});
+ await expect(page.locator('#psaNovedadesBody')).toBeEmpty();
+});
+test('informa claramente cuando la función aún no está desplegada',async({page})=>{
+ await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
+ await page.evaluate(()=>window.__requests[0]({ok:false,status:404,json:async()=>({code:'NOT_FOUND'})}));
+ await expect(page.locator('#psaNovedadesBody')).toContainText('aún no está desplegada');
+});
+test('permite descargar un flyer válido de PSA cuando el navegador lo admite',async({page})=>{
+ await setup(page);await page.evaluate(()=>{Object.defineProperty(navigator,'share',{configurable:true,value:undefined});APPINovedadesPSA.abrir()});
+ await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[],flyers:[{tipo:'PDF',url:'https://psaenaccion.psa.com.ar/media/aviso.pdf'}]})}));
+ await page.locator('[data-psa-flyer]').click();
+ const descarga=page.waitForEvent('download');
+ await page.evaluate(()=>window.__requests[1]({ok:true,url:'https://psaenaccion.psa.com.ar/media/aviso.pdf',blob:async()=>new Blob(['%PDF-ejemplo'],{type:'application/pdf'})}));
+ expect((await descarga).suggestedFilename()).toBe('flyer-psa.pdf');
+ await expect(page.locator('.psa-flyer-estado')).toContainText('Se inició la descarga');
+});

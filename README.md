@@ -1,5 +1,12 @@
 # APPI
 
+## v944 · Flyers y controles de precios PSA
+
+- Galería de flyers en Novedades PSA con opción de abrir, guardar o compartir cuando el servidor permita descargar el archivo. No descarga automáticamente, no garantiza disponibilidad sin conexión ni evita posibles restricciones del servidor. Solo se aceptan URLs HTTPS de PSA.
+- La función PSA en Acción valida la sesión de APPI, cuenta activa y DIP del titular. El workflow intenta desplegarla y comprobar que exista; el despliegue anterior falló, por lo que debe comprobarse Actions. Ninguna prueba real de sesión o descarga de flyer fue posible desde aquí.
+- Se evita adjudicar precios de un componente a packs o ingresos; los precios LPM siguen como información adicional y aún no reemplazan el cálculo de todos los presupuestos. Los planes LPM muestran la tasa informada y no suponen una vigencia legal ajena. La actualización automática integral de financiación futura sigue pendiente.
+- Versión **v944 · Segura**, caché `appi-v944-flyers-psa`.
+
 ## v943 · Aislamiento de novedades por cuenta
 
 - Las novedades se limpian al cambiar cuenta o desconectar PSA y no se muestran respuestas tardías de otra cuenta. Se corrige el evento de autenticación que activa el descifrado de la conexión.

@@ -27,6 +27,7 @@ const cuotasVisibles = page => page.locator('#lpCuotas [data-cuotas]').evaluateA
 );
 
 async function abrirPresupuestoEn(page, fecha, pagoGuardado) {
+  await page.addInitScript(() => localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111113', JSON.stringify({center:'02',number:'9802014',password:'clave-de-prueba',remember:false})));
   await page.addInitScript(({ dia, pago }) => {
     window.__APPI_FECHA_PROMO__ = dia;
     if (pago) localStorage.setItem('appi_lista_pago_v1', JSON.stringify(pago));

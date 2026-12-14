@@ -146,7 +146,7 @@ window.openStock=function(){
 <script src="./whatsapp-app.js?v=618"></script>
 <script src="./auth-client.js?v=920"></script>
 <script src="./appi-psa-cuenta.js?v=943"></script>
-<script src="./appi-psa-novedades.js?v=943"></script>
+<script src="./appi-psa-novedades.js?v=944"></script>
 <script src="./prueba-banner.js?v=618"></script>
 <script src="./data-sync.js?v=938"></script>
 <script src="./js/membership-admin.js?v=618"></script>
@@ -164,13 +164,13 @@ window.openStock=function(){
 <script src="./mensajes-hielo.js?v=618"></script>
 <script src="./mensajes-usuarios.js?v=931"></script>
   <script src="./campus-preguntas.js?v=646"></script>
-  <script src="./campus-psa.js?v=943"></script>
+  <script src="./campus-psa.js?v=944"></script>
 <script src="./reactivacion.js?v=618"></script>
 
 <script src="./escalera-suenos.js?v=618"></script>
 <script src="./demo-guia.js?v=618"></script>
 <script src="./tablero-negocio.js?v=618"></script>
-<script src="./lista-precios.js?v=943"></script>
+<script src="./lista-precios.js?v=944"></script>
 <script src="./canillas-adaptadores.js?v=618"></script>
 <script src="./stock-personal.js?v=937"></script>
 
@@ -4786,7 +4786,7 @@ html body .lp-fab{
     <button class="ds-btn" data-ds="view-grabadora" onclick="openGrabadora()"><span>🎙️</span> Grabadora</button>
     <button class="ds-btn" data-ds="view-notas" onclick="showView('view-notas')"><span>📝</span> Notas Keep</button>
   </nav>
-  <div class="ds-foot">APPI · v943 · Segura</div>
+  <div class="ds-foot">APPI · v944 · Segura</div>
 </aside>
 <!-- Botón flotante para reabrir la barra (cuando está oculta) - oculto, reemplazado por nuevo -->
 <button class="ds-reopen" style="display:none !important" id="dsReopenBtn" onclick="toggleSidebar()" title="Abrir barra lateral" aria-label="Abrir barra lateral">☰</button>
@@ -5103,6 +5103,9 @@ body.dark #pageTabs button.active{color:#c5d6ff}
       </div>
     </div><div class="tools-list home-tools-grid" id="toolsList"></div>
 
+    <style>
+      .psa-flyers{margin-top:16px;border-top:1px solid rgba(112,112,128,.2);padding-top:12px}.psa-flyers h3{font-size:1rem;margin:0 0 4px}.psa-flyers p{font-size:.85rem;opacity:.8;margin:0 0 10px}.psa-flyers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.psa-flyer{overflow:hidden;border:1px solid rgba(112,112,128,.22);border-radius:14px;background:var(--card,#fff)}.psa-flyer img{display:block;width:100%;height:155px;object-fit:contain;background:#f4f5f7}.psa-flyer-pdf{height:155px;display:grid;place-items:center;font-weight:600}.psa-flyer-acciones{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px;flex-wrap:wrap}.psa-flyer-acciones a,.psa-flyer-acciones button{font:inherit;font-size:.8rem;color:inherit}.psa-flyer-acciones button{border:1px solid currentColor;border-radius:9px;background:transparent;padding:6px 8px;cursor:pointer}.psa-flyer-estado{margin-top:8px!important}
+    </style>
     <!-- Novedades y flyers oficiales de PSA en Acción. Sólo chats de difusión
          (type=BC); nunca conversaciones privadas. -->
     <div class="backup-collapsible" id="psaNovedadesWrap" hidden>
@@ -14654,8 +14657,8 @@ function cerrarToolsMenu(){
   // con archivos viejos en pantalla.
   if ('serviceWorker' in navigator) {
     (async () => {
-    const swVersion='943';
-    const CACHE_NAME='appi-v943-novedades-cuenta';
+    const swVersion='944';
+    const CACHE_NAME='appi-v944-flyers-psa';
       const _hv=document.getElementById('homeAppVer');
       if(_hv) _hv.textContent=' · '+swVersion;
       try{ document.querySelectorAll('.ds-foot').forEach(function(el){ el.textContent='APPI · v'+swVersion+' · Segura'; }); }catch(e){}

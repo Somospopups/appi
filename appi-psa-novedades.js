@@ -63,6 +63,7 @@
       headers: { 'Content-Type': 'application/json', apikey: c.anonKey, Authorization: 'Bearer ' + (token() || c.anonKey) },
       body: JSON.stringify({ center: psa.center, number: psa.number, password: psa.password, accion: 'novedades' })
     }).then(function (r) {
+      if (r.status === 404) return {ok:false, j:{error:'La función de PSA en Acción aún no está desplegada. Revisá la publicación en Supabase.'}};
       return r.json().then(function (j) { return { ok: r.ok, j: j }; });
     }).then(function (res) {
       terminar();
@@ -79,6 +80,56 @@
     });
   }
 
+
+  // El contenido recibido de un servicio externo no puede decidir qué URLs
+  // abrir o descargar: sólo HTTPS de PSA. Nunca se manda la clave a un flyer.
+  function urlOficial(raw) {
+    try { var u = new URL(String(raw || '')); return u.protocol === 'https:' && (u.hostname === 'psa.com.ar' || u.hostname.endsWith('.psa.com.ar')) ? u.href : ''; } catch (e) { return ''; }
+  }
+  function flyersUnicos(j) {
+    var encontrados = [].concat((j && j.flyers) || (j && j.flayers) || []);
+    ((j && j.chats) || []).forEach(function (c) { ((c && c.mensajes) || []).forEach(function (m) { if (m && m.adjunto) encontrados.push(m.adjunto); }); });
+    var vistos = Object.create(null), salida = [];
+    encontrados.forEach(function (a) {
+      var url = a && urlOficial(a.url), tipo = String(a && a.tipo || '').toUpperCase();
+      if (!url || (tipo !== 'IMG' && tipo !== 'PDF') || vistos[url]) return;
+      vistos[url] = true; salida.push({ url: url, tipo: tipo });
+    });
+    return salida.slice(0, 40);
+  }
+  function galeria(j) {
+    var flyers = flyersUnicos(j);
+    if (!flyers.length) return '<p class="psa-flyers-vacio">No se encontraron flyers disponibles en esta consulta.</p>';
+    return '<section class="psa-flyers"><h3>Flyers para compartir</h3><p>Material recibido de PSA en Acción. Consultá su vigencia antes de compartir.</p><div class="psa-flyers-grid">' + flyers.map(function (f, i) {
+      return '<article class="psa-flyer">' + (f.tipo === 'IMG' ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(f.url) + '" alt="Flyer PSA ' + (i+1) + '">' : '<div class="psa-flyer-pdf">Documento PDF</div>') +
+        '<div class="psa-flyer-acciones"><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">Abrir</a>' +
+        '<button type="button" data-psa-flyer="' + i + '">Guardar o compartir</button></div></article>';
+    }).join('') + '</div><p class="psa-flyer-estado" aria-live="polite"></p></section>';
+  }
+  async function guardarFlyer(f, owner, credencial, generacion) {
+    function vigente() { return generacion === GENERACION && mismaConexion(owner, credencial); }
+    var status = document.querySelector('.psa-flyer-estado');
+    function avisar(texto) { if (vigente() && status) status.textContent = texto; }
+    if (!f || !vigente()) return;
+    avisar('Preparando archivo…');
+    try {
+      var r = await fetch(f.url, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (!r.ok || !urlOficial(r.url || f.url)) throw Error('No se pudo descargar desde PSA.');
+      var blob = await r.blob();
+      if (!vigente()) return;
+      if (!blob.size || blob.size > 15000000 || (f.tipo === 'IMG' ? !/^image\/(png|jpeg|webp|gif)$/i.test(blob.type) : blob.type !== 'application/pdf')) throw Error('El archivo recibido no tiene el formato esperado.');
+      var ext = f.tipo === 'PDF' ? 'pdf' : ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[blob.type] || 'jpg');
+      var archivo = new File([blob], 'flyer-psa.' + ext, {type:blob.type});
+      if (navigator.share && navigator.canShare && navigator.canShare({files:[archivo]})) {
+        try { await navigator.share({files:[archivo], title:'Flyer PSA'}); avisar('Archivo listo para compartir.'); return; }
+        catch (e) { if (e && e.name === 'AbortError') { avisar('Se canceló la acción de compartir.'); return; } }
+      }
+      if (!vigente()) return;
+      var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href=u; a.download=archivo.name; a.click(); setTimeout(function(){URL.revokeObjectURL(u);},30000);
+      avisar('Se inició la descarga.');
+    } catch (e) { avisar('No se pudo preparar el archivo. Probá Abrir para verlo en PSA.'); }
+  }
+
   function htmlVacio(motivo) {
     if (motivo === 'sin-credencial') {
       return '<p style="margin:0 0 8px">Conectá tu cuenta de MI PSA una sola vez y APPI trae las novedades oficiales de PSA en Acción.</p>' +
@@ -89,8 +140,7 @@
 
   function htmlDatos(j) {
     var chats = (j && j.chats) || [];
-    var flyers = (j && j.flayers) || (j && j.flyers) || [];
-    if (!chats.length) return '<p style="margin:0">PSA no tiene novedades de difusión publicadas por ahora.</p>';
+    if (!chats.length) return '<p style="margin:0">PSA no tiene novedades de difusión publicadas por ahora.</p>' + galeria(j);
     var out = '';
     chats.forEach(function (c) {
       var ms = (c && c.mensajes) || [];
@@ -103,24 +153,17 @@
       conTexto.slice(0, 4).forEach(function (m) {
         out += '<p style="margin:4px 0 0">' + esc(m.texto) + (m.fecha ? ' <small style="color:#7a7a85">· ' + esc(String(m.fecha).slice(0, 10)) + '</small>' : '') + '</p>';
       });
-      adj.slice(0, 4).forEach(function (a) {
-        out += '<p style="margin:6px 0 0"><a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">📎 Ver flyer (' + esc(a.tipo) + ')</a></p>';
-      });
       out += '</div>';
     });
-    if (flyers.length) {
-      out += '<div style="margin:4px 0 0"><b>Flyers oficiales</b>' +
-        flyers.slice(0, 8).map(function (a) {
-          return '<p style="margin:4px 0 0"><a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">📎 ' + esc(a.tipo) + '</a></p>';
-        }).join('') + '</div>';
-    }
-    return out || '<p style="margin:0">Sin novedades nuevas.</p>';
+    return (out || '<p style="margin:0">Sin novedades nuevas.</p>') + galeria(j);
   }
 
   function pintar(motivo, datos) {
     var body = document.getElementById('psaNovedadesBody');
     if (!body) return;
     body.innerHTML = motivo ? htmlVacio(motivo) : htmlDatos(datos);
+    var lista = flyersUnicos(datos); var owner = propietario(); var credencial = creds(); var gen = GENERACION;
+    body.querySelectorAll('[data-psa-flyer]').forEach(function (el) { el.onclick = function () { guardarFlyer(lista[Number(el.getAttribute('data-psa-flyer'))], owner, credencial, gen); }; });
     var btn = body.querySelector('[data-psa-conectar]');
     if (btn) btn.onclick = function () { try { window.APPIOnboarding && window.APPIOnboarding.abrir && window.APPIOnboarding.abrir(); } catch (e) {} };
   }

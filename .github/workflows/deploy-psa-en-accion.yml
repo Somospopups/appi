@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'supabase/functions/psa-en-accion/**'
+      - 'tests/test_psa_en_accion.cjs'
       - '.github/workflows/deploy-psa-en-accion.yml'
   workflow_dispatch:
 
@@ -28,6 +29,9 @@ jobs:
       - name: Validar sintaxis de la función
         run: npx --yes esbuild@0.25.10 supabase/functions/psa-en-accion/index.ts --bundle --platform=neutral --format=esm --external:https://* --outfile=/tmp/psa-en-accion.js
 
+      - name: Probar aislamiento de cuentas
+        run: node --test tests/test_psa_en_accion.cjs
+
       - name: Verificar que sólo pide chats de difusión
         run: |
           grep -q "type=BC" supabase/functions/psa-en-accion/index.ts
@@ -42,3 +46,12 @@ jobs:
 
       - name: Publicar función psa-en-accion
         run: supabase functions deploy psa-en-accion --project-ref "$SUPABASE_PROJECT_ID"
+
+      - name: Comprobar que la función existe en Supabase
+        run: |
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X OPTIONS "https://${SUPABASE_PROJECT_ID}.supabase.co/functions/v1/psa-en-accion")
+          echo "Respuesta OPTIONS: $status"
+          if [ "$status" = 404 ] || [ "$status" = 000 ] || [ "$status" -ge 500 ]; then
+            echo "::error::La función sigue sin estar disponible; revisar despliegue de Supabase."
+            exit 1
+          fi
