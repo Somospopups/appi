@@ -24,8 +24,10 @@
     GENERACION++; CACHE = null; CARGANDO = null;
     var body = document.getElementById('psaNovedadesBody');
     var wrap = document.getElementById('psaNovedadesWrap');
-    if (body) { body.innerHTML = ''; body.hidden = true; }
-    if (wrap) wrap.hidden = !creds();
+    if (body) { body.innerHTML = ''; body.hidden = false; }
+    if (wrap) { wrap.classList.remove('open'); wrap.hidden = !creds(); }
+    var head = document.getElementById('psaNovedadesHead');
+    if (head) head.setAttribute('aria-expanded', 'false');
   }
 
   function esc(s) {
@@ -170,7 +172,11 @@
 
   function abrir() {
     var wrap = document.getElementById('psaNovedadesWrap');
-    if (wrap) wrap.hidden = false;
+    if (wrap) { wrap.hidden = false; wrap.classList.add('open'); }
+    var head = document.getElementById('psaNovedadesHead');
+    if (head) head.setAttribute('aria-expanded', 'true');
+    var body = document.getElementById('psaNovedadesBody');
+    if (body) body.hidden = false;
     pintar('Cargando novedades…', null);
     cargar(function (err, datos) { pintar(err, datos); });
   }
@@ -181,11 +187,15 @@
     if (!wrap || !head || wrap._bind) return;
     wrap._bind = true;
     head.onclick = function () {
-      var body = document.getElementById('psaNovedadesBody');
-      var abierto = body && !body.hidden;
-      if (abierto) { body.hidden = true; return; }
-      if (body) body.hidden = false;
-      abrir();
+      if (wrap.classList.contains('open')) {
+        wrap.classList.remove('open');
+        head.setAttribute('aria-expanded', 'false');
+      } else {
+        abrir();
+      }
+    };
+    head.onkeydown = function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); head.click(); }
     };
     // Se muestra sólo cuando hay credencial PSA conectada.
     if (creds()) wrap.hidden = false;

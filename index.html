@@ -146,7 +146,7 @@ window.openStock=function(){
 <script src="./whatsapp-app.js?v=618"></script>
 <script src="./auth-client.js?v=920"></script>
 <script src="./appi-psa-cuenta.js?v=943"></script>
-<script src="./appi-psa-novedades.js?v=944"></script>
+<script src="./appi-psa-novedades.js?v=945"></script>
 <script src="./prueba-banner.js?v=618"></script>
 <script src="./data-sync.js?v=938"></script>
 <script src="./js/membership-admin.js?v=618"></script>
@@ -164,13 +164,13 @@ window.openStock=function(){
 <script src="./mensajes-hielo.js?v=618"></script>
 <script src="./mensajes-usuarios.js?v=931"></script>
   <script src="./campus-preguntas.js?v=646"></script>
-  <script src="./campus-psa.js?v=944"></script>
+  <script src="./campus-psa.js?v=945"></script>
 <script src="./reactivacion.js?v=618"></script>
 
 <script src="./escalera-suenos.js?v=618"></script>
 <script src="./demo-guia.js?v=618"></script>
 <script src="./tablero-negocio.js?v=618"></script>
-<script src="./lista-precios.js?v=944"></script>
+<script src="./lista-precios.js?v=945"></script>
 <script src="./canillas-adaptadores.js?v=618"></script>
 <script src="./stock-personal.js?v=937"></script>
 
@@ -4786,7 +4786,7 @@ html body .lp-fab{
     <button class="ds-btn" data-ds="view-grabadora" onclick="openGrabadora()"><span>🎙️</span> Grabadora</button>
     <button class="ds-btn" data-ds="view-notas" onclick="showView('view-notas')"><span>📝</span> Notas Keep</button>
   </nav>
-  <div class="ds-foot">APPI · v944 · Segura</div>
+  <div class="ds-foot">APPI · v945 · Segura</div>
 </aside>
 <!-- Botón flotante para reabrir la barra (cuando está oculta) - oculto, reemplazado por nuevo -->
 <button class="ds-reopen" style="display:none !important" id="dsReopenBtn" onclick="toggleSidebar()" title="Abrir barra lateral" aria-label="Abrir barra lateral">☰</button>
@@ -5109,7 +5109,7 @@ body.dark #pageTabs button.active{color:#c5d6ff}
     <!-- Novedades y flyers oficiales de PSA en Acción. Sólo chats de difusión
          (type=BC); nunca conversaciones privadas. -->
     <div class="backup-collapsible" id="psaNovedadesWrap" hidden>
-      <div class="backup-head" id="psaNovedadesHead">
+      <div class="backup-head" id="psaNovedadesHead" role="button" tabindex="0" aria-expanded="false" aria-controls="psaNovedadesBody">
         <span class="b-icon">📣</span>
         <span class="b-title">Novedades PSA</span>
         <span class="b-arrow">⌄</span>
@@ -14657,8 +14657,8 @@ function cerrarToolsMenu(){
   // con archivos viejos en pantalla.
   if ('serviceWorker' in navigator) {
     (async () => {
-    const swVersion='944';
-    const CACHE_NAME='appi-v944-flyers-psa';
+    const swVersion='945';
+    const CACHE_NAME='appi-v945-novedades';
       const _hv=document.getElementById('homeAppVer');
       if(_hv) _hv.textContent=' · '+swVersion;
       try{ document.querySelectorAll('.ds-foot').forEach(function(el){ el.textContent='APPI · v'+swVersion+' · Segura'; }); }catch(e){}

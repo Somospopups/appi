@@ -1,5 +1,11 @@
 # APPI
 
+## v945 · Apertura de Novedades PSA
+
+- Se corrigió el botón para abrir y cerrar el panel real; se prueba con la pantalla de inicio y respuestas simuladas.
+- PSA en Acción sigue dependiendo de que su función esté desplegada y responda; no se probó con cuenta PSA real. La financiación futura y el uso integral de LPM en presupuestos siguen pendientes.
+- Versión **v945 · Segura**, caché `appi-v945-novedades`.
+
 ## v944 · Flyers y controles de precios PSA
 
 - Galería de flyers en Novedades PSA con opción de abrir, guardar o compartir cuando el servidor permita descargar el archivo. No descarga automáticamente, no garantiza disponibilidad sin conexión ni evita posibles restricciones del servidor. Solo se aceptan URLs HTTPS de PSA.

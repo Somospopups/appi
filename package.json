@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "944.0.0",
-  "cacheName": "appi-v944-flyers-psa",
+  "version": "945.0.0",
+  "cacheName": "appi-v945-novedades",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {
