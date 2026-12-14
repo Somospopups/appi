@@ -1,3 +1,9 @@
+## v960 · Cierre de sesión y vuelta al login
+
+Se unifica la salida de administrador y distribuidor, se guarda una copia local antes de sincronizar y se limita la espera de la red. Se cierra inmediatamente la autorización local y se recarga al login; se avisa si la sincronización no se confirmó. Si no se puede guardar la copia local no se cierra la sesión ni se promete que los datos están seguros.
+
+Caché: `appi-v960-cierre-seguro`.
+
 ## v959 · Administrador Pulse
 
 Diseño Pulse aplicado al panel real: paleta violeta empresarial, tarjetas y navegación adaptada a celular y computadora. Analíticas tiene su propia pestaña; las funciones de cuentas, solicitudes, ingresos y configuración conservan su lógica y datos reales.
@@ -40,7 +46,7 @@ Caché: `appi-v954-perfil-costos`.
 
 - Costos debajo de los botones, según categoría comercial y condición tributaria reconocidas del perfil conectado; si faltan datos no se adivinan costos.
 - La conexión y el mapeo requieren comprobarse con cuentas reales; hay productos sin costos y el PDF de costos puede no estar actualizado.
-- Versión **v959 · Segura**, caché `appi-v959-admin-pulse`.
+- Versión **v960 · Segura**, caché `appi-v960-cierre-seguro`.
 
 ## v952 · Lista y presupuesto más ordenados
 

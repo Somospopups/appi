@@ -144,14 +144,14 @@ window.openStock=function(){
 <script src="./appi-onboarding.js?v=942"></script>
 <script src="./telefono.js?v=639"></script>
 <script src="./whatsapp-app.js?v=618"></script>
-<script src="./auth-client.js?v=920"></script>
+<script src="./auth-client.js?v=960"></script>
 <script src="./appi-psa-cuenta.js?v=943"></script>
-<script src="./appi-psa-novedades.js?v=959"></script>
+<script src="./appi-psa-novedades.js?v=960"></script>
 <script src="./prueba-banner.js?v=618"></script>
-<script src="./data-sync.js?v=938"></script>
+<script src="./data-sync.js?v=960"></script>
 <script src="./js/membership-admin.js?v=618"></script>
-<script src="./admin-panel.js?v=959"></script>
-<script src="./appi-analiticas.js?v=959"></script>
+<script src="./admin-panel.js?v=960"></script>
+<script src="./appi-analiticas.js?v=960"></script>
 <script src="./js/compromiso-pago.js?v=618"></script>
 <link rel="stylesheet" href="./css/membership-admin.css?v=618">
 <link rel="stylesheet" href="./appi-tema.css?v=618">
@@ -165,13 +165,13 @@ window.openStock=function(){
 <script src="./mensajes-hielo.js?v=618"></script>
 <script src="./mensajes-usuarios.js?v=931"></script>
   <script src="./campus-preguntas.js?v=646"></script>
-  <script src="./campus-psa.js?v=959"></script>
+  <script src="./campus-psa.js?v=960"></script>
 <script src="./reactivacion.js?v=618"></script>
 
 <script src="./escalera-suenos.js?v=618"></script>
 <script src="./demo-guia.js?v=618"></script>
 <script src="./tablero-negocio.js?v=618"></script>
-<script src="./lista-precios.js?v=959"></script>
+<script src="./lista-precios.js?v=960"></script>
 <script src="./canillas-adaptadores.js?v=618"></script>
 <script src="./stock-personal.js?v=937"></script>
 
@@ -4787,7 +4787,7 @@ html body .lp-fab{
     <button class="ds-btn" data-ds="view-grabadora" onclick="openGrabadora()"><span>🎙️</span> Grabadora</button>
     <button class="ds-btn" data-ds="view-notas" onclick="showView('view-notas')"><span>📝</span> Notas Keep</button>
   </nav>
-  <div class="ds-foot">APPI · v959 · Segura</div>
+  <div class="ds-foot">APPI · v960 · Segura</div>
 </aside>
 <!-- Botón flotante para reabrir la barra (cuando está oculta) - oculto, reemplazado por nuevo -->
 <button class="ds-reopen" style="display:none !important" id="dsReopenBtn" onclick="toggleSidebar()" title="Abrir barra lateral" aria-label="Abrir barra lateral">☰</button>
@@ -13870,6 +13870,7 @@ function mostrarPantallaLoginDistribuidor(reason=''){
     else if(reason==='offline_expired')mostrarErrorLogin('Pasaron más de 7 días sin validar la cuenta. Conectate a internet para volver a ingresar.');
     else mostrarErrorLogin('');
   }
+  try{if(sessionStorage.getItem('appi_logout_copia_pendiente_v1')==='1'){mostrarErrorLogin('Al cerrar no se pudo confirmar la sincronización. Hay una copia local de los datos; volvé a ingresar a la misma cuenta con conexión para sincronizar.');sessionStorage.removeItem('appi_logout_copia_pendiente_v1')}}catch(e){}
   if(dip&&!dip.dataset.bound){
     dip.dataset.bound='1';
     dip.addEventListener('input',()=>{dip.value=window.APPIAuth.normalizeDip(dip.value);mostrarErrorLogin('')});
@@ -14050,11 +14051,39 @@ async function abrirDispositivosDesdeMenu(){
   if(window.APPIDeviceBridge&&window.APPIDeviceBridge.unlinkFromMenu){await window.APPIDeviceBridge.unlinkFromMenu();return}
   window.APPIDialog.alert('No pudimos abrir los teléfonos vinculados. Recargá APPI e intentá nuevamente.',{title:'Teléfonos vinculados',icon:'📲'});
 }
+// Cierre común para administrador y distribuidor. Antes de depender de la red
+// se guarda la copia del espacio activo; si no puede guardarse, no la borramos.
+async function realizarCierreSesionAPPI(opciones={}){
+  const sync=window.APPIDataSync, auth=window.APPIAuth;
+  let copia={guardado:false};
+  if(sync&&sync.guardarCopiaAntesDeSalir){
+    let timer;
+    try{copia=await Promise.race([sync.guardarCopiaAntesDeSalir(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('No se pudo guardar la copia local a tiempo. Intentá nuevamente.')),4000)})]);}
+    finally{clearTimeout(timer)}
+  }
+  let timer, resultado=null;
+  try{
+    resultado=await Promise.race([
+      sync&&sync.logoutAndLock ? sync.logoutAndLock({removeCache:!!opciones.removeCache}) : Promise.resolve(null),
+      new Promise(resolve=>{timer=setTimeout(()=>resolve({timeout:true}),5000)})
+    ]);
+  }catch(error){resultado={error:true}}
+  finally{clearTimeout(timer)}
+  const pendiente=!!(copia&&copia.guardado&&(!resultado||resultado.timeout||resultado.error||resultado.synced===false));
+  try{if(pendiente)sessionStorage.setItem('appi_logout_copia_pendiente_v1','1');else sessionStorage.removeItem('appi_logout_copia_pendiente_v1')}catch(e){}
+  try{if(window.APPIConexionPSA)window.APPIConexionPSA.remove()}catch(e){}
+  // Este borrado local es inmediato incluso si el servidor de autenticación
+  // quedó esperando. La recarga detiene el trabajo anterior y evita que una
+  // respuesta tardía se aplique a la cuenta que ingrese después.
+  if(auth&&auth.logout)auth.logout().catch(()=>{});
+  else if(auth&&auth.clear)auth.clear();
+  location.reload();
+}
 async function cerrarSesionSeguraAPPI(){
   try{cerrarToolsMenu()}catch(e){}
   if(!await window.APPIDialog.confirm('¿Cerrar sesión en este dispositivo? Las planillas quedan en la cuenta para cualquier teléfono.',{title:'Cerrar sesión',icon:'↪',okText:'Cerrar sesión'}))return;
-  try{await window.APPIDataSync.logoutAndLock({removeCache:false});location.reload()}
-  catch(error){showToast(error.message||'No se pudo cerrar la sesión',3600)}
+  try{await realizarCierreSesionAPPI({removeCache:false})}
+  catch(error){await window.APPIDialog.alert(error.message||'No se pudo guardar la copia local. Intentá nuevamente.',{title:'No se cerró la sesión',icon:'!'})}
 }
 function abrirCambioPasswordAPPI(){
   modal.open({
@@ -14493,7 +14522,7 @@ function abrirCuentaDesdeMenu(){
       };
     }
     if(password)password.onclick=abrirCambioPasswordAPPI;
-    if(logout)logout.onclick=async()=>{if(!await window.APPIDialog.confirm('¿Cerrar sesión en este dispositivo?',{title:'Cerrar sesión',icon:'↪',okText:'Cerrar sesión'}))return;logout.disabled=true;try{await window.APPIDataSync.logoutAndLock({removeCache:false});location.reload()}catch(error){showToast(error.message,3500);logout.disabled=false}};
+    if(logout)logout.onclick=async()=>{if(!await window.APPIDialog.confirm('¿Cerrar sesión en este dispositivo?',{title:'Cerrar sesión',icon:'↪',okText:'Cerrar sesión'}))return;logout.disabled=true;try{await realizarCierreSesionAPPI({removeCache:false})}catch(error){await window.APPIDialog.alert(error.message||'No se pudo guardar la copia local.',{title:'No se cerró la sesión',icon:'!'});logout.disabled=false}};
     // Cerrar y borrar oculto
   },80);
 }
@@ -14760,8 +14789,8 @@ function cerrarToolsMenu(){
   // con archivos viejos en pantalla.
   if ('serviceWorker' in navigator) {
     (async () => {
-    const swVersion='959';
-    const CACHE_NAME='appi-v959-admin-pulse';
+    const swVersion='960';
+    const CACHE_NAME='appi-v960-cierre-seguro';
       const _hv=document.getElementById('homeAppVer');
       if(_hv) _hv.textContent=' · '+swVersion;
       try{ document.querySelectorAll('.ds-foot').forEach(function(el){ el.textContent='APPI · v'+swVersion+' · Segura'; }); }catch(e){}

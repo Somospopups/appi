@@ -271,11 +271,13 @@ async function authorize(){
   }
 }
 async function logout(){
-  const saved=load();
-  if(saved&&saved.session&&saved.session.access_token&&isConfigured()){
-    try{await request('/auth/v1/logout',{method:'POST'},saved.session.access_token)}catch(e){}
-  }
+  const saved=load(),token=saved&&saved.session&&saved.session.access_token;
+  // Desautorizar localmente sin depender de la red. La revocación remota usa
+  // el token capturado y nunca vuelve a borrar una sesión nueva.
   clear();
+  if(token&&isConfigured()){
+    try{await request('/auth/v1/logout',{method:'POST'},token)}catch(e){}
+  }
 }
 function accessToken(){const value=load();return value&&value.session&&value.session.access_token||''}
 function userId(){const value=load(),payload=jwtPayload(value&&value.session&&value.session.access_token);return payload&&payload.sub||''}

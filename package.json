@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "959.0.0",
-  "cacheName": "appi-v959-admin-pulse",
+  "version": "960.0.0",
+  "cacheName": "appi-v960-cierre-seguro",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {

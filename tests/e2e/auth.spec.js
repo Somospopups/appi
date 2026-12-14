@@ -418,3 +418,37 @@ test('MI PSA no pasa de un distribuidor a otro al salir y volver en el mismo cel
  const a=await page.evaluate(()=>({cred:psaGetCreds(),otra:localStorage.getItem('appi_psa_privado_v2_22222222-2222-4222-8222-222222222222')}));
  expect(a).toEqual({cred:null,otra:null});
 });
+
+test('admin vuelve al formulario funcional tras cerrar sesión',async({page})=>{
+ await mockSupabase(page);await page.goto('/index.html',{waitUntil:'networkidle'});
+ await page.locator('#btnAdminLoginOpen').click();await page.locator('#adminLoginPassword').fill('Clave1234');await page.locator('#btnAdminLoginSubmit').click();
+ await expect(page.locator('#view-admin')).toHaveClass(/active/);
+ await page.locator('#btnAdminPanelLogout').click();await page.locator('#appiDialogOk').click();
+ await expect(page.locator('#distributorInput')).toBeVisible({timeout:15000});
+ await login(page,'02-9802014');
+});
+
+test('cierre con red colgada conserva copia y no mezcla la siguiente cuenta',async({page})=>{
+ await mockSupabase(page);await page.goto('/index.html',{waitUntil:'networkidle'});await login(page,'02-9802014');
+ await page.evaluate(()=>localStorage.setItem('appi_stock_v1_prueba','dato privado A'));
+ await page.route('https://mock.supabase.co/rest/v1/appi_datos**',async route=>{await new Promise(r=>setTimeout(r,12000));await route.abort().catch(()=>{})});
+ await page.evaluate(()=>realizarCierreSesionAPPI({removeCache:false}));
+ await expect(page.locator('#distributorInput')).toBeVisible({timeout:15000});
+ await expect(page.locator('#distributorLoginPanel')).toContainText('copia local');
+ await page.unroute('https://mock.supabase.co/rest/v1/appi_datos**');
+ await login(page,'03-1234567');
+ expect(await page.evaluate(()=>localStorage.getItem('appi_stock_v1_prueba'))).toBeNull();
+});
+
+test('admin sin conexión vuelve al login y conserva copia de su espacio',async({page})=>{
+ const mock=await mockSupabase(page);await page.goto('/index.html',{waitUntil:'networkidle'});
+ await page.locator('#btnAdminLoginOpen').click();await page.locator('#adminLoginPassword').fill('Clave1234');await page.locator('#btnAdminLoginSubmit').click();
+ await expect(page.locator('#view-admin')).toHaveClass(/active/);
+ await page.evaluate(()=>localStorage.setItem('appi_stock_v1_prueba','copia admin'));
+ mock.setOffline(true);
+ await page.locator('#btnAdminPanelLogout').click();await page.locator('#appiDialogOk').click();
+ await expect(page.locator('#distributorInput')).toBeVisible({timeout:15000});
+ await expect(page.locator('#distributorLoginPanel')).toContainText('copia local');
+ const cached=await page.evaluate(()=>new Promise((resolve,reject)=>{const r=indexedDB.open('appi-account-cache-v1');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const q=r.result.transaction('snapshots').objectStore('snapshots').get('33333333-3333-4333-8333-333333333333:titular');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)}}));
+ expect(cached.values.appi_stock_v1_prueba).toBe('copia admin');
+});

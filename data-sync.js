@@ -477,11 +477,17 @@ async function syncNow(force=false){
   })();
   return state.syncPromise;
 }
+async function guardarCopiaAntesDeSalir(){
+  if(!state.ready||!state.userId||!state.workspaceId)return {guardado:false};
+  await cachePut(cacheRecord());
+  return {guardado:true};
+}
 async function logoutAndLock({removeCache=false}={}){
   // Cerrar sesión también desconecta MI PSA de este dispositivo.
   try{if(window.APPIConexionPSA)window.APPIConexionPSA.remove()}catch(e){}
   let synced=true;
-  try{await syncNow(true)}catch(error){synced=false;await cachePut(cacheRecord()).catch(()=>{});if(removeCache)throw new Error('No se pudo sincronizar. Conectate antes de borrar la copia de este dispositivo.')}
+  try{const resultado=await syncNow(true);if(resultado===false&&state.ready)synced=false}catch(error){synced=false;await cachePut(cacheRecord()).catch(()=>{});if(removeCache)throw new Error('No se pudo sincronizar. Conectate antes de borrar la copia de este dispositivo.')}
+  if(removeCache&&!synced)throw new Error('No se pudo sincronizar. La copia local se conserva.');
   const userId=state.userId,workspaceId=state.workspaceId,audio=localStorage.getItem(AUDIO_META_KEY);
   if(removeCache&&typeof window.clearGrabadoraAudios==='function')await window.clearGrabadoraAudios();
   if(workspaceId&&audio!=null)nativeSet.call(localStorage,audioMetaKey(workspaceId),audio);
@@ -501,5 +507,5 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',()=>{if(state.ready)syncNow(false).catch(()=>{})});
 setInterval(()=>{if(state.ready&&navigator.onLine&&(state.dirty.size||state.deleted.size||state.dropCloudKeys.size))syncNow(false).catch(()=>{})},30000);
 
-window.APPIDataSync={isDataKey,isSharedKey,isAccionesKey,isProgresoKey,cloudDataKey,localDataKey,mergeAccionesValue,mergeProgresoValue,collect,resumeLocal,start,syncNow,logoutAndLock,status,cacheDelete};
+window.APPIDataSync={isDataKey,isSharedKey,isAccionesKey,isProgresoKey,cloudDataKey,localDataKey,mergeAccionesValue,mergeProgresoValue,collect,resumeLocal,start,syncNow,guardarCopiaAntesDeSalir,logoutAndLock,status,cacheDelete};
 })();
