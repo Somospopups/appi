@@ -51,4 +51,4 @@ jobs:
           version: latest
 
       - name: Publicar función consulta-serial
-        run: supabase functions deploy consulta-serial --project-ref "$SUPABASE_PROJECT_ID"
+        run: supabase functions deploy consulta-serial --project-ref "$SUPABASE_PROJECT_ID" --yes

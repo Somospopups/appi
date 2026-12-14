@@ -3483,6 +3483,11 @@
     var cfg=supabaseCfg(), api=window.APPIConexionPSA;
     var ownerInicial=api && api.owner && api.owner(), generacion=PERFIL_GENERACION;
     if (!cfg || !ownerInicial || !api) { PERFIL_ESTADO='conexion'; actualizarPerfilVista(); return; }
+    // Evitar una espera indefinida si PSA o la red no responden. La respuesta
+    // tardía se descarta, igual que al cambiar de cuenta.
+    setTimeout(function(){
+      if (PERFIL_GENERACION === generacion && PERFIL_ESTADO === 'consultando') { PERFIL_GENERACION++; PERFIL_ESTADO='error'; actualizarPerfilVista(); }
+    }, 30000);
     // La contraseña puede seguir descifrándose cuando se abre la Lista.
     // Esperar la misma conexión guardada, sin pedir otra vez los datos.
     Promise.resolve().then(function(){ return api.ready ? api.ready() : null; }).then(function(){

@@ -1,3 +1,9 @@
+## v955 · Publicación de la lectura de perfil PSA
+
+Se corrige el despliegue automático de `consulta-serial` para que GitHub Actions confirme la publicación sin interacción (`--yes`). La consulta de costos deja de esperar indefinidamente si no recibe respuesta. La función sigue dependiendo de que el despliegue termine correctamente y de la respuesta real de PSA.
+
+Caché: `appi-v955-despliegue-perfil`.
+
 ## v954 · Lectura de costos del distribuidor
 
 Se espera el descifrado de la conexión MI PSA antes de consultar el perfil y se corrige la lectura de categoría comercial y tributaria desde el HTML de Mi Negocio. Si PSA no informa ambos valores no se asume una columna. El indicador distingue consulta, conexión y datos incompletos; se conserva el aislamiento por cuenta. El resultado depende del formato de PSA y del despliegue de la función `consulta-serial`.
@@ -10,7 +16,7 @@ Caché: `appi-v954-perfil-costos`.
 
 - Costos debajo de los botones, según categoría comercial y condición tributaria reconocidas del perfil conectado; si faltan datos no se adivinan costos.
 - La conexión y el mapeo requieren comprobarse con cuentas reales; hay productos sin costos y el PDF de costos puede no estar actualizado.
-- Versión **v954 · Segura**, caché `appi-v954-perfil-costos`.
+- Versión **v955 · Segura**, caché `appi-v955-despliegue-perfil`.
 
 ## v952 · Lista y presupuesto más ordenados
 

@@ -85,3 +85,18 @@ test('espera el descifrado de MI PSA antes de pedir el perfil',async({page})=>{
  await page.evaluate(()=>window.__activar());await expect(page.locator('#lpPerfilCosto')).toContainText('DISTRIBUIDOR JUNIOR');
  await page.fill('#lpSearch','611010510');await expect(page.locator('#lpList .lp-costo-inline').last()).toContainText('$612.260');
 });
+test('si PSA no responde, termina la espera y descarta la respuesta tardía',async({page})=>{
+ await abrir(page,null);
+ await page.clock.install();
+ await page.evaluate(()=>{
+  let previo=window.fetch;window.__resolverTarde=null;
+  window.fetch=(url,opts)=>String(url).includes('/functions/v1/consulta-serial') && opts && JSON.parse(opts.body||'{}').action==='perfil' ? new Promise(resolve=>window.__resolverTarde=resolve) : previo(url,opts);
+  document.dispatchEvent(new Event('appi-psa-conectada'));
+ });
+ await expect.poll(()=>page.evaluate(()=>typeof window.__resolverTarde)).toBe('function');
+ await expect(page.locator('#lpPerfilCosto')).toContainText('Consultando');
+ await page.clock.fastForward(30001);
+ await expect(page.locator('#lpPerfilCosto')).toContainText('No se pudo consultar MI PSA');
+ await page.evaluate(()=>window.__resolverTarde({ok:true,json:async()=>({ok:true,perfil:{categoria:'DISTRIBUIDOR JUNIOR',tributaria:'MONOTRIBUTO'}})}));
+ await expect(page.locator('#lpList .lp-costo-inline').last()).toContainText('Costo no disponible');
+});
