@@ -1,5 +1,11 @@
 # APPI
 
+## v946 · Despliegue automático de PSA en Acción
+
+- El flujo de publicación confirma el despliegue no interactivo, usa `--remote` y comprueba que OPTIONS devuelva HTTP 200.
+- El despliegue y la lectura con una cuenta PSA real deben verificarse tras publicar; la automatización futura de financiación y los precios LPM en presupuestos siguen pendientes.
+- Versión **v946 · Segura**, caché `appi-v946-despliegue-psa`.
+
 ## v945 · Apertura de Novedades PSA
 
 - Se corrigió el botón para abrir y cerrar el panel real; se prueba con la pantalla de inicio y respuestas simuladas.
