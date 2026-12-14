@@ -1,5 +1,5 @@
 {
-  "actualizado": "23-Nov-2026",
+  "actualizado": "13-Dic-2026",
   "fuente": "https://tienda.psa.com.ar/",
   "precios": {
     "mini": 427000,
@@ -34,5 +34,65 @@
     "poli2": "PSA POLI 2 BIANCO",
     "soda": "PSA SODA BURBY BIANCO",
     "iontrix": "PSA IONTRIX 3"
+  },
+  "lpm": {
+    "actualizado": "13-Dic-2026",
+    "fuente": "https://lpm.psa.com.ar/",
+    "catalogo": "AR-IPSA-PSA-ARS-20260909",
+    "vigencia": {
+      "from": "2026-09-09T00:00:00-03:00",
+      "to": "2027-03-31T23:59:59-03:00"
+    },
+    "lista": {
+      "mini": 289190,
+      "vero": 326700,
+      "senior": 502150,
+      "senior4": 612260,
+      "s1000": 778030,
+      "senik": 912340,
+      "quantum2": 929280,
+      "c3": 150040,
+      "rinnova": 215380,
+      "rinnova-poli": 215380,
+      "portatil": 86212.5,
+      "stopper": 187550,
+      "poli2": 211750,
+      "soda": 314600,
+      "iontrix": null
+    },
+    "canje": {
+      "mini": 260271,
+      "vero": 294030,
+      "senior": 451935,
+      "senior4": 551034,
+      "s1000": 700227,
+      "senik": 821106,
+      "quantum2": 836352,
+      "c3": 135036,
+      "rinnova": 193842,
+      "rinnova-poli": 193842,
+      "portatil": 86212.5,
+      "stopper": 187550,
+      "poli2": 211750,
+      "soda": 283140,
+      "iontrix": null
+    },
+    "control": {
+      "mini": "2026-08-28T14:45:59-03:00",
+      "vero": "2026-08-28T14:45:59-03:00",
+      "senior": "2026-08-28T14:45:59-03:00",
+      "senior4": "2026-08-28T14:45:59-03:00",
+      "s1000": "2026-08-28T14:46:00-03:00",
+      "senik": "2026-08-28T14:45:59-03:00",
+      "quantum2": "2026-08-28T14:45:59-03:00",
+      "c3": "2026-08-28T14:45:59-03:00",
+      "rinnova": "2026-09-04T16:55:39-03:00",
+      "rinnova-poli": "2026-09-04T16:55:39-03:00",
+      "portatil": "2026-08-28T14:45:59-03:00",
+      "stopper": "2026-08-28T14:45:59-03:00",
+      "poli2": "2026-08-28T14:46:05-03:00",
+      "soda": "2026-08-28T14:46:08-03:00",
+      "iontrix": null
+    }
   }
 }

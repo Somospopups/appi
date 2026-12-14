@@ -157,12 +157,12 @@
     var c = psaDefaults();
     return shell('Paso 2 de 3', 2,
       '<i class="aob-icon">🔗</i><h2>Ahora, conectemos tu cuenta de MI PSA</h2>' +
-      '<p class="aob-lead">Necesitás los mismos datos que usás para entrar a MI PSA. Esta configuración se realiza una sola vez.</p>' +
-      '<div class="aob-note"><i>✓</i><span>APPI podrá consultar tu equipo, tus garantías, tus usuarios y tus cierres. <b>APPI no modifica ninguna información de MI PSA.</b></span></div>' +
+      '<p class="aob-lead">Necesitás los mismos datos que usás para entrar a MI PSA. Esta configuración se realiza una sola vez y conecta los tres servicios de PSA que APPI usa.</p>' +
+      '<div class="aob-note"><i>✓</i><span><b>Una sola conexión para:</b> MI PSA (tu equipo, garantías y cierres), <b>PSA en Acción</b> (novedades y flyers oficiales) y la <b>Lista de Precios</b>, que APPI lee sola sin necesidad de credenciales. <b>APPI no modifica ninguna información de MI PSA.</b></span></div>' +
       '<div class="aob-form"><div class="aob-field"><label for="aobCenter">Centro o sucursal</label><input id="aobCenter" inputmode="numeric" value="' + esc(c.center) + '" placeholder="02"></div>' +
       '<div class="aob-field"><label for="aobNumber">Número de distribuidor</label><input id="aobNumber" inputmode="numeric" value="' + esc(c.number) + '" placeholder="98020174"></div>' +
-      '<div class="aob-field"><label for="aobPassword">Clave de MI PSA</label><span class="aob-pass"><input id="aobPassword" type="password" value="' + esc(c.password) + '" placeholder="Tu clave"><button type="button" class="aob-eye" data-aob="eye" aria-label="Mostrar u ocultar la clave">◉</button></span></div></div>' +
-      '<div class="aob-privacy">🔒 Tu clave queda guardada solamente en este dispositivo. Nadie de APPI puede verla.</div><div class="aob-status" id="aobStatus"></div>' +
+      '<div class="aob-field"><label for="aobPassword">Clave de MI PSA</label><span class="aob-pass"><input id="aobPassword" type="password" value="' + esc(c.password) + '" placeholder="Tu clave"><button type="button" class="aob-eye" data-aob="eye" aria-label="Mostrar u ocultar la clave">◉</button></span></span></div></div>' +
+      '<div class="aob-privacy">🔒 Guardada cifrada y solamente en este dispositivo, ligada a tu cuenta APPI. Al cerrar sesión se borra. Nadie de APPI puede verla.</div><div class="aob-status" id="aobStatus"></div>' +
       '<div class="aob-actions"><button type="button" class="aob-secondary" data-aob="device">Atrás</button><button type="button" class="aob-primary" data-aob="save-psa">Guardar y continuar</button></div>' +
       '<button type="button" class="aob-secondary" data-aob="psa-later">Continuar sin conectar por ahora</button>');
   }
@@ -191,7 +191,8 @@
       '<p class="aob-lead">Terminamos la preparación. Podés ver qué quedó listo y qué elegiste dejar para otro momento.</p>' +
       '<div class="aob-checks">' +
       check('⌂', state.shortcut ? 'Acceso directo creado' : 'Acceso directo pendiente', state.shortcut ? 'APPI está disponible desde la pantalla del teléfono.' : 'Podés crear el ícono más adelante.', state.shortcut) +
-      check('🔗', state.psa ? 'MI PSA conectada' : 'MI PSA pendiente', state.psa ? 'APPI podrá mantener tu información actualizada.' : 'Podés conectarla más adelante.', state.psa) +
+      check('🔗', state.psa ? 'MI PSA conectada' : 'MI PSA pendiente', state.psa ? 'Una conexión para MI PSA, las novedades de PSA en Acción y tu equipo.' : 'Podés conectarla más adelante.', state.psa) +
+      check('📋', 'Lista de Precios PSA', 'APPI lee la lista oficial, el canje y los medios de pago sin credenciales.', true) +
       check('🔔', state.notifications ? 'Avisos activados' : 'Avisos pendientes', state.notifications ? 'Recibirás los avisos que elegiste.' : 'Podés activarlos cuando quieras.', state.notifications) +
       check('✍', 'Tu nombre en los mensajes', 'Los mensajes podrán firmarse como ' + esc(name) + '.', true) + '</div>' +
       '<button type="button" class="aob-primary" data-aob="finish">Entrar a APPI</button>' +

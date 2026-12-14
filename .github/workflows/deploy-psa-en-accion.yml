@@ -1,0 +1,44 @@
+name: Publicar novedades PSA en Acción
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/psa-en-accion/**'
+      - '.github/workflows/deploy-psa-en-accion.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-psa-en-accion-main
+  cancel-in-progress: true
+
+jobs:
+  validar-y-publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: tqwnjfnaywjmyfplvatm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar sintaxis de la función
+        run: npx --yes esbuild@0.25.10 supabase/functions/psa-en-accion/index.ts --bundle --platform=neutral --format=esm --external:https://* --outfile=/tmp/psa-en-accion.js
+
+      - name: Verificar que sólo pide chats de difusión
+        run: |
+          grep -q "type=BC" supabase/functions/psa-en-accion/index.ts
+          ! grep -Ei "type=(DM|P|G)|start_conversation|send_message" supabase/functions/psa-en-accion/index.ts
+
+      - name: Verificar credencial de despliegue
+        run: test -n "$SUPABASE_ACCESS_TOKEN" || (echo "Falta SUPABASE_ACCESS_TOKEN" && exit 1)
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Publicar función psa-en-accion
+        run: supabase functions deploy psa-en-accion --project-ref "$SUPABASE_PROJECT_ID"

@@ -17,6 +17,7 @@ OUT_CAT = ROOT / "psa-catalogo.json"
 OUT_PRE = ROOT / "psa-precios.json"
 OUT_PLAN = ROOT / "psa-planes.json"
 OUT_BEN = ROOT / "psa-beneficios.json"
+OUT_MEDIO = ROOT / "psa-medios-pago.json"
 PLANES_VERIFICADOS = ROOT / "scripts" / "planes-psa-verificados.json"
 IMG_DIR = ROOT / "catalogo-img"
 # CDN público de PSA: las fotos del Portal PCD de compras (PNG 200x200),
@@ -893,6 +894,97 @@ def leer_prev(path):
         return {}
 
 
+def módulo_lpm():
+    """Importa el cliente de la Lista de Precios sin romper si no está."""
+    try:
+        import psa_lpm  # noqa: F401
+        return psa_lpm
+    except Exception as e:  # pragma: no cover
+        print(f"LPM no disponible: {e}")
+        return None
+
+
+def aplicar_lpm(productos, fecha):
+    """Enriquece el catálogo con la Lista de Precios PSA (lpm.psa.com.ar).
+
+    LPM es la fuente del distribuidor: trae lista, precio de canje, promoción,
+    control y vigencia por código de producto. Si no hay juego de claves, o la
+    API falla, NO se escribe ningún bloque: se conserva la fuente anterior y el
+    script sigue. Nunca se inventa un precio ni se pisa uno verificado.
+    Devuelve el meta del bloque o None.
+    """
+    lpm = módulo_lpm()
+    if lpm is None:
+        return None
+    if not lpm.disponible():
+        print("LPM: sin juego de claves (env o tests/.credenciales-lpm.local.json) — se omite el bloque")
+        return None
+    try:
+        filas = lpm.precios()
+        idx = lpm.indexar_por_producto(filas)
+        cats = lpm.catalogos()
+    except Exception as e:
+        print(f"LPM: no se pudo leer {e} — se conserva la fuente anterior")
+        return None
+    cat_ar = next((c for c in cats if str(c.get("code") or "").startswith("AR-")), None)
+    if not cat_ar:
+        print("LPM: sin catálogo vigente para Argentina — se omite el bloque")
+        return None
+    hasta = str((cat_ar.get("vigency") or {}).get("to") or "")[:10]
+    if hasta and hasta < datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).strftime("%Y-%m-%d"):
+        raise SystemExit(f"Lista de Precios vencida (catálogo {cat_ar.get('code')} hasta {hasta}): no se publica.")
+    cubiertos = 0
+    for p in productos:
+        cods = [str(p.get("sku") or "")] + [str(c) for c in (p.get("items_skus") or [])]
+        hit = next((idx[c] for c in cods if c in idx), None)
+        if hit:
+            p["lpm"] = hit
+            cubiertos += 1
+        else:
+            p.pop("lpm", None)
+    meta = {
+        "actualizado": fecha,
+        "fuente": "https://lpm.psa.com.ar/",
+        "catalogo": cat_ar.get("code"),
+        "vigencia": cat_ar.get("vigency"),
+        "productos": cubiertos,
+        "total": len(filas),
+        "audiencia": "D",
+    }
+    print(f"LPM: {cubiertos}/{len(productos)} productos con lista, canje y control")
+    return meta
+
+
+def escribir_medios_lpm(fecha):
+    """Medios de pago y planes de cuotas de LPM en psa-medios-pago.json.
+
+    LPM informa entidad, marca, cuotas y tasa, pero NO informa vigencia: por eso
+    el archivo lo dice explícito y la vigencia de APPI sigue saliendo del legal
+    auditado de psa-planes.json (FINANCIACION_TARJETAS_APPI.md).
+    """
+    lpm = módulo_lpm()
+    if lpm is None or not lpm.disponible():
+        return None
+    try:
+        bancos = lpm.resumen_financiacion()
+    except Exception as e:
+        print(f"LPM: sin medios de pago ({e})")
+        return None
+    if not bancos:
+        print("LPM: la API no devolvió medios de pago — no se escribe el archivo")
+        return None
+    data = {
+        "actualizado": fecha,
+        "fuente": "https://lpm.psa.com.ar/",
+        "nota": "Planes de cuotas y tasa según la Lista de Precios PSA. Este origen no publica fechas de vigencia: la vigencia aplicable es la del legal auditado de psa-planes.json.",
+        "vigencia_fuente": "psa-planes.json",
+        "bancos": bancos,
+    }
+    OUT_MEDIO.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"LPM: {len(bancos)} medios de pago · {sum(len(b.get('planes') or []) for b in bancos)} planes")
+    return data
+
+
 def main():
     if os.environ.get("APPI_SOLO_PLANES") == "1":
         planes = extraer_planes()
@@ -964,14 +1056,28 @@ def main():
         raise SystemExit("Videos inconsistentes en el catálogo:\n" + "\n".join(errores_video))
 
     fecha = fecha_ar()
+    lpm_meta = aplicar_lpm(productos, fecha)
+    escribir_medios_lpm(fecha)
+    cat_out = {"actualizado": fecha, "fuente": "https://tienda.psa.com.ar/", "productos": productos}
+    if lpm_meta:
+        cat_out["lpm"] = lpm_meta
     OUT_CAT.write_text(
-        json.dumps({"actualizado": fecha, "fuente": "https://tienda.psa.com.ar/", "productos": productos}, ensure_ascii=False, indent=2)
-        + "\n",
+        json.dumps(cat_out, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    pre_out = {"actualizado": fecha, "fuente": "https://tienda.psa.com.ar/", "precios": precios, "nombres": nombres}
+    if lpm_meta:
+        pre_out["lpm"] = {
+            "actualizado": lpm_meta["actualizado"],
+            "fuente": lpm_meta["fuente"],
+            "catalogo": lpm_meta["catalogo"],
+            "vigencia": lpm_meta["vigencia"],
+            "lista": {pid: (by_sku.get(SKUS[pid], {}).get("lpm") or {}).get("lista") for pid in SKUS if by_sku.get(SKUS[pid])},
+            "canje": {pid: (by_sku.get(SKUS[pid], {}).get("lpm") or {}).get("canje") for pid in SKUS if by_sku.get(SKUS[pid])},
+            "control": {pid: (by_sku.get(SKUS[pid], {}).get("lpm") or {}).get("control") for pid in SKUS if by_sku.get(SKUS[pid])},
+        }
     OUT_PRE.write_text(
-        json.dumps({"actualizado": fecha, "fuente": "https://tienda.psa.com.ar/", "precios": precios, "nombres": nombres}, ensure_ascii=False, indent=2)
-        + "\n",
+        json.dumps(pre_out, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     OUT_BEN.write_text(json.dumps(CYBER_2026, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

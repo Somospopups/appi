@@ -40,9 +40,15 @@ def main():
     m = cargar_updater()
     fallas = []
 
-    # 1. Parseo de fechas DD-Mes-YYYY.
-    if m.dias_desde_fecha("17-Nov-2026") != 1:
-        fallas.append("dias_desde_fecha(17-Nov-2026) != 1")
+    # 1. Parseo de fechas DD-Mes-YYYY. La fecha se construye relativa al día
+    # y con el mes en español: una fecha fija dejó de funcionar al pasar la
+    # que esperaba, y el mes en inglés no lo parsea _parse_fecha_ar.
+    from datetime import datetime, timedelta
+    MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+    ayer_d = datetime.now() - timedelta(days=1)
+    ayer = f"{ayer_d.day:02d}-{MESES[ayer_d.month - 1]}-{ayer_d.year}"
+    if m.dias_desde_fecha(ayer) != 1:
+        fallas.append(f"dias_desde_fecha({ayer}) != 1")
     if m.dias_desde_fecha("23-Sep-2026") is None:
         fallas.append("dias_desde_fecha no parsea 23-Sep-2026")
     if m.dias_desde_fecha("nada") is not None:

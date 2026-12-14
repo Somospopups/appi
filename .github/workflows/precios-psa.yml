@@ -21,6 +21,14 @@ jobs:
   actualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Lista de Precios PSA (lpm.psa.com.ar): firma de cliente de la app
+      # oficial. Son claves de la app de PSA, no credenciales del distribuidor.
+      # Se configuran como secretos del repositorio; si faltan, el script
+      # publica sin el bloque LPM y lo dice en el log (no inventa precios).
+      LPM_CLIENT_ID: ${{ secrets.LPM_CLIENT_ID }}
+      LPM_PUBLIC_KEY: ${{ secrets.LPM_PUBLIC_KEY }}
+      LPM_PRIVATE_KEY: ${{ secrets.LPM_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v4
 

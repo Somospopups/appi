@@ -1,0 +1,1551 @@
+{
+  "actualizado": "13-Dic-2026",
+  "fuente": "https://lpm.psa.com.ar/",
+  "nota": "Planes de cuotas y tasa según la Lista de Precios PSA. Este origen no publica fechas de vigencia: la vigencia aplicable es la del legal auditado de psa-planes.json.",
+  "vigencia_fuente": "psa-planes.json",
+  "bancos": [
+    {
+      "codigo": "maestro",
+      "nombre": "Maestro",
+      "tipo": "debit_card",
+      "marca": "maestro",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "debcabal",
+      "nombre": "Cabal Débito",
+      "tipo": "debit_card",
+      "marca": "debcabal",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "debmaster",
+      "nombre": "Mastercard Débito",
+      "tipo": "debit_card",
+      "marca": "debmaster",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "debvisa",
+      "nombre": "Visa Débito",
+      "tipo": "debit_card",
+      "marca": "debvisa",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "visa",
+      "nombre": "Visa Cuota Simple",
+      "tipo": "credit_card",
+      "marca": "visa",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 15,
+          "nombre": "15 cuotas sin interes",
+          "codigo": "quince_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 18,
+          "nombre": "18 cuotas sin interes",
+          "codigo": "18_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "naranja",
+      "nombre": "Naranja",
+      "tipo": "credit_card",
+      "marca": "naranja",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 1,
+          "nombre": "11 cuotas sin interes",
+          "codigo": "once_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "master",
+      "nombre": "Mastercard Cuota Simple",
+      "tipo": "credit_card",
+      "marca": "master",
+      "planes": [
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 15,
+          "nombre": "15 cuotas sin interes",
+          "codigo": "quince_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 18,
+          "nombre": "18 cuotas sin interes",
+          "codigo": "18_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "visa_galicia",
+      "nombre": "Visa Banco Galicia",
+      "tipo": "credit_card",
+      "marca": "visa",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "visa_bbva",
+      "nombre": "Visa BBVA",
+      "tipo": "credit_card",
+      "marca": "visa",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "visa_hipotecario",
+      "nombre": "Visa Banco Hipotecario",
+      "tipo": "credit_card",
+      "marca": "visa",
+      "planes": [
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "visa_banco_tdf",
+      "nombre": "Banco tierra del fuego y Chaco",
+      "tipo": "credit_card",
+      "marca": "visa",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 15,
+          "nombre": "15 cuotas sin interes",
+          "codigo": "quince_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 18,
+          "nombre": "18 cuotas sin interes",
+          "codigo": "18_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "master_galicia",
+      "nombre": "Master Banco Galicia",
+      "tipo": "credit_card",
+      "marca": "master",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "master_bbva",
+      "nombre": "Master BBVA",
+      "tipo": "credit_card",
+      "marca": "master",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "master_bapro",
+      "nombre": "Master Banco Bapro",
+      "tipo": "credit_card",
+      "marca": "master",
+      "planes": [
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 15,
+          "nombre": "15 cuotas sin interes",
+          "codigo": "quince_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 18,
+          "nombre": "18 cuotas sin interes",
+          "codigo": "18_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "amex_galicia",
+      "nombre": "Amex Banco Galicia",
+      "tipo": "credit_card",
+      "marca": "amex",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "amex_amex",
+      "nombre": "American Express Directas",
+      "tipo": "credit_card",
+      "marca": "amex",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "tuya",
+      "nombre": "Tuya",
+      "tipo": "credit_card",
+      "marca": "tuya",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 5,
+          "nombre": "5 cuotas sin interés",
+          "codigo": "cinco_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "visa_santander",
+      "nombre": "Visa Banco Santander",
+      "tipo": "credit_card",
+      "marca": "visa",
+      "planes": [
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "master_nacion",
+      "nombre": "Master Banco Nacion",
+      "tipo": "credit_card",
+      "marca": "master",
+      "planes": [
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 15,
+          "nombre": "15 cuotas sin interes",
+          "codigo": "quince_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 18,
+          "nombre": "18 cuotas sin interes",
+          "codigo": "18_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "visa_nacion",
+      "nombre": "Visa Banco Nacion",
+      "tipo": "credit_card",
+      "marca": "visa",
+      "planes": [
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 15,
+          "nombre": "15 cuotas sin interes",
+          "codigo": "quince_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 18,
+          "nombre": "18 cuotas sin interes",
+          "codigo": "18_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "amex_macro",
+      "nombre": "Amex Banco Macro",
+      "tipo": "credit_card",
+      "marca": "amex",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "patagonia_365",
+      "nombre": "Patagonia 365",
+      "tipo": "credit_card",
+      "marca": "Patagonia 365",
+      "planes": [
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "amex_santander",
+      "nombre": "Amex Banco Santander",
+      "tipo": "credit_card",
+      "marca": "amex",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "master_santander",
+      "nombre": "Master Banco Santander",
+      "tipo": "credit_card",
+      "marca": "master",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "Visa_bancos",
+      "nombre": "Visa Banco Macro",
+      "tipo": "credit_card",
+      "marca": "visa",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "Master_Bancos",
+      "nombre": "Master Banco Macro",
+      "tipo": "credit_card",
+      "marca": "master",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "Tarjeta1_Sol",
+      "nombre": "Tarjeta Sol",
+      "tipo": "credit_card",
+      "marca": "Sol",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "cabal_credicoop",
+      "nombre": "Cabal Credicoop",
+      "tipo": "credit_card",
+      "marca": "Cabal",
+      "planes": [
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 18,
+          "nombre": "18 cuotas sin interes",
+          "codigo": "18_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "Master_Banco_Del_Sol",
+      "nombre": "Master Banco del Sol",
+      "tipo": "credit_card",
+      "marca": "master",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 15,
+          "nombre": "15 cuotas sin interes",
+          "codigo": "quince_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 18,
+          "nombre": "18 cuotas sin interes",
+          "codigo": "18_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "Visa Fiserv",
+      "nombre": "Visa Fiserv",
+      "tipo": "credit_card",
+      "marca": "visa",
+      "planes": [
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "visa_bapro",
+      "nombre": "Visa Bapro",
+      "tipo": "credit_card",
+      "marca": "visa",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 15,
+          "nombre": "15 cuotas sin interes",
+          "codigo": "quince_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 18,
+          "nombre": "18 cuotas sin interes",
+          "codigo": "18_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "master_bco_chaco",
+      "nombre": "Master Banco del Chaco y La Pampa",
+      "tipo": "credit_card",
+      "marca": "master",
+      "planes": [
+        {
+          "cuotas": 1,
+          "nombre": "Un pago",
+          "codigo": "un_pago",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 3,
+          "nombre": "3 cuotas sin interés",
+          "codigo": "tres_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 6,
+          "nombre": "6 cuotas sin interes",
+          "codigo": "seis_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 9,
+          "nombre": "9 cuotas sin interes",
+          "codigo": "nueve_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 12,
+          "nombre": "12 cuotas sin interes",
+          "codigo": "12_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 15,
+          "nombre": "15 cuotas sin interes",
+          "codigo": "quince_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        },
+        {
+          "cuotas": 18,
+          "nombre": "18 cuotas sin interes",
+          "codigo": "18_cuotas_sin_interes",
+          "tasa": 0,
+          "tags": [
+            "psa"
+          ]
+        }
+      ]
+    }
+  ]
+}

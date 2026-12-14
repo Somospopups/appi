@@ -46,3 +46,33 @@ test('un Bono recibido después de cambiar de cuenta no se guarda en la nueva',a
   return {rechazado:await p,cache:localStorage.getItem('appi_bonos_v1')};
  });expect(r).toEqual({rechazado:true,cache:null});
 });
+
+test('la credencial se guarda cifrada y nunca en claro',async({page})=>{
+ await start(page);const r=await page.evaluate(async()=>{
+  APPIConexionPSA.set({center:'8',number:'12345678',password:'prueba-A'});
+  await new Promise(function(res){setTimeout(res,500)});
+  const raw=localStorage.getItem('appi_psa_privado_v2_usuario-A')||'';
+  return {clave:(psaGetCreds()||{}).password,crudo:raw,cifrado:raw.indexOf('"e":"aesgcm"')>=0,contieneClave:raw.indexOf('prueba-A')>=0};
+ });expect(r.clave).toBe('prueba-A');expect(r.cifrado).toBe(true);expect(r.contieneClave).toBe(false);
+});
+test('una cuenta distinta no lee la credencial cifrada de otra',async({page})=>{
+ await start(page);const r=await page.evaluate(async()=>{
+  APPIConexionPSA.set({center:'8',number:'12345678',password:'prueba-A'});
+  await new Promise(function(res){setTimeout(res,500)});
+  const crudoA=localStorage.getItem('appi_psa_privado_v2_usuario-A')||'';
+  window.__testUser='usuario-B';window.__profile={dip:'10-87654321',rol:'usuario'};
+  const ajena=psaGetCreds();
+  window.__testUser='usuario-A';window.__profile={dip:'8-12345678',rol:'usuario'};
+  const propia=psaGetCreds();
+  return {ajena:ajena,propia:(propia||{}).password,cifrada:crudoA.indexOf('"e":"aesgcm"')>=0};
+ });expect(r.ajena).toBeNull();expect(r.propia).toBe('prueba-A');expect(r.cifrada).toBe(true);
+});
+test('la credencial cifrada se vuelve a leer despues de recargar',async({page})=>{
+ await start(page);
+ await page.evaluate(async()=>{APPIConexionPSA.set({center:'8',number:'12345678',password:'prueba-A'});await new Promise(function(res){setTimeout(res,500)});});
+ await page.addInitScript(()=>{localStorage.setItem('welcomeSeen','1');localStorage.setItem('tutoVisto_v2','1');localStorage.setItem('appi_tarjetas_auto','0');localStorage.setItem('appi_aviso_psa_off','1');window.__testUser='usuario-A';window.__profile={dip:'8-12345678',rol:'usuario'};window.APPIAuth.isEnabled=()=>true;window.APPIAuth.isLocallyAuthorized=()=>true;window.APPIAuth.userId=()=>window.__testUser;window.APPIAuth.currentProfile=()=>window.__profile;});
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{window.__testUser='usuario-A';window.__profile={dip:'8-12345678',rol:'usuario'};window.APPIAuth.isEnabled=()=>true;window.APPIAuth.isLocallyAuthorized=()=>true;window.APPIAuth.userId=()=>window.__testUser;window.APPIAuth.currentProfile=()=>window.__profile;});
+ const r=await page.evaluate(async()=>{await APPIConexionPSA.ready();const c=psaGetCreds()||{};return {clave:c.password,crudo:localStorage.getItem('appi_psa_privado_v2_usuario-A')||''};});
+ expect(r.clave).toBe('prueba-A');expect(r.crudo.indexOf('"e":"aesgcm"')).toBeGreaterThanOrEqual(0);
+});

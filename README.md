@@ -1,5 +1,14 @@
 # APPI
 
+## v942 · Conexión única a los tres servicios de PSA
+
+- **Lista de Precios (`lpm.psa.com.ar`)** queda integrada de verdad: APPI lee el catálogo vigente del distribuidor con la firma de cliente de la app oficial (sin credenciales de distribuidor) y muestra por producto **lista, precio de canje, promoción, fecha de control y vigencia del catálogo**. Aporta también `psa-medios-pago.json` con los medios de pago y planes de cuotas oficiales; como ese origen no publica fechas, la vigencia aplicable sigue siendo la del legal auditado de `psa-planes.json`.
+- **PSA en Acción**: nueva Edge Function `psa-en-accion` que se loguea con las mismas credenciales de MI PSA y devuelve **únicamente los chats de difusión (`type=BC`)** con sus flyers en PDF/IMG. Nunca pide chats privados ni de grupo, y no guarda nada en Supabase. Se publica en Home como *Novedades PSA* cuando hay cuenta conectada.
+- **Conexión única**: el onboarding explica que una sola credencial conecta MI PSA y PSA en Acción, y que la Lista de Precios no necesita ninguna. La credencial queda **cifrada en el dispositivo** (AES-GCM 256, clave derivada de la cuenta APPI con PBKDF2-SHA256): no queda en claro en `localStorage`, resiste copias y respaldos caseros, y al cerrar sesión se borra. Es cifrado real pero no es un almacén seguro frente a quien tenga acceso completo al navegador y al código de la app; se sigue leyendo el formato anterior en claro y se re-cifra apenas se puede.
+- **Automatización**: `precios-psa.yml` recibe `LPM_CLIENT_ID`, `LPM_PUBLIC_KEY` y `LPM_PRIVATE_KEY` como secretos del repositorio. Si faltan, el script publica sin el bloque LPM y lo dice en el log: nunca inventa precios. Nuevo workflow `deploy-psa-en-accion.yml` valida y publica la función.
+- Sin claves ni credenciales en el código, el Git, el bundle ni el ZIP. Las claves de la app de PSA van en secretos de GitHub o en `tests/.credenciales-lpm.local.json` (ignorado por Git); las credenciales del distribuidor, en `tests/.credenciales-psa.local.json` (también ignorado).
+- Versión **v942 · Segura**, caché `appi-v942-novedades`.
+
 ## v941 · Reintentos al vencer financiación (avance parcial)
 
 - El programador intenta revisar las fuentes cada 15 minutos el día anterior o el día de vencimiento y mientras falte reemplazo para una entidad vencida. En otros momentos mantiene la revisión habitual. GitHub Actions puede retrasar o interrumpir ejecuciones.

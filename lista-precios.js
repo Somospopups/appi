@@ -103,6 +103,10 @@
     gasificado_salud: 'Menos envases y bebidas comerciales.'
   };
   var PLANES = { cuotas: [3, 6, 9, 12, 15, 18], bancos: [], vigencia: '' };
+  // Medios de pago y cuotas según la Lista de Precios PSA (lpm.psa.com.ar).
+  // No trae fechas de vigencia: la vigencia aplicable sigue siendo la del
+  // legal auditado de psa-planes.json.
+  var MEDIOS_LPM = null;
   var filtro = 'todos';
   var busca = '';
   var GRUPOS = [
@@ -308,7 +312,8 @@
       nombre: p.nombre + ' (PLAN CANJE)', precio: p.plan_canje,
       precio_original: p.plan_canje_original || p.plan_canje,
       beneficio_producto: p.beneficio_canje || null,
-      foto: p.foto, grupo: p.grupo, seccion: p.seccion, canje: true, precio_verificado_pdf: p.canje_verificado_pdf
+      foto: p.foto, grupo: p.grupo, seccion: p.seccion, canje: true, precio_verificado_pdf: p.canje_verificado_pdf,
+      lpm: p.lpm || null
     };
   }
   function lineasLista() {
@@ -333,7 +338,8 @@
         url: p.url || '',
         plan_canje: canjeValido ? Number(p.plan_canje) : 0,
         plan_canje_original: canjeValido ? Number(p.plan_canje_original || p.plan_canje) : 0,
-        canjeClave: canjeValido ? claveSku(p) + CANJE_SUF : ''
+        canjeClave: canjeValido ? claveSku(p) + CANJE_SUF : '',
+        lpm: p.lpm || null
       });
     });
     return out;
@@ -1026,6 +1032,8 @@
           '<div class="lp-sec" id="lpCuotasLab" hidden>Cuotas</div>' +
           '<div class="lp-chips-wrap" id="lpCuotasWrap" hidden><div class="lp-chips" id="lpCuotas"></div></div>' +
           '<div class="lp-plan-info" id="lpPlanInfo" hidden></div>' +
+          '<div class="lp-sec" id="lpMediosLpmTit" hidden>Medios de pago · Lista de Precios PSA</div>' +
+          '<div class="lp-plan-info" id="lpMediosLpm" hidden></div>' +
           '<div class="lp-actions">' +
             '<button type="button" class="lp-pdf" id="lpSheetPdf">📝 Presupuestar</button>' +
             '<button type="button" class="lp-clear" id="lpSheetClear" title="Vaciar pedido" aria-label="Vaciar pedido">🗑️</button>' +
@@ -1170,10 +1178,21 @@
       var promoBadge = ben
         ? '<small class="lp-product-promo">⚡ CYBER · ' + (mismoBeneficio ? '' : (benCanje && !benNormal ? 'CANJE ' : 'NORMAL ')) + ben.porcentaje + '% OFF</small>'
         : '';
+      // Lista de Precios PSA: lista, canje y control reales por producto.
+      var lpmTxt = '';
+      if (L.lpm && Number(L.lpm.lista) > 0) {
+        var lpmVig = (L.lpm.vigencia && L.lpm.vigencia.to) ? String(L.lpm.vigencia.to).slice(0, 10) : '';
+        lpmTxt = '<small class="lp-item-lpm" style="display:block;color:#0b6b4f" title="Lista de Precios PSA · catálogo vigente hasta ' + esc(lpmVig) + '">' +
+          'PSA lista ' + money(L.lpm.lista) +
+          (Number(L.lpm.canje) > 0 ? ' · canje ' + money(L.lpm.canje) : '') +
+          (Number(L.lpm.promo) > 0 ? ' · promo ' + money(L.lpm.promo) : '') +
+          (L.lpm.control ? ' · control ' + esc(String(L.lpm.control).slice(0, 10)) : '') +
+          '</small>';
+      }
       var clsItem = 'lp-item' + (tieneCanje ? ' lp-item-has-canje' : '') + (tieneCanje && !L.foto ? ' lp-item-no-photo' : '') + (seleccionado ? ' lp-item-selected' : '') + ((L.grupo === 'packs' || L.grupo === 'ingreso') ? ' lp-item-is-pack' : '');
       html += '<div class="' + clsItem + '" data-sku="' + esc(L.clave) + '">' +
         fotoHtml +
-        '<div class="lp-item-txt"><b>' + esc(L.nombre) + '</b><span>' + subTxt + '</span>' + (necesitaCotejoPrecio(L) ? '<small style="color:#a34405">⚠ Precio sin verificar en PDF: confirmar con PSA</small>' : '') + (CAT && CAT.cotejo_pdf && tieneCanje && !L.canje_verificado_pdf ? '<small style="color:#a34405">⚠ Precio de canje sin verificar: confirmar con PSA</small>' : '') + promoBadge + descHtml +
+        '<div class="lp-item-txt"><b>' + esc(L.nombre) + '</b><span>' + subTxt + '</span>' + lpmTxt + (necesitaCotejoPrecio(L) ? '<small style="color:#a34405">⚠ Precio sin verificar en PDF: confirmar con PSA</small>' : '') + (CAT && CAT.cotejo_pdf && tieneCanje && !L.canje_verificado_pdf ? '<small style="color:#a34405">⚠ Precio de canje sin verificar: confirmar con PSA</small>' : '') + promoBadge + descHtml +
           (tieneCanje ? '' : (benNormal ? '<em><s>' + money(L.precio_original) + '</s> ' + money(L.precio) + '</em>' : '<em>' + money(L.precio) + '</em>')) + '</div>';
       if (tieneCanje) {
         html += '<div class="lp-price-options">' +
@@ -1620,6 +1639,27 @@
           (detallePlan.length ? '<span>' + detallePlan.map(esc).join(' · ') + '</span>' : '') +
           (bAct.condiciones ? '<small><em>Importante:</em> ' + esc(bAct.condiciones) + '</small>' : '') +
           (bAct.advertencia ? '<strong class="lp-plan-alerta" style="display:block">' + esc(bAct.advertencia) + ' <a target="_blank" rel="noopener noreferrer" href="' + esc(bAct.fuente_legal || PLANES.fuente_legal || '') + '">Legales PSA</a> · <a target="_blank" rel="noopener noreferrer" href="' + esc(bAct.fuente_imagen || PLANES.fuente || '') + '">Pieza PSA</a></strong>' : '');
+      }
+    }
+    var hostM = $('lpMediosLpm'), titM = $('lpMediosLpmTit');
+    if (hostM) {
+      var mp = (MEDIOS_LPM && MEDIOS_LPM.bancos) || [];
+      if (!mp.length) {
+        hostM.hidden = true;
+        if (titM) titM.hidden = true;
+      } else {
+        var filasM = mp.map(function (m) {
+          var cuotas = (m.planes || []).filter(function (pl) { return Number(pl.cuotas) > 1; })
+            .map(function (pl) { return Number(pl.cuotas); })
+            .filter(function (n, i, a) { return a.indexOf(n) === i; })
+            .sort(function (a, b) { return a - b; });
+          return '<span style="display:inline-block;margin:0 10px 6px 0">' + esc(m.nombre) + ': ' +
+            (cuotas.length ? cuotas.join(' · ') + ' cuotas sin interés' : 'un pago') + '</span>';
+        }).join('');
+        hostM.hidden = false;
+        if (titM) titM.hidden = false;
+        hostM.innerHTML = '<span style="display:block"><em>Planes oficiales sin interés según la Lista de Precios PSA (' +
+          esc(String(MEDIOS_LPM.actualizado || '')) + '). Este origen no publica fechas: la vigencia aplicable es la del legal auditado.</em></span>' + filasM;
       }
     }
     if (hostC) {
@@ -3247,9 +3287,10 @@
       pGan,
       fetch('./psa-catalogo.json' + bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch('./psa-planes.json' + bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-      fetch('./psa-beneficios.json' + bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      fetch('./psa-beneficios.json' + bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch('./psa-medios-pago.json' + bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ]).then(function (arr) {
-      var supaCatJ = arr[0], supaPlanJ = arr[1], ganJ = arr[2], fileCat = arr[3], filePlan = arr[4], benJ = arr[5];
+      var supaCatJ = arr[0], supaPlanJ = arr[1], ganJ = arr[2], fileCat = arr[3], filePlan = arr[4], benJ = arr[5], mediosJ = arr[6];
       // La fuente de verdad del catálogo oficial, sus categorías exactas del PDF y fotos del PCD
       // es psa-catalogo.json auditado del repositorio. Si Supabase tiene precios actualizados más recientes,
       // se aplican sobre la estructura oficial sin alterar su orden ni duplicar productos.
@@ -3362,6 +3403,7 @@
         CAT = catElegido;
       }
       if (planElegido) PLANES = planElegido;
+      if (mediosJ && Array.isArray(mediosJ.bancos)) MEDIOS_LPM = mediosJ;
       if (benJ && Array.isArray(benJ.campanas)) BENEFICIOS = benJ;
       if (ganJ && ganJ.productos) GAN = ganJ;
       GAN_STATE = GAN ? 'ok' : 'fail';

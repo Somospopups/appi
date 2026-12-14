@@ -13,3 +13,6 @@ NOTAS-*.md
 
 .opencode/
 
+# Credenciales locales de pruebas: nunca se suben ni entran al bundle ni al ZIP.
+.credenciales-*.local.json
+
