@@ -104,8 +104,8 @@
     return '<section class="psa-flyers"><h3>' + (sinCategoria ? 'Archivos sin categoría identificada' : 'Flyers para compartir') + '</h3><p>' + (sinCategoria ? 'PSA no indicó a qué categoría pertenecen estos archivos. Revisalos antes de compartir.' : 'Adjunto recibido en este mensaje de PSA. Consultá su vigencia antes de compartir.') + '</p><div class="psa-flyers-grid">' + indices.map(function (i) {
       var f = flyers[i];
       return '<article class="psa-flyer">' + (f.tipo === 'IMG' ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(f.url) + '" alt="Flyer PSA">' : '<div class="psa-flyer-pdf">Documento PDF</div>') +
-        '<div class="psa-flyer-acciones"><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">Abrir</a>' +
-        '<button type="button" data-psa-flyer="' + i + '">Guardar o compartir</button></div></article>';
+        '<div class="psa-flyer-acciones"><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>Abrir</a>' +
+        '<button type="button" data-psa-flyer="' + i + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4"/><path d="M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>Guardar o compartir</button></div></article>';
     }).join('') + '</div><p class="psa-flyer-estado" aria-live="polite"></p></section>';
   }
   async function guardarFlyer(f, owner, credencial, generacion, boton) {

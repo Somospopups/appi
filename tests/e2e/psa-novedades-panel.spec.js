@@ -94,3 +94,22 @@ test('Novedades PSA abre y cierra el panel real de inicio con respuesta simulada
  await page.evaluate(()=>document.dispatchEvent(new Event('appi-psa-desconectada')));
  await expect(page.locator('#psaNovedadesBody')).toBeHidden();
 });
+test('en móvil la placa usa el ancho disponible sin recortes y los botones son cómodos', async ({page}) => {
+ await page.route('https://assets.psa.com.ar/flyer-prueba.png', route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="600"><rect width="300" height="600" fill="#1696aa"/></svg>'}));
+ await entrar(page);
+ await page.evaluate(() => {
+   window.APPIConexionPSA.set({center:'02',number:'9802014',password:'solo-prueba'});
+   document.dispatchEvent(new Event('appi-psa-conectada'));
+   window.fetch = async url => {
+    if (String(url).includes('psa-en-accion')) return {ok:true,json:async()=>({ok:true,chats:[{nombre:'Argentina',mensajes:[{texto:'Aviso simulado',adjunto:{tipo:'IMG',url:'https://assets.psa.com.ar/flyer-prueba.png'}}]}]})};
+    throw new Error('Fuera de la simulación');
+   };
+ });
+ const later=page.getByRole('button',{name:'Más tarde'}); if (await later.isVisible()) await later.click();
+ await page.locator('#psaNovedadesHead').click();await page.locator('.psa-novedad summary').click();
+ const imagen=page.locator('.psa-flyer img');await expect(imagen).toBeVisible();
+ await expect.poll(()=>imagen.evaluate(e=>e.naturalWidth)).toBe(300);
+ const med=await imagen.evaluate(e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,card:e.closest('.psa-flyer').getBoundingClientRect().width}));
+ expect(med.w).toBeGreaterThan(240);expect(med.w/med.card).toBeGreaterThan(.98);expect(med.h/med.w).toBeCloseTo(2,1);
+ for(const el of [page.locator('.psa-flyer-acciones a'),page.locator('.psa-flyer-acciones button')]){const box=await el.boundingBox();expect(box.height).toBeGreaterThanOrEqual(44);}
+});

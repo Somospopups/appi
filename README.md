@@ -1,5 +1,11 @@
 # APPI
 
+## v950 · Placas más grandes
+
+- Las imágenes de novedades ocupan el ancho disponible sin recortarse y tienen acciones rediseñadas para móviles.
+- Presentación y controles probados con imágenes y respuestas simuladas; la descarga real sigue sujeta al servidor PSA y al navegador.
+- Versión **v950 · Segura**, caché `appi-v950-flyers-grandes`.
+
 ## v949 · Flyers junto a su mensaje de origen
 
 - Cada adjunto se presenta dentro del mismo mensaje y canal del que PSA lo devolvió, sin mezclarlo con otros mensajes. Archivos sin vínculo permanecen separados.

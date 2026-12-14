@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "949.0.0",
-  "cacheName": "appi-v949-flyers-mensaje",
+  "version": "950.0.0",
+  "cacheName": "appi-v950-flyers-grandes",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {
