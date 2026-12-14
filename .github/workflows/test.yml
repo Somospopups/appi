@@ -51,5 +51,6 @@ jobs:
       - run: python3 tests/test_cotejo_sugeridos.py
       - run: python3 tests/test_psa_lpm.py
       - run: python3 tests/test_lpm_packs.py
+      - run: python3 tests/test_flujo_costos.py
       - run: node --test tests/test_psa_en_accion.cjs
       - run: npx playwright test ${{ matrix.files }}

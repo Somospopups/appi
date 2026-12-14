@@ -1183,8 +1183,8 @@
       if (L.lpm && Number(L.lpm.lista) > 0) {
         var lpmVig = (L.lpm.vigencia && L.lpm.vigencia.to) ? String(L.lpm.vigencia.to).slice(0, 10) : '';
         lpmTxt = '<small class="lp-item-lpm" style="display:block;color:#0b6b4f" title="Lista de Precios PSA · catálogo vigente hasta ' + esc(lpmVig) + '">' +
-          'PSA lista ' + money(L.lpm.lista) +
-          (Number(L.lpm.canje) > 0 ? ' · canje ' + money(L.lpm.canje) : '') +
+          (L.lpm.audiencia === 'D' ? 'Costo PSA (' + esc(L.lpm.segmento === 'DJ_RI' ? 'Junior RI/Mono' : (L.lpm.segmento || 'segmento no informado')) + ')' : 'Valor Lista PSA (audiencia ' + esc(L.lpm.audiencia || 'no informada') + ')') + ' ' + money(L.lpm.lista) +
+          (Number(L.lpm.canje) > 0 ? (L.lpm.audiencia === 'D' ? ' · costo canje ' : ' · canje ') + money(L.lpm.canje) : '') +
           (Number(L.lpm.promo) > 0 ? ' · promo ' + money(L.lpm.promo) : '') +
           (L.lpm.control ? ' · control ' + esc(String(L.lpm.control).slice(0, 10)) : '') +
           '</small>';
@@ -3500,21 +3500,22 @@
     var totalDev30 = 0, totalSaldoPsa = 0;
     r.lineas.forEach(function (ln) {
       var p = ln.p, q = ln.q;
+      var precioVenta = Number.isFinite(Number(ln.precioFinal)) ? Number(ln.precioFinal) : Number(p.precio) || 0;
       var e = entradaGanancia(p);
       var fuentes = e ? (p.canje ? (e.costos_canje || e.costos) : e.costos) : null;
       var costo = fuentes ? Number(fuentes[col]) || 0 : 0;
       var estimado = !fuentes || !costo;
-      if (estimado) { costo = Number(p.precio) * 0.70; faltan++; }
-      var ganU = Number(p.precio) - costo;
-      var pctU = Number(p.precio) > 0 ? ((ganU / Number(p.precio)) * 100) : 0;
+      if (estimado) { costo = precioVenta * 0.70; faltan++; }
+      var ganU = precioVenta - costo;
+      var pctU = precioVenta > 0 ? ((ganU / precioVenta) * 100) : 0;
       var g = ganU * q;
-      var c = Number(p.precio) * q;
+      var c = precioVenta * q;
 
       // Devolución 30% tope y saldo en cuenta PSA calculados individualmente
-      var maxDevU = Number(p.precio) * 0.30;
-      var devU = Math.min(ganU, maxDevU);
+      var maxDevU = precioVenta * 0.30;
+      var devU = Math.max(0, Math.min(ganU, maxDevU));
       var saldoU = Math.max(0, ganU - devU);
-      var pctSaldoU = Number(p.precio) > 0 ? ((saldoU / Number(p.precio)) * 100) : 0;
+      var pctSaldoU = precioVenta > 0 ? ((saldoU / precioVenta) * 100) : 0;
 
       total += g;
       cobro += c;
@@ -3524,7 +3525,7 @@
       lineas.push({
         nombre: p.nombre,
         q: q,
-        precio: Number(p.precio),
+        precio: precioVenta,
         costo: costo,
         ganU: ganU,
         pctU: pctU,
@@ -3642,10 +3643,10 @@
 
     var html = '<div class="lp-gan">' +
       '<div class="lp-gan-head"><b>🔒 SOLO PARA VOS</b><span>Estos datos solo quedan para vos.<br/>Nunca serán entregados a tus usuarios</span></div>' +
-      '<div class="lp-gan-num">$' + Math.round(g.total).toLocaleString('es-AR') + '<i>≈ ' + pct + '% ganancia real</i></div>' +
+      '<div class="lp-gan-num">$' + Math.round(g.total).toLocaleString('es-AR') + '<i>≈ ' + pct + (g.faltan ? '% margen bruto estimado' : '% margen bruto') + '</i></div>' +
       cardsHtml +
       '<div class="lp-gan-detalle">' + detalleHtml + '</div>' +
-      '<div class="lp-gan-foot">Costo: ' + esc(g.colLab) + (g.vigencia ? ' · Lista PSA ' + esc(g.vigencia) : '') + (g.faltan ? ' · ' + g.faltan + ' ítem(s) sin lista (estimados al 30%)' : '') + '</div>' +
+      '<div class="lp-gan-foot">Costo: ' + esc(g.colLab) + (g.perfil ? '' : ' (perfil no confirmado; columna supuesta)') + (g.vigencia ? ' · Lista PSA ' + esc(g.vigencia) : '') + (g.faltan ? ' · ' + g.faltan + ' ítem(s) sin lista (estimados al 30%)' : '') + '</div>' +
       (g.saldo ? '<div style="font-size:10px;font-weight:800;color:#059669;margin-top:5px;text-align:center">💳 Tu saldo actual registrado en PSA: $' + Math.round(g.saldo).toLocaleString('es-AR') + (g.dev ? ' · dev. ' + esc(g.dev.fecha) : '') + '</div>' : '') +
       '</div>';
     host.innerHTML = html;

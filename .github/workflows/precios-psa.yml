@@ -55,13 +55,17 @@ jobs:
         continue-on-error: true
         run: python3 scripts/actualizar-imagenes-financiacion.py
 
+      - name: Verificar costos de distribuidor en listas oficiales
+        if: github.event_name == 'workflow_dispatch' || steps.planificacion.outputs.ejecutar == 'true'
+        id: costos
+        continue-on-error: true
+        run: python3 tools/build-ganancias-psa.py
+
       - name: Verificar precios y catálogo oficiales
         if: github.event_name == 'workflow_dispatch' || steps.planificacion.outputs.ejecutar == 'true'
         id: precios
         continue-on-error: true
-        run: |
-          python3 tools/build-ganancias-psa.py
-          APPI_SOLO_PRECIOS=1 python3 scripts/actualizar-precios-psa.py
+        run: APPI_SOLO_PRECIOS=1 python3 scripts/actualizar-precios-psa.py
 
       - name: Cotejar precios de lista con PDF oficial
         if: github.event_name == 'workflow_dispatch' || steps.planificacion.outputs.ejecutar == 'true'
@@ -87,12 +91,14 @@ jobs:
           PLANES_RESULT: ${{ steps.planes.outcome }}
           IMAGENES_RESULT: ${{ steps.imagenes.outcome }}
           PRECIOS_RESULT: ${{ steps.precios.outcome }}
+          COSTOS_RESULT: ${{ steps.costos.outcome }}
           COTEJO_RESULT: ${{ steps.cotejo.outcome }}
           COMPARATIVAS_RESULT: ${{ steps.comparativas.outcome }}
         run: |
           if [ "$PLANES_RESULT" = success ]; then git add psa-planes.json; fi
           if [ "$IMAGENES_RESULT" = success ]; then git add promociones-financiacion; fi
-          if [ "$PRECIOS_RESULT" = success ]; then git add psa-precios.json psa-catalogo.json psa-beneficios.json psa-ganancias.json psa-medios-pago.json catalogo-img; fi
+          if [ "$PRECIOS_RESULT" = success ]; then git add psa-precios.json psa-catalogo.json psa-beneficios.json psa-medios-pago.json catalogo-img; fi
+          if [ "$COSTOS_RESULT" = success ]; then git add psa-ganancias.json; fi
           if [ "$COTEJO_RESULT" = success ]; then git add psa-catalogo.json; fi
           if [ "$COMPARATIVAS_RESULT" = success ]; then git add psa-comparativas.json comparativas-img; fi
           git config user.name "APPI precios"
@@ -105,7 +111,7 @@ jobs:
           fi
 
       - name: Señalar verificaciones pendientes
-        if: always() && (steps.planes.outcome == 'failure' || steps.imagenes.outcome == 'failure' || steps.precios.outcome == 'failure' || steps.cotejo.outcome == 'failure' || steps.comparativas.outcome == 'failure')
+        if: always() && (steps.planes.outcome == 'failure' || steps.imagenes.outcome == 'failure' || steps.precios.outcome == 'failure' || steps.costos.outcome == 'failure' || steps.cotejo.outcome == 'failure' || steps.comparativas.outcome == 'failure')
         run: |
           echo "::error::Una o más verificaciones fallaron. Se conservaron los datos anteriores del área afectada. Revisar los pasos rojos."
           exit 1

@@ -1,5 +1,11 @@
 # APPI
 
+## v951 · Costos y descuentos en presupuestos
+
+- Los valores LPM se identifican como costo y se muestra su segmento; no se sustituyen por precios al público. La ganancia considera el descuento del presupuesto.
+- El lector de costos de PDF se publica independientemente del lector GraphQL de tienda; los errores siguen señalándose. GraphQL y la lectura automática de vigencias en imágenes siguen sin resolver.
+- Versión **v951 · Segura**, caché `appi-v951-costos-psa`.
+
 ## v950 · Placas más grandes
 
 - Las imágenes de novedades ocupan el ancho disponible sin recortarse y tienen acciones rediseñadas para móviles.

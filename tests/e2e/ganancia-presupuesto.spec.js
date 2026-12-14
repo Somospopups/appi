@@ -82,11 +82,11 @@ test('línea Plan canje: usa el costo de la lista canje', async ({ page }) => {
 });
 
 test('ítem sin lista: estimación 30% marcada y columna por defecto', async ({ page }) => {
-  // Ducha Rinnova (no figura en las listas) a 296.000 → 30% = 88.800, marcada "est. 30%".
+  // El paquete de ingreso no tiene costo en el PDF: 1.216.050 × 30% = 364.815 estimado.
   // Sin perfil → columna por defecto RI/Mono · DC/CE/LE.
-  await abrirSheetCon(page, { '611100240': 1 }, null);
+  await abrirSheetCon(page, { 'ING-P-S4-BIANCO': 1 }, null);
   const gan = page.locator('#lpSheetGanancia');
-  await expect(gan).toContainText('$88.800');
+  await expect(gan).toContainText('$364.815');
   await expect(gan).toContainText('est. 30%');
   await expect(gan).toContainText('ítem(s) sin lista');
   await expect(gan).toContainText('RI/Mono · DC/CE/LE');
@@ -145,4 +145,14 @@ test('sync de perfil: perfil viejo → se refresca solo con action "perfil"', as
   expect(pidioPerfil).toBe(true);
   const gan = page.locator('#lpSheetGanancia');
   await expect(gan).toContainText('Tu saldo actual registrado en PSA: $10.000', { timeout: 10000 });
+});
+
+test('ganancia refleja descuento aplicado al precio de venta', async ({ page }) => {
+  await abrirSheetCon(page, { '611010580': 1 }, PERFIL);
+  await page.locator('#lpSheet .lp-gan-toggle').click();
+  await page.locator('#lpSheetLines [data-toggle-desc]').click();
+  await page.locator('#lpSheetLines [data-set-desc="10"]').click();
+  await expect(page.locator('#lpSheetLines')).toContainText('−10% aplicado');
+  // 781.000 - 10% = 702.900; costo 466.999,50 => 235.900,50.
+  await expect(page.locator('#lpSheetGanancia')).toContainText('$235.901');
 });
