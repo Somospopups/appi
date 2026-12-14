@@ -953,6 +953,8 @@
       '.lp-sheet-top h2{font-size:20px;color:#30353a}.lp-sheet-top button{color:#42484d}' +
       '.lp-sheet-top button.lp-gan-toggle{width:46px;height:42px;padding:0;display:grid;place-items:center;background:#087a5b;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:0 5px 12px rgba(3,76,55,.25)}' +
       '.lp-sheet-top button.lp-gan-toggle[aria-expanded="true"]{background:#056349;color:#fff}' +
+      '.lp-sheet-top button.lp-medios-toggle{width:46px;height:42px;padding:0;display:grid;place-items:center;background:#0b5878;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:12px;font-size:19px;box-shadow:0 5px 12px rgba(3,76,55,.18)}.lp-sheet-top button.lp-medios-toggle[aria-expanded="true"]{background:#083f59}' +
+      '.lp-medios-panel[hidden]{display:none!important}.lp-medios-panel{margin:0 0 15px;padding:15px;border:1px solid #c7dedb;border-radius:16px;background:#f6fbf8;color:#173e3d}.lp-medios-panel h3{margin:0 0 5px;font-size:17px}.lp-medios-panel h4{margin:15px 0 6px;color:#0b5878}.lp-medios-panel p{font-size:11px;line-height:1.5;color:#5c6d6a}.lp-medios-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lp-medio-card{min-height:79px;padding:10px 11px;border-radius:12px;background:linear-gradient(135deg,#104c6b,#0f7180);color:#fff;display:flex;flex-direction:column;gap:4px;box-shadow:0 4px 10px #164e5324}.lp-medio-card span{font-size:16px;color:#e7c66e}.lp-medio-card b{font-size:11px;line-height:1.15;overflow-wrap:anywhere}.lp-medio-card small{font-size:9px;opacity:.8}.lp-medios-panel .lp-img-panel{box-shadow:none}body.dark .lp-medios-panel{background:#25273a;border-color:#526e71;color:#f4f4f7}body.dark .lp-medios-panel p{color:#cbd9d5}' +
       '.lp-sheet-body{padding:16px 14px calc(20px + env(safe-area-inset-bottom))}' +
       '.lp-total-card{margin:0 0 12px;padding:17px 18px 15px;border-radius:21px;background:linear-gradient(145deg,#169a78 0%,#087a5b 64%,#055d47 100%);color:#fff;box-shadow:0 10px 22px rgba(5,105,78,.2)}' +
       '.lp-total-label{font-size:10px;letter-spacing:.09em;font-weight:950;opacity:.9}.lp-total-num{display:block;margin-top:2px;font-size:32px;line-height:1.08;font-weight:950;letter-spacing:-.8px}' +
@@ -1032,9 +1034,10 @@
       sh.id = 'lpSheet';
       sh.setAttribute('aria-hidden', 'true');
       sh.innerHTML = '<div class="lp-sheet" role="dialog" aria-label="Presupuesto">' +
-        '<div class="lp-sheet-top"><h2>Presupuesto</h2><div class="lp-sheet-top-actions"><button type="button" class="lp-gan-toggle" aria-label="Ver ganancias, solo para vos" aria-controls="lpSheetGanancia" aria-expanded="false" title="Ganancias · solo para vos">💵</button><button type="button" data-cerrar aria-label="Cerrar">×</button></div></div>' +
+        '<div class="lp-sheet-top"><h2>Presupuesto</h2><div class="lp-sheet-top-actions"><button type="button" class="lp-medios-toggle" aria-label="Ver tarjetas y financiación" aria-controls="lpMediosPanel" aria-expanded="false" title="Tarjetas y financiación">💳</button><button type="button" class="lp-gan-toggle" aria-label="Ver ganancias, solo para vos" aria-controls="lpSheetGanancia" aria-expanded="false" title="Ganancias · solo para vos">💵</button><button type="button" data-cerrar aria-label="Cerrar">×</button></div></div>' +
         '<div class="lp-sheet-body">' +
           '<div id="lpSheetGanancia" hidden></div>' +
+          '<section id="lpMediosPanel" class="lp-medios-panel" aria-label="Tarjetas y financiación" hidden><h3>Tarjetas y financiación</h3><p>Medios de la Lista PSA y placas oficiales para compartir. Consultá siempre vigencia y condiciones antes de ofrecer.</p><section id="lpPromocionesImagenes" aria-label="Imágenes de financiación"></section><div id="lpMediosLpm"></div><div id="lpInfoCotejo"></div></section>' +
           '<div class="lp-total-card" id="lpSheetTot"></div>' +
           '<div class="lp-swipe-help"><span aria-hidden="true">←</span> Deslizá un artículo a la izquierda para eliminarlo</div>' +
           '<div id="lpSheetLines"></div>' +
@@ -1045,7 +1048,6 @@
           '<div class="lp-sec" id="lpCuotasLab" hidden>Cuotas</div>' +
           '<div class="lp-chips-wrap" id="lpCuotasWrap" hidden><div class="lp-chips" id="lpCuotas"></div></div>' +
           '<div class="lp-plan-info" id="lpPlanInfo" hidden></div>' +
-          '<details class="lp-medios-extra" id="lpMediosLpmTit" hidden><summary>Ver medios de pago · Lista PSA</summary><div class="lp-plan-info" id="lpMediosLpm" hidden></div></details>' +
           '<div class="lp-actions">' +
             '<button type="button" class="lp-pdf" id="lpSheetPdf">📝 Presupuestar</button>' +
             '<button type="button" class="lp-clear" id="lpSheetClear" title="Vaciar pedido" aria-label="Vaciar pedido">🗑️</button>' +
@@ -1061,8 +1063,11 @@
       ganToggle.onclick = function () {
         var panel = $('lpSheetGanancia');
         panel.hidden = !panel.hidden;
+        if (!panel.hidden) { $('lpMediosPanel').hidden=true; sh.querySelector('.lp-medios-toggle').setAttribute('aria-expanded','false'); }
         ganToggle.setAttribute('aria-expanded', String(!panel.hidden));
       };
+      var mediosToggle=sh.querySelector('.lp-medios-toggle');
+      mediosToggle.onclick=function(){ var panel=$('lpMediosPanel'); panel.hidden=!panel.hidden; mediosToggle.setAttribute('aria-expanded',String(!panel.hidden)); if (!panel.hidden) { $('lpSheetGanancia').hidden=true; ganToggle.setAttribute('aria-expanded','false'); cargarImagenesFinanciacion(); } };
     }
     if (!$('lpPriceAlertOverlay')) {
       var alertOv = document.createElement('div');
@@ -1118,30 +1123,10 @@
   }
 
   function htmlLista() {
-    var fecha = (CAT && CAT.actualizado) ? CAT.actualizado : '';
     var chips = GRUPOS.map(function (g) {
       return '<button type="button" class="lp-chip' + (filtro === g.id ? ' on' : '') + '" data-g="' + g.id + '">' + esc(g.t) + '</button>';
     }).join('');
-    var totalProds = productos().length;
-    var hoyPromo = fechaArgentinaISO();
-    var campanaActiva = (BENEFICIOS.campanas || []).find(function (c) {
-      return c && c.desde && c.hasta && hoyPromo >= c.desde && hoyPromo <= c.hasta;
-    });
-    var promoStrip = '';
-    if (campanaActiva) {
-      var promos = (campanaActiva.productos || []).map(function (p) {
-        var modalidades = Array.isArray(p.aplica) ? p.aplica : (campanaActiva.aplica || []);
-        var soloCanje = modalidades.length === 1 && modalidades[0] === 'canje';
-        return (soloCanje ? 'Plan Canje: ' : '') + esc(String(p.familia || '').replace(/^PSA\s+/i, '')) + ' ' + (Number(p.porcentaje) || 0) + '%';
-      }).join(' · ');
-      var vigCorta = promoRango(campanaActiva);
-      promoStrip = '<div class="lp-promo-strip">⚡ <b>' + esc(campanaActiva.nombre || 'Promoción') + ' · ' + esc(vigCorta) + '</b> · ' + promos + '<small>El descuento se aplica sólo a la modalidad indicada · No acumulable con otras promociones de producto</small></div>';
-    }
     return '<div class="lp-wrap">' +
-      '<p class="lp-note"><span>Lista \'Precios Sugeridos con Acuerdo\' de PSA' + (fecha ? ' · ' + esc(fecha) : '') + (totalProds ? ' <b style="opacity:.85;font-weight:700">(' + totalProds + ' productos)</b>' : '') + '. Elegí productos y cotizá.</span>' +
-      '<button type="button" class="lp-actualizar" id="lpActualizar" title="Actualizar precios desde la lista de PSA">🔄 Actualizar precios</button></p>' +
-      (CAT && CAT.cotejo_pdf ? '<details class="lp-meta-cotejo"><summary>Precios: consultá vigencia y verificación</summary><p>PDF oficial consultado ' + esc(CAT.cotejo_pdf.fecha) + ': ' + esc(CAT.cotejo_pdf.verificados) + ' precios individuales cotejados. Los productos marcados sin verificar, packs y opciones de ingreso requieren confirmación con PSA. Si esta fecha no es reciente, confirmá todos los precios.</p></details>' : '') + promoStrip +
-      '<section id="lpPromocionesImagenes" aria-label="Imágenes de financiación"></section>' +
       '<input class="lp-search" id="lpSearch" type="search" placeholder="Buscar modelo, recarga o SKU" value="' + esc(busca) + '">' +
       '<div class="lp-chips" id="lpChips">' + chips + '</div>' +
       '<div class="lp-perfil-costo" id="lpPerfilCosto" aria-live="polite"></div><div id="lpList"></div></div>';
@@ -1649,30 +1634,14 @@
           (bAct.advertencia ? '<strong class="lp-plan-alerta" style="display:block">' + esc(bAct.advertencia) + ' <a target="_blank" rel="noopener noreferrer" href="' + esc(bAct.fuente_legal || PLANES.fuente_legal || '') + '">Legales PSA</a> · <a target="_blank" rel="noopener noreferrer" href="' + esc(bAct.fuente_imagen || PLANES.fuente || '') + '">Pieza PSA</a></strong>' : '');
       }
     }
-    var hostM = $('lpMediosLpm'), titM = $('lpMediosLpmTit');
+    var hostM = $('lpMediosLpm');
     if (hostM) {
       var mp = (MEDIOS_LPM && MEDIOS_LPM.bancos) || [];
-      if (!mp.length) {
-        hostM.hidden = true;
-        if (titM) titM.hidden = true;
-      } else {
-        var filasM = mp.map(function (m) {
-          var planes = (m.planes || []).filter(function (pl) { return Number(pl.cuotas) > 1; })
-            .map(function (pl) {
-              var tasa = pl.tasa;
-              var detalle = (tasa === null || tasa === undefined || tasa === '') ? 'tasa no informada' :
-                (Number(tasa) === 0 ? 'sin interés' : 'tasa ' + String(tasa) + '%');
-              return Number(pl.cuotas) + ' cuotas (' + detalle + ')';
-            }).filter(function (v, i, a) { return a.indexOf(v) === i; });
-          return '<span style="display:inline-block;margin:0 10px 6px 0">' + esc(m.nombre) + ': ' +
-            (planes.length ? esc(planes.join(' · ')) : 'un pago') + '</span>';
-        }).join('');
-        hostM.hidden = false;
-        if (titM) titM.hidden = false;
-        hostM.innerHTML = '<span style="display:block"><em>Medios de pago según la Lista de Precios PSA (' +
-          esc(String(MEDIOS_LPM.actualizado || '')) + '). Este origen no publica fechas: consultá vigencia y condiciones de cada promoción.</em></span>' + filasM;
-      }
+      hostM.innerHTML = '<h4>Medios de pago · Lista PSA</h4><p class="lp-medios-nota">Lista leída: ' + esc(String((MEDIOS_LPM && MEDIOS_LPM.actualizado) || 'sin fecha')) + '. Este origen no publica fechas de vigencia. Las tarjetas son representaciones visuales; confirmá con PSA cuotas, interés y condiciones antes de ofrecer.</p>' +
+        (mp.length ? '<div class="lp-medios-grid">' + mp.map(function(m){ return '<div class="lp-medio-card"><span aria-hidden="true">▰</span><b>' + esc(m.nombre || '') + '</b><small>' + esc(m.tipo === 'debit_card' ? 'Débito' : m.tipo === 'credit_card' ? 'Crédito' : 'Medio de pago') + '</small></div>'; }).join('') + '</div>' : '<p class="lp-medios-nota">No hay medios de pago disponibles. Consultá la Lista PSA.</p>');
     }
+    var cotejoHost=$('lpInfoCotejo');
+    if (cotejoHost) cotejoHost.innerHTML = CAT && CAT.cotejo_pdf ? '<p class="lp-medios-nota">Precios: PDF oficial consultado ' + esc(CAT.cotejo_pdf.fecha) + ' · ' + esc(CAT.cotejo_pdf.verificados) + ' precios individuales cotejados. Los productos sin verificar, packs y opciones de ingreso requieren confirmación con PSA. Si la fecha no es reciente, confirmá todos los precios.</p>' : '';
     if (hostC) {
       if (!bAct) hostC.innerHTML = '';
       else {
@@ -2128,7 +2097,7 @@
   function abrirSheet() {
     var sh = $('lpSheet');
     if (!sh) return;
-    var mediosExtra = $('lpMediosLpmTit'); if (mediosExtra) mediosExtra.open = false;
+    var mediosPanel=$('lpMediosPanel'); if(mediosPanel) mediosPanel.hidden=true; var mediosBtn=sh.querySelector('.lp-medios-toggle'); if(mediosBtn) mediosBtn.setAttribute('aria-expanded','false');
     pintarSheet();
     sh.classList.add('open');
     cargarPerfil();
@@ -2185,6 +2154,7 @@
     if (!sh) return;
     sh.classList.remove('open');
     sh.setAttribute('aria-hidden', 'true');
+    var medios=$('lpMediosPanel'); if(medios) medios.hidden=true; var mb=sh.querySelector('.lp-medios-toggle'); if(mb) mb.setAttribute('aria-expanded','false');
     var gan = $('lpSheetGanancia'); if (gan) gan.hidden = true;
     var ganBtn = sh.querySelector('.lp-gan-toggle'); if (ganBtn) ganBtn.setAttribute('aria-expanded', 'false');
     descuentoAbierto = '';
@@ -3118,7 +3088,7 @@
           var partes = String(valor || '').split('-');
           return partes.length === 3 ? (Number(partes[2]) + '/' + Number(partes[1]) + '/' + partes[0]) : valor;
         }
-        host.innerHTML = '<details class="lp-img-panel"><summary><span class="lp-img-icon" aria-hidden="true">📲</span><span>Imágenes de financiación<br><small style="font-weight:650;opacity:.7">Listas para compartir</small></span></summary><div class="lp-img-panel-body">' +
+        host.innerHTML = '<details class="lp-img-panel" open><summary><span class="lp-img-icon" aria-hidden="true">📲</span><span>Imágenes de financiación<br><small style="font-weight:650;opacity:.7">Listas para compartir</small></span></summary><div class="lp-img-panel-body">' +
           '<p class="lp-img-note">Confirmá siempre las condiciones con PSA antes de compartir: las imágenes y los legales pueden diferir.</p>' +
           (imagenes.some(function(x){ return x.desde === '2026-12-01' && x.hasta === '2026-12-10'; }) ? '<p class="lp-img-warning"><b>Atención:</b> La pieza de Credicoop/Cabal incluye 15 cuotas y el legal no; la de Hipotecario indica MODO y el legal excluye billetera electrónica. Confirmá con PSA antes de ofrecerlas.</p>' : '') +
           (imagenes.length ? '<div class="lp-img-grid">' + imagenes.map(function(x, i) {
@@ -3167,7 +3137,6 @@
   }
 
   function bind() {
-    cargarImagenesFinanciacion();
     var s = $('lpSearch');
     if (s) s.oninput = function () { busca = s.value || ''; pintarItems(); };
     var actBtn=$('lpActualizar'); if(actBtn && !actBtn._lpBound){ actBtn._lpBound=true; actBtn.onclick=actualizarPrecios; }

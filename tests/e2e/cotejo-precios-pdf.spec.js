@@ -6,12 +6,14 @@ async function lista(page,dia){
 }
 test('señala productos no verificados también al presupuestar', async ({page}) => {
  await lista(page,'2026-12-02');
- await expect(page.locator('#lpCont')).toContainText('324 precios individuales cotejados');
+ await expect(page.locator('#lpCont')).not.toContainText('324 precios individuales cotejados');
  await page.fill('#lpSearch','PSA UV LED');
  const item=page.locator('#lpList .lp-item').filter({hasText:'PSA UV LED'}).first();
  await expect(item).toContainText('Precio sin verificar');
  await item.locator('[data-act="mas"]').click(); await page.locator('#lpFab').click();
  await expect(page.locator('#lpSheetLines')).toContainText('precios no verificados');
+ await page.getByRole('button',{name:'Ver tarjetas y financiación'}).click();
+ await expect(page.locator('#lpInfoCotejo')).toContainText('324 precios individuales cotejados');
 });
 test('cuando el cotejo envejece se advierte incluso el producto cotejado', async ({page}) => {
  await lista(page,'2026-12-06');

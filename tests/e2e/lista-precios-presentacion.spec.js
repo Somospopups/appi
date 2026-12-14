@@ -12,18 +12,16 @@ test('sin perfil comprobado, no atribuye un costo de otra categoría', async ({p
  await expect(page.locator('#lpPerfilCosto')).not.toContainText('Costos:');
  await expect(item).not.toContainText('$612.260');
 });
-test('medios de pago aparecen solo cuando se despliegan y conservan advertencia',async({page})=>{
- await abrir(page);await page.locator('#lpList .lp-price-choice').last().click();await page.locator('#lpFab').click();
- const panel=page.locator('#lpMediosLpmTit');const contenido=page.locator('#lpMediosLpm');
- await expect(panel).toBeVisible();await expect(contenido).toBeHidden();
- await panel.locator('summary').click();await expect(contenido).toBeVisible();
- await expect(contenido).toContainText('Este origen no publica fechas');
- await panel.locator('summary').click();await expect(contenido).toBeHidden();
-});
-test('cotejo discreto conserva fecha, cobertura y advertencia',async({page})=>{
- await abrir(page);const panel=page.locator('.lp-meta-cotejo');
- await expect(panel.locator('summary')).toContainText('consultá vigencia');
- await expect(panel.locator('p')).toBeHidden();await panel.locator('summary').click();
- await expect(panel.locator('p')).toBeVisible();await expect(panel.locator('p')).toContainText('324 precios individuales cotejados');
- await expect(panel.locator('p')).toContainText('packs y opciones de ingreso requieren confirmación');
+test('lista limpia y botón de tarjetas reúne medios y placas en presupuesto',async({page})=>{
+ await abrir(page);
+ await expect(page.locator('#lpCont .lp-note, #lpActualizar, #lpCont .lp-meta-cotejo, #lpCont #lpPromocionesImagenes')).toHaveCount(0);
+ await page.locator('#lpList .lp-price-choice').last().click();await page.locator('#lpFab').click();
+ const btn=page.getByRole('button',{name:'Ver tarjetas y financiación'}), panel=page.locator('#lpMediosPanel');
+ await expect(btn).toBeVisible();await expect(panel).toBeHidden();await expect(page.locator('#lpMediosLpmTit')).toHaveCount(0);
+ await btn.click();await expect(panel).toBeVisible();await expect(panel.locator('.lp-medio-card')).not.toHaveCount(0);
+ await expect(panel).toContainText('Este origen no publica fechas de vigencia');
+ await expect(panel.locator('#lpInfoCotejo')).toContainText('324 precios individuales cotejados');
+ await expect(panel.locator('#lpInfoCotejo')).toContainText('requieren confirmación');
+ await expect(panel.locator('#lpPromocionesImagenes')).toContainText('Imágenes de financiación');
+ await btn.click();await expect(panel).toBeHidden();
 });

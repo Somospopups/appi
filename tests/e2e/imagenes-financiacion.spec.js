@@ -1,11 +1,19 @@
 const {test, expect} = require('@playwright/test');
 const {entrar, continuarLista} = require('./helpers/app-entrar.js');
 async function abrir(page, fecha) {
-  await page.addInitScript(dia => { window.__APPI_FECHA_PROMO__ = dia; }, fecha);
+  await page.addInitScript(dia => { window.__APPI_FECHA_PROMO__ = dia; localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111113', JSON.stringify({center:'02',number:'9802014',password:'solo-prueba',remember:false})); }, fecha);
+  await page.route('**/promociones-financiacion/manifest.json?*', route => route.fulfill({json:{fuente:'https://tienda.psa.com.ar/promociones_vigentes',imagenes:[
+    {nombre:'Nacionales A',archivo:'promociones-financiacion/pieza-95d6ba000bf5dc3b8f69.jpg',desde:'2026-12-01',hasta:'2026-12-10',fuente:'https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales_88.jpg'},
+    {nombre:'Nacionales B',archivo:'promociones-financiacion/pieza-1aba60ffb8bc8d878f2d.jpg',desde:'2026-12-01',hasta:'2026-12-10',fuente:'https://tienda.psa.com.ar/media/wysiwyg/Resumidas-Nacionales-2_54.jpg'},
+    {nombre:'Provinciales',archivo:'promociones-financiacion/pieza-bf67fd660681e9f0258c.jpg',desde:'2026-12-01',hasta:'2026-12-10',fuente:'https://tienda.psa.com.ar/media/wysiwyg/prueba.jpg'}]}}));
   await entrar(page);
   await page.evaluate(() => window.abrirLista());
   await continuarLista(page);
-  await page.locator('#lpPromocionesImagenes summary').click();
+  await page.fill('#lpSearch','611010510');
+  await page.locator('#lpList .lp-price-choice').last().click();
+  await page.locator('#lpFab').click();
+  await page.getByRole('button',{name:'Ver tarjetas y financiación'}).click();
+  await expect(page.locator('#lpPromocionesImagenes summary')).toBeVisible();
 }
 test('ofrece sólo las piezas verificadas y vigentes', async ({page}) => {
   await abrir(page, '2026-12-02');
@@ -14,7 +22,7 @@ test('ofrece sólo las piezas verificadas y vigentes', async ({page}) => {
   await expect(page.locator('#lpPromocionesImagenes')).toContainText('10/12/2026');
 });
 test('no ofrece imágenes vencidas', async ({page}) => {
-  await abrir(page, '2026-12-11');
+  await abrir(page, '2026-12-20');
   await expect(page.locator('#lpPromocionesImagenes [data-compartir-imagen]')).toHaveCount(0);
   await expect(page.locator('#lpPromocionesImagenes')).toContainText('No hay imágenes con vigencia verificada');
 });

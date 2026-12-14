@@ -1,3 +1,9 @@
+## v956 · Lista más directa
+
+La pantalla de lista comienza con la búsqueda y categorías. En Presupuesto, un ícono junto a ganancias abre los medios de pago y las placas de financiación vigentes. Las tarjetas mostradas son representaciones gráficas con los nombres de la Lista PSA, no imágenes oficiales recuperadas de ella. Conserva vigencia, confirmación de condiciones y advertencias de cotejo.
+
+Caché: `appi-v956-lista-limpia`.
+
 ## v955 · Publicación de la lectura de perfil PSA
 
 Se corrige el despliegue automático de `consulta-serial` para que GitHub Actions confirme la publicación sin interacción (`--yes`). La consulta de costos deja de esperar indefinidamente si no recibe respuesta. La función sigue dependiendo de que el despliegue termine correctamente y de la respuesta real de PSA.
@@ -16,7 +22,7 @@ Caché: `appi-v954-perfil-costos`.
 
 - Costos debajo de los botones, según categoría comercial y condición tributaria reconocidas del perfil conectado; si faltan datos no se adivinan costos.
 - La conexión y el mapeo requieren comprobarse con cuentas reales; hay productos sin costos y el PDF de costos puede no estar actualizado.
-- Versión **v955 · Segura**, caché `appi-v955-despliegue-perfil`.
+- Versión **v956 · Segura**, caché `appi-v956-lista-limpia`.
 
 ## v952 · Lista y presupuesto más ordenados
 

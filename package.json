@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "955.0.0",
-  "cacheName": "appi-v955-despliegue-perfil",
+  "version": "956.0.0",
+  "cacheName": "appi-v956-lista-limpia",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {
