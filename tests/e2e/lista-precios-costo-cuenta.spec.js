@@ -6,7 +6,7 @@ async function abrir(page, perfil) {
  await page.evaluate((p)=>{
   window.__quien='A';window.__conexion={center:'02',number:'9802014',password:'simulada'};
   window.APPIConexionPSA={owner:()=>window.__quien,get:()=>window.__conexion,coincideGuardada:c=>!!window.__conexion && c.center===window.__conexion.center && c.number===window.__conexion.number && c.password===window.__conexion.password};
-  const orig=window.fetch.bind(window); window.fetch=(url,opts)=>String(url).includes('/functions/v1/consulta-serial') && opts && JSON.parse(opts.body||'{}').action==='perfil' ? Promise.resolve({ok:true,json:async()=>({ok:!!p,perfil:p})}) : orig(url,opts);
+  const orig=window.fetch.bind(window); window.fetch=(url,opts)=>String(url).includes('/functions/v1/consulta-serial') && opts && JSON.parse(opts.body||'{}').action==='perfil' ? Promise.resolve({ok:true,json:async()=>({ok:!!p && window.__quien==='A',perfil:window.__quien==='A'?p:null})}) : orig(url,opts);
  },perfil);
  await page.evaluate(()=>window.abrirLista());await continuarLista(page);const later=page.getByRole('button',{name:'Más tarde'});if(await later.isVisible()) await later.click();await page.fill('#lpSearch','611010510');
 }
@@ -57,7 +57,7 @@ test('ignora una respuesta de perfil que llega luego del cambio de cuenta',async
   window.dispatchEvent(new Event('appi-auth-change'));
   window.__esperaPerfil({ok:true,json:async()=>({ok:true,perfil:{categoria:'DISTRIBUIDOR JUNIOR',tributaria:'MONOTRIBUTO'}})});
  });
- await expect(page.locator('#lpPerfilCosto')).toContainText('Costo no disponible');
+ await expect(page.locator('#lpPerfilCosto')).not.toContainText('DISTRIBUIDOR JUNIOR');
  await expect(page.locator('#lpList')).not.toContainText('$612.260');
 });
 test('con perfil válido pero sin costo oficial no inventa ganancia para un pack',async({page})=>{
@@ -69,4 +69,19 @@ test('con perfil válido pero sin costo oficial no inventa ganancia para un pack
  await item.locator('[data-act="mas"]').click();await page.locator('#lpFab').click();
  await expect(page.locator('#lpSheetGanancia')).toContainText('falta el costo de PSA');
  await expect(page.locator('#lpSheetGanancia')).toContainText('No se usa un costo estimado');
+});
+
+test('espera el descifrado de MI PSA antes de pedir el perfil',async({page})=>{
+ await page.addInitScript(() => localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111113', JSON.stringify({center:'02',number:'9802014',password:'solo-prueba',remember:false})));
+ await entrar(page);
+ await page.evaluate(()=>{
+  window.__cred=null;window.__consultas=0;let activar;
+  const listo=new Promise(resolve=>activar=resolve);window.__activar=()=>{window.__cred={center:'02',number:'9802014',password:'simulada'};activar(window.__cred)};
+  window.APPIConexionPSA={owner:()=> 'A',get:()=>window.__cred,coincideGuardada:c=>c===window.__cred,ready:()=>listo};
+  const orig=window.fetch.bind(window);window.fetch=(url,opts)=>String(url).includes('/functions/v1/consulta-serial') && opts && JSON.parse(opts.body||'{}').action==='perfil' ? (window.__consultas++,Promise.resolve({ok:true,json:async()=>({ok:true,perfil:{categoria:'DISTRIBUIDOR JUNIOR',tributaria:'MONOTRIBUTO'}})})) : orig(url,opts);
+ });
+ await page.evaluate(()=>window.abrirLista());await continuarLista(page);const later=page.getByRole('button',{name:'Más tarde'});if(await later.isVisible())await later.click();
+ await expect(page.locator('#lpPerfilCosto')).toContainText('Consultando');expect(await page.evaluate(()=>window.__consultas)).toBe(0);
+ await page.evaluate(()=>window.__activar());await expect(page.locator('#lpPerfilCosto')).toContainText('DISTRIBUIDOR JUNIOR');
+ await page.fill('#lpSearch','611010510');await expect(page.locator('#lpList .lp-costo-inline').last()).toContainText('$612.260');
 });

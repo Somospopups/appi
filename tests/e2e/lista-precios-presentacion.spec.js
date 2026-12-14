@@ -9,7 +9,7 @@ async function abrir(page){
 test('sin perfil comprobado, no atribuye un costo de otra categoría', async ({page})=>{
  await abrir(page); const item=page.locator('#lpList .lp-item').first();
  await expect(item.locator('.lp-costo-inline').last()).toContainText('Costo no disponible');
- await expect(page.locator('#lpPerfilCosto')).toContainText('verificá tu categoría');
+ await expect(page.locator('#lpPerfilCosto')).not.toContainText('Costos:');
  await expect(item).not.toContainText('$612.260');
 });
 test('medios de pago aparecen solo cuando se despliegan y conservan advertencia',async({page})=>{

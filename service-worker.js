@@ -1,4 +1,4 @@
-const CACHE_NAME = 'appi-v953-costo-personal';
+const CACHE_NAME = 'appi-v954-perfil-costos';
 const CACHE_PREFIX = 'appi-';
 // Donde el SW aparta una compartición hasta que la app la consume. No
 // empieza con el prefijo de la app para que el prune del activate no la borre.

@@ -1151,7 +1151,7 @@
     var host = $('lpList');
     if (!host) return;
     var perfilHost=$('lpPerfilCosto');
-    if (perfilHost) perfilHost.textContent = columnaPerfil() ? 'Costos: ' + PERFIL.categoria + ' · ' + PERFIL.tributaria + (GAN && GAN.vigencia ? ' · Lista PSA ' + GAN.vigencia : '') + (GAN && GAN.actualizado ? ' · leída ' + GAN.actualizado : '') : 'Costo no disponible: verificá tu categoría y condición tributaria en MI PSA.';
+    if (perfilHost) perfilHost.textContent = columnaPerfil() ? 'Costos: ' + PERFIL.categoria + ' · ' + PERFIL.tributaria + (GAN && GAN.vigencia ? ' · Lista PSA ' + GAN.vigencia : '') + (GAN && GAN.actualizado ? ' · leída ' + GAN.actualizado : '') : (PERFIL_ESTADO === 'consultando' ? 'Consultando tu categoría y condición tributaria en MI PSA…' : PERFIL_ESTADO === 'conexion' ? 'Conectá MI PSA para consultar tus costos.' : PERFIL_ESTADO === 'error' ? 'No se pudo consultar MI PSA. Comprobá la conexión y volvé a abrir la lista.' : 'PSA no informó una categoría y condición tributaria reconocibles. No se muestran costos estimados.');
     var list = filtrados();
     if (!list.length) {
       host.innerHTML = '<div class="lp-empty">Nada con esa búsqueda.</div>';
@@ -3456,6 +3456,7 @@
   var PERFIL_DIP = '';
   var PERFIL_TS = 0;
   var PERFIL_GENERACION = 0;
+  var PERFIL_ESTADO = 'inicio';
   function perfilContexto() {
     try {
       var api = window.APPIConexionPSA, owner = api && api.owner(), c = api && api.get();
@@ -3478,17 +3479,28 @@
   function actualizarPerfilVista() { if ($('lpList')) pintarItems(); pintarGanancia(); }
   function cargarPerfil(force) {
     if (!force && perfilFresco()) { actualizarPerfilVista(); return; }
-    perfilLoad(); actualizarPerfilVista();
-    var cfg = supabaseCfg(), ctx=perfilContexto();
-    if (!cfg || !ctx || !ctx.creds.password) { actualizarPerfilVista(); return; }
-    var ownerInicial=ctx.owner, creds=ctx.creds, generacion=PERFIL_GENERACION;
-    fetch(cfg.url + '/functions/v1/consulta-serial', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + (tokenActual() || cfg.anonKey) },
-      body: JSON.stringify({ action: 'perfil', center: creds.center, number: creds.number, password: creds.password })
-    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) { if(PERFIL_GENERACION === generacion && window.APPIConexionPSA.owner() === ownerInicial && window.APPIConexionPSA.coincideGuardada(creds) && res.ok && res.j && res.j.ok && res.j.perfil) { if (columnaDatos(res.j.perfil)) perfilSave(res.j.perfil); actualizarPerfilVista(); } })
-      .catch(function () { if (PERFIL_GENERACION === generacion && window.APPIConexionPSA && window.APPIConexionPSA.owner() === ownerInicial) actualizarPerfilVista(); });
+    perfilLoad(); PERFIL_ESTADO='consultando'; actualizarPerfilVista();
+    var cfg=supabaseCfg(), api=window.APPIConexionPSA;
+    var ownerInicial=api && api.owner && api.owner(), generacion=PERFIL_GENERACION;
+    if (!cfg || !ownerInicial || !api) { PERFIL_ESTADO='conexion'; actualizarPerfilVista(); return; }
+    // La contraseña puede seguir descifrándose cuando se abre la Lista.
+    // Esperar la misma conexión guardada, sin pedir otra vez los datos.
+    Promise.resolve().then(function(){ return api.ready ? api.ready() : null; }).then(function(){
+      if (PERFIL_GENERACION !== generacion || !window.APPIConexionPSA || window.APPIConexionPSA.owner() !== ownerInicial) return null;
+      var ctx=perfilContexto();
+      if (!ctx || !ctx.creds.password) { PERFIL_ESTADO='conexion'; actualizarPerfilVista(); return null; }
+      var creds=ctx.creds;
+      return fetch(cfg.url + '/functions/v1/consulta-serial', {
+        method: 'POST', headers: { 'Content-Type':'application/json', 'apikey':cfg.anonKey, 'Authorization':'Bearer ' + (tokenActual() || cfg.anonKey) },
+        body: JSON.stringify({action:'perfil',center:creds.center,number:creds.number,password:creds.password})
+      }).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j,creds:creds};});});
+    }).then(function(res){
+      if (!res || PERFIL_GENERACION !== generacion || !window.APPIConexionPSA || window.APPIConexionPSA.owner() !== ownerInicial || !window.APPIConexionPSA.coincideGuardada(res.creds)) return;
+      if (!res.ok || !res.j || !res.j.ok) PERFIL_ESTADO='error';
+      else if (res.j.perfil && columnaDatos(res.j.perfil)) { perfilSave(res.j.perfil); PERFIL_ESTADO='ok'; }
+      else PERFIL_ESTADO='incompleto';
+      actualizarPerfilVista();
+    }).catch(function(){ if (PERFIL_GENERACION === generacion && window.APPIConexionPSA && window.APPIConexionPSA.owner() === ownerInicial) { PERFIL_ESTADO='error'; actualizarPerfilVista(); } });
   }
   function normalPerfil(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
   function columnaDatos(perfil) {
@@ -3507,8 +3519,8 @@
     var e=entradaGanancia(p), normal=e && e.costos && Number(e.costos[col]), canje=e && e.costos_canje && Number(e.costos_canje[col]);
     return {confirmado:true,normal:normal>0?normal:0,canje:canje>0?canje:0};
   }
-  function limpiarPerfilCuenta() { PERFIL_GENERACION++; PERFIL=null; PERFIL_OWNER=''; PERFIL_DIP=''; PERFIL_TS=0; if ($('lpList')) pintarItems(); pintarGanancia(); }
-  window.addEventListener('appi-auth-change', limpiarPerfilCuenta);
+  function limpiarPerfilCuenta() { PERFIL_GENERACION++; PERFIL_ESTADO='conexion'; PERFIL=null; PERFIL_OWNER=''; PERFIL_DIP=''; PERFIL_TS=0; if ($('lpList')) pintarItems(); pintarGanancia(); }
+  window.addEventListener('appi-auth-change', function(){ limpiarPerfilCuenta(); setTimeout(function(){ if ($('lpList')) cargarPerfil(true); },0); });
   window.addEventListener('appi-person-change', limpiarPerfilCuenta);
   document.addEventListener('appi-psa-desconectada', limpiarPerfilCuenta);
   document.addEventListener('appi-psa-conectada', function(){ if ($('lpList')) cargarPerfil(true); });

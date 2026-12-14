@@ -37,6 +37,9 @@ jobs:
       - name: Validar sintaxis de la función segura
         run: npx --yes esbuild@0.25.10 supabase/functions/consulta-serial/index.ts --bundle --platform=neutral --format=esm --external:https://* --outfile=/tmp/consulta-serial.js
 
+      - name: Verificar extracción del perfil PSA
+        run: node tests/perfil-parser.node.mjs
+
       - name: Verificar URLs directas y respaldo
         run: npx playwright test tests/e2e/psa-sync-automatico.spec.js -g "URL directas" --reporter=line
 

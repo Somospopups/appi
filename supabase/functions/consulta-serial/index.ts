@@ -18,6 +18,7 @@
 // resp: { ok, serie, encontrado, usuario, telefono, domicilio, cp,
 //         localidad, producto, compra, vence }
 
+import { extraerPerfilCuenta } from './perfil-parser.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.8';
 
 const corsHeaders = {
@@ -770,7 +771,9 @@ async function ssoMinegocio(mi: Jar): Promise<string | null> {
       }
     }
     const ra = await fetch('https://minegocio.psa.com.ar/account', { headers: { 'User-Agent': UA, Cookie: cookieH(mn) }, redirect: 'manual' });
-    const html = decodificarLatin1(new Uint8Array(await ra.arrayBuffer()));
+    const bytes = new Uint8Array(await ra.arrayBuffer());
+    let html = '';
+    try { html = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (_) { html = decodificarLatin1(bytes); }
     if (!/Categor/i.test(html)) return null;
     return html;
   } catch (_) {
@@ -1073,13 +1076,10 @@ Deno.serve(async (req) => {
     try {
       const htmlMn = await ssoMinegocio(mi);
       if (htmlMn) {
-        const t = decodificarHtml(htmlMn);
-        const mc = t.match(/Categor[ií]a Comercial\s+([A-ZÁÉÍÓÚÑ ]+?)\s+Categor/i);
-        if (mc) categoria = mc[1].trim();
-        const mt = t.match(/Categor[ií]a Tributaria\s+([A-Za-zÁÉÍÓÚñ ]+?)\s+Sucursal/i);
-        if (mt) tributaria = mt[1].trim();
-        const mtel = t.match(/Tel[eé]fono celular\s*\+?(\d[\d\s-]{6,20})/);
-        if (mtel) telefono = '+' + mtel[1].replace(/[\s-]/g, '');
+        const datos = extraerPerfilCuenta(htmlMn);
+        categoria = datos.categoria;
+        tributaria = datos.tributaria;
+        telefono = datos.telefono;
       }
     } catch (_) {}
     return json({ ok: true, perfil: { categoria, tributaria, telefono, saldo, ultimaDevolucion, ts: new Date().toISOString() } });
