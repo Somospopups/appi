@@ -27,7 +27,7 @@ function initComun(cart, perfil) {
       localStorage.setItem('appi_psa_aislamiento_v937', '1');
       localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111113', JSON.stringify({ center: '02', number: '9802014', password: 'clave-de-prueba', remember: false }));
       localStorage.setItem('appi_lista_carrito_v1', JSON.stringify(a.cart));
-      if (a.perfil) localStorage.setItem('appi_dip_perfil_v1', JSON.stringify({ ts: Date.now(), perfil: a.perfil }));
+      if (a.perfil) localStorage.setItem('appi_lista_perfil_v2_11111111-1111-4111-8111-111111111113', JSON.stringify({ ts: Date.now(), dip:'2-9802014', perfil: a.perfil }));
     } catch (e) {}
   }, { cart, perfil });
 }
@@ -46,12 +46,13 @@ async function abrirSheetCon(page, cart, perfil) {
   await initComun(cart, perfil)(page);
   await base.entrar(page);
   mockGan(page);
+  await page.evaluate(p => {const orig=window.fetch.bind(window);window.fetch=(url,opts)=>String(url).includes('/functions/v1/consulta-serial') && opts && JSON.parse(opts.body||'{}').action==='perfil' ? Promise.resolve({ok:true,json:async()=>({ok:!!p,perfil:p})}) : orig(url,opts);}, perfil);
   await page.evaluate(() => window.abrirLista());
   await expect(page.locator('#lpFab')).toBeVisible({ timeout: 15000 });
   await base.continuarLista(page);
   await page.locator('#lpFab').click();
   await expect(page.locator('#lpSheet')).toHaveClass(/open/);
-  await expect(page.locator('#lpSheetGanancia')).toContainText('SOLO PARA VOS', { timeout: 15000 });
+  if (perfil) await expect(page.locator('#lpSheetGanancia')).toContainText('SOLO PARA VOS', { timeout: 15000 });
 }
 
 test('tarjeta privada: ganancia real con la columna del perfil (RI · DC-CE-LE)', async ({ page }) => {
@@ -81,15 +82,11 @@ test('línea Plan canje: usa el costo de la lista canje', async ({ page }) => {
   await expect(gan).toContainText('40%');
 });
 
-test('ítem sin lista: estimación 30% marcada y columna por defecto', async ({ page }) => {
-  // El paquete de ingreso no tiene costo en el PDF: 1.216.050 × 30% = 364.815 estimado.
-  // Sin perfil → columna por defecto RI/Mono · DC/CE/LE.
+test('sin perfil verificado no calcula una ganancia con una categoría supuesta', async ({ page }) => {
   await abrirSheetCon(page, { 'ING-P-S4-BIANCO': 1 }, null);
   const gan = page.locator('#lpSheetGanancia');
-  await expect(gan).toContainText('$364.815');
-  await expect(gan).toContainText('est. 30%');
-  await expect(gan).toContainText('ítem(s) sin lista');
-  await expect(gan).toContainText('RI/Mono · DC/CE/LE');
+  await expect(gan).toContainText('No se puede calcular tu ganancia');
+  await expect(gan).not.toContainText('$364.815');
 });
 
 test('la ganancia no se manda a WhatsApp: el botón se quitó (f2d4931, v890)', async ({ page }) => {
@@ -118,7 +115,7 @@ test('sync de perfil: perfil viejo → se refresca solo con action "perfil"', as
       localStorage.setItem('appi_psa_aislamiento_v937', '1');
       localStorage.setItem('appi_psa_privado_v2_11111111-1111-4111-8111-111111111113', JSON.stringify({ center: '02', number: '9802014', password: 'clave-de-prueba', remember: false }));
       localStorage.setItem('appi_lista_carrito_v1', JSON.stringify({ '611010580': 1 }));
-      localStorage.setItem('appi_dip_perfil_v1', JSON.stringify({ ts: Date.now() - 2 * 86400000, perfil: PERFIL }));
+      localStorage.setItem('appi_lista_perfil_v2_11111111-1111-4111-8111-111111111113', JSON.stringify({ ts: Date.now() - 2 * 86400000, dip:'2-9802014', perfil: PERFIL }));
     } catch (e) {}
   });
   await base.entrar(page);

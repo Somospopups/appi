@@ -6,18 +6,11 @@ async function abrir(page){
  await entrar(page);await page.evaluate(()=>window.abrirLista());await continuarLista(page);
  await page.fill('#lpSearch','611010510');
 }
-test('costo de distribuidor ordenado, plegado y sin agregar producto al tocar', async ({page})=>{
- await abrir(page); const item=page.locator('#lpList .lp-item').first();const costo=item.locator('.lp-costo');
- await expect(costo.locator('summary')).toHaveText('Ver costo distribuidor');
- await expect(costo.locator('.lp-costo-datos')).toBeHidden();
- await expect(page.locator('#lpFab')).toBeHidden();
- await costo.locator('summary').click();
- await expect(costo.locator('.lp-costo-datos')).toBeVisible();
- await expect(costo.locator('.lp-costo-datos')).toContainText('Junior · RI/Mono');
- await expect(costo.locator('.lp-costo-datos')).toContainText('$612.260');
- await expect(costo.locator('.lp-costo-datos')).toContainText('$551.034');
- await expect(page.locator('#lpFab')).toBeHidden();
- await item.locator('.lp-price-choice').last().click(); await expect(page.locator('#lpFab')).toBeVisible();
+test('sin perfil comprobado, no atribuye un costo de otra categoría', async ({page})=>{
+ await abrir(page); const item=page.locator('#lpList .lp-item').first();
+ await expect(item.locator('.lp-costo-inline').last()).toContainText('Costo no disponible');
+ await expect(page.locator('#lpPerfilCosto')).toContainText('verificá tu categoría');
+ await expect(item).not.toContainText('$612.260');
 });
 test('medios de pago aparecen solo cuando se despliegan y conservan advertencia',async({page})=>{
  await abrir(page);await page.locator('#lpList .lp-price-choice').last().click();await page.locator('#lpFab').click();

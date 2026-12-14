@@ -770,24 +770,19 @@
       '.lp-sec{margin:12px 0 6px;font-size:11px;font-weight:900;color:#0b5878;letter-spacing:.4px;text-transform:uppercase}' +
       '.lp-canje{ background:rgba(91,141,239,0.06); border-left:3px solid #5b8def; } .lp-canje .lp-item-txt b{ color:#3d63c9; } .lp-item{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 8px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.8);position:relative;transition:all .2s ease}' +
       '.lp-item-txt{flex:1;min-width:0}' +
-      '.lp-item.lp-item-con-costo{flex-wrap:wrap}' +
-      '.lp-item .lp-costo{flex:0 0 100%;min-width:0;margin-top:5px;border-top:1px solid rgba(11,88,120,.1);padding-top:6px}' +
-      '.lp-item-has-canje .lp-costo{grid-column:1/-1}' +
-      '.lp-costo summary,.lp-meta-cotejo summary,.lp-medios-extra summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px}' +
-      '.lp-costo summary::-webkit-details-marker,.lp-meta-cotejo summary::-webkit-details-marker,.lp-medios-extra summary::-webkit-details-marker{display:none}' +
-      '.lp-costo summary{width:fit-content;color:#0b5878;font-size:11px;line-height:1.3;font-weight:800;padding:5px 7px;border-radius:9px;background:rgba(11,88,120,.07)}' +
-      '.lp-costo summary:after,.lp-meta-cotejo summary:after,.lp-medios-extra summary:after{content:"⌄";margin-left:auto;font-size:15px;line-height:1}' +
-      '.lp-costo[open] summary:after,.lp-meta-cotejo[open] summary:after,.lp-medios-extra[open] summary:after{transform:rotate(180deg)}' +
-      '.lp-costo-datos{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 14px;padding:9px 7px 3px;font-size:12px;line-height:1.4;color:#356154}' +
-      '.lp-costo-datos strong{font-size:13px;color:#075d52;white-space:nowrap}.lp-costo-datos small{font-size:10px;opacity:.8}' +
+      '.lp-costo-inline{display:block;margin:4px 0 0;text-align:center;color:#466b66;font-size:9px;font-weight:750;line-height:1.25;overflow-wrap:anywhere}' +
+      '.lp-costo-inline strong{font-weight:900;white-space:nowrap}' +
+      '.lp-price-col{min-width:0;display:flex;flex-direction:column;align-self:center}' +
+      '.lp-costo-aviso{grid-column:1/-1;flex:0 0 100%;font-size:10px;line-height:1.3;color:#68746f;margin:4px 0 0;text-align:right}' +
+      '.lp-perfil-costo{margin:7px 0 10px;font-size:11px;line-height:1.35;color:#526b6a}' +
       '.lp-meta-cotejo{margin:8px 0 12px;color:#4b666d;font-size:11px;line-height:1.4}' +
       '.lp-meta-cotejo summary{width:fit-content;padding:6px 9px;border-radius:9px;background:rgba(11,88,120,.06);font-weight:800;color:#315f6d}' +
       '.lp-meta-cotejo p{margin:7px 4px 0;max-width:650px;line-height:1.45}' +
       '.lp-medios-extra{margin:15px 0 14px;border:1px solid rgba(11,88,120,.15);border-radius:14px;background:rgba(11,88,120,.04);overflow:hidden}' +
       '.lp-medios-extra[hidden]{display:none!important}.lp-medios-extra summary{min-height:48px;padding:0 13px;color:#0b5878;font-size:12px;font-weight:850}' +
       '.lp-medios-extra .lp-plan-info{margin:0 8px 8px;background:transparent;border:0;padding:8px}' +
-      'body.dark .lp-costo summary,body.dark .lp-meta-cotejo summary,body.dark .lp-medios-extra summary{color:#a5dbe7;background:rgba(112,181,200,.12)}' +
-      'body.dark .lp-costo-datos,body.dark .lp-costo-datos strong,body.dark .lp-meta-cotejo{color:#c5e4e6}' +
+      'body.dark .lp-meta-cotejo summary,body.dark .lp-medios-extra summary{color:#a5dbe7;background:rgba(112,181,200,.12)}' +
+      'body.dark .lp-costo-inline,body.dark .lp-costo-aviso,body.dark .lp-meta-cotejo{color:#c5e4e6}' +
       '.lp-item-has-canje{display:grid;grid-template-columns:44px minmax(0,1fr) repeat(2,minmax(0,min(160px,calc(28% - 5px))));align-items:center;column-gap:6px;row-gap:0}' +
       '.lp-item-has-canje.lp-item-no-photo{grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,min(160px,calc(28% - 5px))))}' +
       '.lp-item-has-canje .lp-item-txt,.lp-item-has-canje.lp-item-no-photo .lp-item-txt{grid-column:auto}' +
@@ -1149,12 +1144,14 @@
       '<section id="lpPromocionesImagenes" aria-label="Imágenes de financiación"></section>' +
       '<input class="lp-search" id="lpSearch" type="search" placeholder="Buscar modelo, recarga o SKU" value="' + esc(busca) + '">' +
       '<div class="lp-chips" id="lpChips">' + chips + '</div>' +
-      '<div id="lpList"></div></div>';
+      '<div class="lp-perfil-costo" id="lpPerfilCosto" aria-live="polite"></div><div id="lpList"></div></div>';
   }
 
   function pintarItems() {
     var host = $('lpList');
     if (!host) return;
+    var perfilHost=$('lpPerfilCosto');
+    if (perfilHost) perfilHost.textContent = columnaPerfil() ? 'Costos: ' + PERFIL.categoria + ' · ' + PERFIL.tributaria + (GAN && GAN.vigencia ? ' · Lista PSA ' + GAN.vigencia : '') + (GAN && GAN.actualizado ? ' · leída ' + GAN.actualizado : '') : 'Costo no disponible: verificá tu categoría y condición tributaria en MI PSA.';
     var list = filtrados();
     if (!list.length) {
       host.innerHTML = '<div class="lp-empty">Nada con esa búsqueda.</div>';
@@ -1195,18 +1192,11 @@
       var promoBadge = ben
         ? '<small class="lp-product-promo">⚡ CYBER · ' + (mismoBeneficio ? '' : (benCanje && !benNormal ? 'CANJE ' : 'NORMAL ')) + ben.porcentaje + '% OFF</small>'
         : '';
-      // Lista de Precios PSA: lista, canje y control reales por producto.
+      // Costos de la columna real de la cuenta; nunca se usa DJ_RI por defecto.
+      var costoCuenta = costosParaCuenta(L);
+      var costoNormal = costoCuenta.normal;
+      var costoCanje = costoCuenta.canje;
       var lpmTxt = '';
-      if (L.lpm && Number(L.lpm.lista) > 0) {
-        var lpmVig = (L.lpm.vigencia && L.lpm.vigencia.to) ? String(L.lpm.vigencia.to).slice(0, 10) : '';
-        var tituloCosto = L.lpm.audiencia === 'D' ? 'Costo distribuidor' : 'Valor Lista PSA';
-        var segmentoCosto = L.lpm.audiencia === 'D' ? (L.lpm.segmento === 'DJ_RI' ? 'Junior · RI/Mono' : (L.lpm.segmento || 'Segmento no informado')) : ('Audiencia ' + (L.lpm.audiencia || 'no informada'));
-        lpmTxt = '<details class="lp-costo"><summary>Ver ' + esc(tituloCosto.toLowerCase()) + '</summary><div class="lp-costo-datos"><span>' + esc(segmentoCosto) + '</span><strong>' + money(L.lpm.lista) + '</strong>' +
-          (Number(L.lpm.canje) > 0 ? '<span>Canje: <strong>' + money(L.lpm.canje) + '</strong></span>' : '') +
-          (Number(L.lpm.promo) > 0 ? '<span>Promo: <strong>' + money(L.lpm.promo) + '</strong></span>' : '') +
-          (L.lpm.control ? '<small>Control: ' + esc(String(L.lpm.control).slice(0, 10)) + '</small>' : '') +
-          (lpmVig ? '<small>Catálogo hasta: ' + esc(lpmVig) + '</small>' : '') + '</div></details>';
-      }
       var clsItem = 'lp-item' + (lpmTxt ? ' lp-item-con-costo' : '') + (tieneCanje ? ' lp-item-has-canje' : '') + (tieneCanje && !L.foto ? ' lp-item-no-photo' : '') + (seleccionado ? ' lp-item-selected' : '') + ((L.grupo === 'packs' || L.grupo === 'ingreso') ? ' lp-item-is-pack' : '');
       html += '<div class="' + clsItem + '" data-sku="' + esc(L.clave) + '">' +
         fotoHtml +
@@ -1214,22 +1204,22 @@
           (tieneCanje ? '' : (benNormal ? '<em><s>' + money(L.precio_original) + '</s> ' + money(L.precio) + '</em>' : '<em>' + money(L.precio) + '</em>')) + '</div>';
       if (tieneCanje) {
         html += '<div class="lp-price-options">' +
-          '<button type="button" class="lp-price-choice lp-price-choice-canje' + (benCanje ? ' has-product-promo' : '') + (qCanje ? ' is-in-cart' : '') + '" data-act="mas" data-price-sku="' + esc(L.canjeClave) + '" aria-label="Agregar a precio de canje' + (benCanje ? ' con ' + benCanje.porcentaje + ' por ciento de descuento' : '') + '">' +
+          '<div class="lp-price-col"><button type="button" class="lp-price-choice lp-price-choice-canje' + (benCanje ? ' has-product-promo' : '') + (qCanje ? ' is-in-cart' : '') + '" data-act="mas" data-price-sku="' + esc(L.canjeClave) + '" aria-label="Agregar a precio de canje' + (benCanje ? ' con ' + benCanje.porcentaje + ' por ciento de descuento' : '') + '">' +
             '<span class="lp-price-choice-label">Precio de canje' + (benCanje ? ' · −' + benCanje.porcentaje + '%' : '') + '</span>' +
             (benCanje ? '<s>' + money(L.plan_canje_original) + '</s>' : '') + '<strong>' + money(L.plan_canje) + '</strong>' +
             '<small class="lp-price-choice-count">' + (qCanje ? '✓ Elegido · ' + qCanje : 'Tocar para agregar') + '</small>' +
-          '</button>' +
-          '<button type="button" class="lp-price-choice' + (benNormal ? ' has-product-promo' : '') + (q ? ' is-in-cart' : '') + '" data-act="mas" data-price-sku="' + esc(L.clave) + '" aria-label="Agregar a precio normal' + (benNormal ? ' con ' + benNormal.porcentaje + ' por ciento de descuento' : '') + '">' +
+          '</button>' + (costoCanje ? '<small class="lp-costo-inline">Costo canje<br><strong>' + money(costoCanje) + '</strong></small>' : '<small class="lp-costo-inline">Costo canje no disponible</small>') + '</div>' +
+          '<div class="lp-price-col"><button type="button" class="lp-price-choice' + (benNormal ? ' has-product-promo' : '') + (q ? ' is-in-cart' : '') + '" data-act="mas" data-price-sku="' + esc(L.clave) + '" aria-label="Agregar a precio normal' + (benNormal ? ' con ' + benNormal.porcentaje + ' por ciento de descuento' : '') + '">' +
             '<span class="lp-price-choice-label">Precio normal' + (benNormal ? ' · −' + benNormal.porcentaje + '%' : '') + '</span>' +
             (benNormal ? '<s>' + money(L.precio_original) + '</s>' : '') + '<strong>' + money(L.precio) + '</strong>' +
             '<small class="lp-price-choice-count">' + (q ? '✓ Elegido · ' + q : 'Tocar para agregar') + '</small>' +
-          '</button>' +
+          '</button>' + (costoNormal ? '<small class="lp-costo-inline">Tu costo<br><strong>' + money(costoNormal) + '</strong></small>' : '<small class="lp-costo-inline">Costo no disponible</small>') + '</div>' +
         '</div>';
       } else {
-        html += '<div class="lp-qty">' +
+        html += '<div class="lp-price-col"><div class="lp-qty">' +
           (q ? '<button type="button" class="ghost" data-act="menos" aria-label="Quitar">−</button><i>' + q + '</i>' : '') +
           '<button type="button" data-act="mas" aria-label="Agregar">+</button>' +
-        '</div>';
+        '</div>' + (costoNormal ? '<small class="lp-costo-inline">Tu costo<br><strong>' + money(costoNormal) + '</strong></small>' : '<small class="lp-costo-inline">Costo no disponible</small>') + '</div>';
       }
       html += lpmTxt + '</div>';
     });
@@ -3193,7 +3183,7 @@
     };
     var list = $('lpList');
     if (list) list.onclick = function (e) {
-      if (e.target.closest('.lp-costo')) return;
+      if (e.target.closest('.lp-costo-inline,.lp-costo-aviso')) return;
       var flyerBtn = e.target.closest('[data-flyer-popup]');
       if (flyerBtn) {
         e.stopPropagation();
@@ -3437,6 +3427,7 @@
   function abrirLista() {
     estilo();
     crearVista();
+    perfilLoad();
     if (typeof showView === 'function') showView('view-lista');
     var cont = $('lpCont');
     if (cont) cont.innerHTML = htmlLista();
@@ -3449,6 +3440,7 @@
       if (cont2) cont2.innerHTML = htmlLista();
       bind();
       pintarTodo();
+      cargarPerfil(true);
     });
   }
 
@@ -3460,49 +3452,66 @@
   var GAN = null;
   var GAN_STATE = 'loading';
   var PERFIL = null;
-  function perfilLoad() {
-    PERFIL = null;
+  var PERFIL_OWNER = '';
+  var PERFIL_DIP = '';
+  var PERFIL_TS = 0;
+  var PERFIL_GENERACION = 0;
+  function perfilContexto() {
     try {
-      var j = JSON.parse(localStorage.getItem(LS_PERFIL) || 'null');
-      if (j && j.perfil && j.ts) PERFIL = j.perfil;
-    } catch (e) {}
+      var api = window.APPIConexionPSA, owner = api && api.owner(), c = api && api.get();
+      if (!owner || !c || !api.coincideGuardada(c)) return null;
+      return {owner:owner, dip:String(c.center).replace(/\D/g,'').replace(/^0+/, '') + '-' + String(c.number).replace(/\D/g,'').replace(/^0+/, ''), creds:c};
+    } catch (_) { return null; }
+  }
+  function perfilLoad() {
+    // No se usa un perfil guardado para elegir costos: cada ingreso verifica
+    // categoría y condición con la conexión PSA de la cuenta actual.
+    PERFIL_GENERACION++; PERFIL = null; PERFIL_OWNER = ''; PERFIL_DIP = ''; PERFIL_TS = 0;
   }
   function perfilSave(perfil) {
-    try { localStorage.setItem(LS_PERFIL, JSON.stringify({ ts: Date.now(), perfil: perfil })); } catch (e) {}
-    PERFIL = perfil;
+    var ctx = perfilContexto(); if (!ctx) return;
+    var j={ts:Date.now(),perfil:perfil,dip:ctx.dip};
+    try { localStorage.setItem(LS_PERFIL, JSON.stringify({ts:j.ts,perfil:perfil,owner:ctx.owner,dip:ctx.dip})); } catch (_) {}
+    PERFIL=perfil; PERFIL_OWNER=ctx.owner; PERFIL_DIP=ctx.dip; PERFIL_TS=j.ts;
   }
-  function perfilFresco() {
-    try {
-      var j = JSON.parse(localStorage.getItem(LS_PERFIL) || 'null');
-      return !!(j && j.ts && (Date.now() - j.ts) < 24 * 3600 * 1000 && j.perfil);
-    } catch (e) { return false; }
-  }
+  function perfilFresco() { var ctx=perfilContexto(); return !!(ctx && PERFIL && PERFIL_OWNER===ctx.owner && PERFIL_DIP===ctx.dip && Date.now()-PERFIL_TS>=0 && Date.now()-PERFIL_TS<24*3600*1000); }
+  function actualizarPerfilVista() { if ($('lpList')) pintarItems(); pintarGanancia(); }
   function cargarPerfil(force) {
-    perfilLoad();
-    if (!force && perfilFresco()) { pintarGanancia(); return; }
-    var cfg = supabaseCfg();
-    var creds = null;
-    try { creds = window.APPIConexionPSA.get(); } catch (e) {}
-    if (!cfg || !creds || !creds.center || !creds.number || !creds.password) { pintarGanancia(); return; }
-    var ownerInicial = window.APPIConexionPSA.owner();
+    if (!force && perfilFresco()) { actualizarPerfilVista(); return; }
+    perfilLoad(); actualizarPerfilVista();
+    var cfg = supabaseCfg(), ctx=perfilContexto();
+    if (!cfg || !ctx || !ctx.creds.password) { actualizarPerfilVista(); return; }
+    var ownerInicial=ctx.owner, creds=ctx.creds, generacion=PERFIL_GENERACION;
     fetch(cfg.url + '/functions/v1/consulta-serial', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + (tokenActual() || cfg.anonKey) },
       body: JSON.stringify({ action: 'perfil', center: creds.center, number: creds.number, password: creds.password })
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) { if(ownerInicial && window.APPIConexionPSA.owner() === ownerInicial && window.APPIConexionPSA.coincideGuardada(creds) && res.ok && res.j && res.j.ok && res.j.perfil) perfilSave(res.j.perfil); pintarGanancia(); })
-      .catch(function () { pintarGanancia(); });
+      .then(function (res) { if(PERFIL_GENERACION === generacion && window.APPIConexionPSA.owner() === ownerInicial && window.APPIConexionPSA.coincideGuardada(creds) && res.ok && res.j && res.j.ok && res.j.perfil) { if (columnaDatos(res.j.perfil)) perfilSave(res.j.perfil); actualizarPerfilVista(); } })
+      .catch(function () { if (PERFIL_GENERACION === generacion && window.APPIConexionPSA && window.APPIConexionPSA.owner() === ownerInicial) actualizarPerfilVista(); });
   }
-  function columnaPerfil() {
-    var f = PERFIL || {};
-    var trib = String(f.tributaria || '').toLowerCase();
-    var cat = String(f.categoria || '').toLowerCase();
-    var t = (trib.indexOf('no cat') >= 0 || trib.indexOf('no insc') >= 0) ? 'nc' : 'ri';
-    var c = !cat ? 'c'
-      : (cat.indexOf('lider') >= 0 || cat.indexOf('coordinador') >= 0 || cat.indexOf('calificado') >= 0) ? 'c'
-      : (cat.indexOf('junior') >= 0) ? 'j' : 'd';
-    return t + '_' + c;
+  function normalPerfil(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
+  function columnaDatos(perfil) {
+    var trib = normalPerfil(perfil && perfil.tributaria), cat = normalPerfil(perfil && perfil.categoria), t='', c='';
+    if (/no\s*(categorizad|inscript)/.test(trib)) t='nc';
+    else if (/^(monotribut|responsable\s+inscript)/.test(trib)) t='ri';
+    if (/junior/.test(cat)) c='j';
+    else if (/lider|coordinador|calificado/.test(cat)) c='c';
+    else if (/distribuidor/.test(cat)) c='d';
+    return t && c ? t+'_'+c : null;
   }
+  function columnaPerfil() { return perfilFresco() ? columnaDatos(PERFIL) : null; }
+  function costosParaCuenta(p) {
+    var col=columnaPerfil();
+    if (!col || !GAN || !GAN.productos) return {confirmado:false,normal:0,canje:0};
+    var e=entradaGanancia(p), normal=e && e.costos && Number(e.costos[col]), canje=e && e.costos_canje && Number(e.costos_canje[col]);
+    return {confirmado:true,normal:normal>0?normal:0,canje:canje>0?canje:0};
+  }
+  function limpiarPerfilCuenta() { PERFIL_GENERACION++; PERFIL=null; PERFIL_OWNER=''; PERFIL_DIP=''; PERFIL_TS=0; if ($('lpList')) pintarItems(); pintarGanancia(); }
+  window.addEventListener('appi-auth-change', limpiarPerfilCuenta);
+  window.addEventListener('appi-person-change', limpiarPerfilCuenta);
+  document.addEventListener('appi-psa-desconectada', limpiarPerfilCuenta);
+  document.addEventListener('appi-psa-conectada', function(){ if ($('lpList')) cargarPerfil(true); });
   function entradaGanancia(p) {
     if (!GAN || !GAN.productos) return null;
     var keys = [];
@@ -3522,7 +3531,7 @@
       var p = ln.p, q = ln.q;
       var precioVenta = Number.isFinite(Number(ln.precioFinal)) ? Number(ln.precioFinal) : Number(p.precio) || 0;
       var e = entradaGanancia(p);
-      var fuentes = e ? (p.canje ? (e.costos_canje || e.costos) : e.costos) : null;
+      var fuentes = e ? (p.canje ? e.costos_canje : e.costos) : null;
       var costo = fuentes ? Number(fuentes[col]) || 0 : 0;
       var estimado = !fuentes || !costo;
       if (estimado) { costo = precioVenta * 0.70; faltan++; }
@@ -3600,7 +3609,9 @@
       host.innerHTML = '<div class="lp-gan"><div class="lp-gan-foot">🔒 Calculando tu ganancia con las listas de PSA…</div></div>';
       return;
     }
+    if (!columnaPerfil()) { host.innerHTML = '<div class="lp-gan"><div class="lp-gan-foot">No se puede calcular tu ganancia: no se pudo verificar tu categoría y condición tributaria en PSA.</div></div>'; return; }
     var g = gananciaResumen();
+    if (g.faltan) { host.innerHTML = '<div class="lp-gan"><div class="lp-gan-foot">No se puede calcular tu ganancia: falta el costo de PSA para ' + g.faltan + ' producto(s). No se usa un costo estimado.</div></div>'; return; }
     var pct = Math.round(g.margen * 100);
 
     var pago = pagoActual();

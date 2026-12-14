@@ -1,5 +1,11 @@
 # APPI
 
+## v953 · Costos según la cuenta PSA
+
+- Costos debajo de los botones, según categoría comercial y condición tributaria reconocidas del perfil conectado; si faltan datos no se adivinan costos.
+- La conexión y el mapeo requieren comprobarse con cuentas reales; hay productos sin costos y el PDF de costos puede no estar actualizado.
+- Versión **v953 · Segura**, caché `appi-v953-costo-personal`.
+
 ## v952 · Lista y presupuesto más ordenados
 
 - Medios de pago LPM bajo desplegable cerrado; los costos por producto se consultan en una sección compacta sin agregarlos al carrito.
