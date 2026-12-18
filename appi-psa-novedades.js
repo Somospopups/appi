@@ -9,7 +9,7 @@
  * nuevo en el dispositivo.
  */
 (function () { 'use strict';
-  var V = '?v=942';
+  var V = '?v=961';
   var CARGANDO = null;
   var CACHE = null;
   var GENERACION = 0;
@@ -62,6 +62,7 @@
     function terminar() { if (CARGANDO === intento) CARGANDO = null; }
     fetch(c.url + '/functions/v1/psa-en-accion' + V, {
       method: 'POST',
+      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined,
       headers: { 'Content-Type': 'application/json', apikey: c.anonKey, Authorization: 'Bearer ' + (token() || c.anonKey) },
       body: JSON.stringify({ center: psa.center, number: psa.number, password: psa.password, accion: 'novedades' })
     }).then(function (r) {
@@ -97,7 +98,7 @@
       if (!url || (tipo !== 'IMG' && tipo !== 'PDF') || vistos[url]) return;
       vistos[url] = true; salida.push({ url: url, tipo: tipo });
     });
-    return salida.slice(0, 40);
+    return salida;
   }
   function galeria(flyers, indices, sinCategoria) {
     if (!indices.length) return '';
@@ -211,7 +212,8 @@
     });
     var sueltos = flyers.map(function (_, i) { return i; }).filter(function (i) { return !asociados[i]; });
     var vacio = chats.length ? 'Sin novedades nuevas.' : 'PSA no tiene novedades de difusión publicadas por ahora.';
-    return '<div class="psa-novedades-lista">' + (out || '<p>' + vacio + '</p>') + '</div>' + galeria(flyers, sueltos, true);
+    var aviso = j && j.incompleto ? '<p>No se pudieron revisar todos los canales de difusión. Volvé a consultar o revisá PSA en Acción.</p>' : '';
+    return aviso + '<div class="psa-novedades-lista">' + (out || '<p>' + (j && j.incompleto ? 'Consulta incompleta.' : vacio) + '</p>') + '</div>' + galeria(flyers, sueltos, true);
   }
 
   function pintar(motivo, datos) {
@@ -231,6 +233,9 @@
     if (head) head.setAttribute('aria-expanded', 'true');
     var body = document.getElementById('psaNovedadesBody');
     if (body) body.hidden = false;
+    // Cada apertura solicita de nuevo: no reutilizar una copia anterior.
+    // Invalidar también respuestas de aperturas anteriores aún pendientes.
+    GENERACION++; CACHE = null; CARGANDO = null;
     pintar('Cargando novedades…', null);
     cargar(function (err, datos) { pintar(err, datos); });
   }

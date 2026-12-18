@@ -29,8 +29,9 @@ const json = (data: unknown, status = 200) => new Response(JSON.stringify(data),
 
 const PSA = 'https://psaenaccion.psa.com.ar';
 const UA = 'APPI-novedades/1.0';
-const MAX_CHATS = 12;
-const MAX_MENSAJES = 40;
+const MAX_CHATS = 50;
+const MAX_MENSAJES = 200;
+const MAX_PAGINAS = 6;
 
 type Json = Record<string, unknown>;
 
@@ -59,6 +60,8 @@ function filas(data: unknown): Json[] {
 async function api(ruta: string, token: string, init: RequestInit = {}): Promise<unknown> {
   const res = await fetch(PSA + ruta, {
     ...init,
+    redirect: 'error',
+    signal: AbortSignal.timeout(10000),
     headers: {
       Authorization: 'Bearer ' + token,
       Accept: 'application/json',
@@ -77,6 +80,27 @@ async function api(ruta: string, token: string, init: RequestInit = {}): Promise
     throw new Error('PSA en Acción ' + ruta + ': ' + detalle);
   }
   return cuerpo;
+}
+
+// El paginador jamás confía en una URL externa ni cambia de recurso.
+// En el listado exige que cada página conserve el filtro exclusivo BC.
+async function paginas(ruta: string, token: string, limite: number, soloDifusion = false): Promise<{ items: Json[]; incompleto: boolean }> {
+  const original = new URL(PSA + ruta), items: Json[] = [], visitadas = new Set<string>();
+  let siguiente: string | null = original.href;
+  for (let pagina = 0; siguiente && pagina < MAX_PAGINAS && items.length < limite; pagina++) {
+    const u = new URL(siguiente, original.href);
+    if (u.origin !== PSA || u.username || u.password || u.pathname !== original.pathname || (soloDifusion && u.searchParams.get('type') !== 'BC') || visitadas.has(u.href)) {
+      return { items, incompleto: true };
+    }
+    visitadas.add(u.href);
+    const respuesta = await api(u.pathname + u.search, token);
+    const lista = filas(respuesta), disponibles = limite - items.length;
+    items.push(...lista.slice(0, disponibles));
+    if (lista.length > disponibles) return { items, incompleto: true };
+    const next = respuesta && typeof respuesta === 'object' && !Array.isArray(respuesta) ? (respuesta as Json).next : null;
+    siguiente = typeof next === 'string' && next ? new URL(next, u.href).href : null;
+  }
+  return { items, incompleto: !!siguiente };
 }
 
 /** Login con las credenciales de MI PSA. Nunca se registra la clave. */
@@ -175,8 +199,8 @@ Deno.serve(async (req) => {
     }
 
     // Único listado que esta función consulta: chats de difusión (BC).
-    const chatsCrudos = filas(await api('/api/chat/chats/?type=BC', token));
-    const chats = chatsCrudos.slice(0, MAX_CHATS);
+    const listado = await paginas('/api/chat/chats/?type=BC', token, MAX_CHATS, true);
+    const chats = listado.items;
     const flyers: Adjunto[] = [];
     const salida: Json[] = [];
 
@@ -187,10 +211,11 @@ Deno.serve(async (req) => {
       let detalle = '';
       if (id) {
         try {
-          const lista = filas(await api('/api/chat/chats/' + encodeURIComponent(id) + '/messages/', token));
-          for (const m of lista.slice(0, MAX_MENSAJES)) {
+          const pagina = await paginas('/api/chat/chats/' + encodeURIComponent(id) + '/messages/', token, MAX_MENSAJES);
+          if (pagina.incompleto) detalle = 'La consulta no incluyó todos los mensajes.';
+          for (const m of pagina.items) {
             const adj = adjuntoDe(m);
-            if (adj && flyers.length < 40) flyers.push(adj);
+            if (adj && flyers.length < MAX_CHATS * MAX_MENSAJES) flyers.push(adj);
             mensajes.push({
               fecha: fechaDe(m),
               texto: textoDe(m),
@@ -205,7 +230,7 @@ Deno.serve(async (req) => {
       salida.push({ id, nombre, mensajes, detalle });
     }
 
-    return json({ ok: true, accion, chats: salida, flyers });
+    return json({ ok: true, accion, chats: salida, flyers, incompleto: listado.incompleto });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     // Nunca devolvemos la clave: sólo el mensaje del servicio.

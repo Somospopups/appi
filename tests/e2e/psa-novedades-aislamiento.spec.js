@@ -134,3 +134,19 @@ test('cada placa queda junto al mensaje del que proviene, incluso a partir del q
  await expect(ar.locator('.psa-mensaje').nth(4).locator('img')).toHaveAttribute('src','https://assets.psa.com.ar/cinco.jpg');
  await expect(bo.locator('img')).toHaveAttribute('src','https://assets.psa.com.ar/bolivia.jpg');
 });
+
+test('al volver a abrir consulta otra vez y presenta una novedad posterior',async({page})=>{
+ await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
+ await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[{nombre:'Anterior',mensajes:[{texto:'Antes'}]}]})}));
+ await expect(page.locator('#psaNovedadesBody')).toContainText('Anterior');
+ await page.evaluate(()=>{document.querySelector('#psaNovedadesHead').click();document.querySelector('#psaNovedadesHead').click()});
+ expect(await page.evaluate(()=>window.__requests.length)).toBe(2);
+ await page.evaluate(()=>window.__requests[1]({ok:true,json:async()=>({ok:true,chats:[{nombre:'Lanzamiento ArSen',mensajes:[{texto:'Mensaje simulado'}]}]})}));
+ await expect(page.locator('#psaNovedadesBody')).toContainText('Lanzamiento ArSen');
+});
+test('avisa consulta incompleta en vez de decir que no hay novedades',async({page})=>{
+ await setup(page);await page.evaluate(()=>APPINovedadesPSA.abrir());
+ await page.evaluate(()=>window.__requests[0]({ok:true,json:async()=>({ok:true,chats:[],incompleto:true})}));
+ await expect(page.locator('#psaNovedadesBody')).toContainText('No se pudieron revisar todos');
+ await expect(page.locator('#psaNovedadesBody')).not.toContainText('no tiene novedades');
+});
