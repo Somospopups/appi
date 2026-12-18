@@ -1,3 +1,9 @@
+## v962 · Referencia PSA ArSen
+
+Se incorpora en la lista una referencia del producto ArSen a partir de la placa aportada por el usuario. Su precio, costo y SKU siguen pendientes y no se permite presupuestarlo; no se inventan datos. Si el catálogo oficial ya contiene ArSen con precio, la referencia se oculta para evitar duplicados.
+
+Caché: `appi-v962-arsen`.
+
 ## v961 · Novedades de PSA en Acción
 
 Al abrir Novedades se consulta nuevamente PSA en Acción. Se revisan páginas adicionales de difusión y sus mensajes, con límites de seguridad y aviso cuando la consulta queda incompleta. No se consultan chats privados. Requiere conexión PSA por cuenta y el despliegue exitoso de la función. La información y el precio del PSA ArSen aún no se pudieron cotejar con una respuesta real de PSA.
@@ -52,7 +58,7 @@ Caché: `appi-v954-perfil-costos`.
 
 - Costos debajo de los botones, según categoría comercial y condición tributaria reconocidas del perfil conectado; si faltan datos no se adivinan costos.
 - La conexión y el mapeo requieren comprobarse con cuentas reales; hay productos sin costos y el PDF de costos puede no estar actualizado.
-- Versión **v961 · Segura**, caché `appi-v961-novedades-psa`.
+- Versión **v962 · Segura**, caché `appi-v962-arsen`.
 
 ## v952 · Lista y presupuesto más ordenados
 

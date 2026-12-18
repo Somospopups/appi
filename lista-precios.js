@@ -1136,11 +1136,17 @@
     var perfilHost=$('lpPerfilCosto');
     if (perfilHost) perfilHost.textContent = columnaPerfil() ? 'Costos: ' + PERFIL.categoria + ' · ' + PERFIL.tributaria + (GAN && GAN.vigencia ? ' · Lista PSA ' + GAN.vigencia : '') + (GAN && GAN.actualizado ? ' · leída ' + GAN.actualizado : '') : (PERFIL_ESTADO === 'consultando' ? 'Consultando tu categoría y condición tributaria en MI PSA…' : PERFIL_ESTADO === 'conexion' ? 'Conectá MI PSA para consultar tus costos.' : PERFIL_ESTADO === 'error' ? 'No se pudo consultar MI PSA. Comprobá la conexión y volvé a abrir la lista.' : 'PSA no informó una categoría y condición tributaria reconocibles. No se muestran costos estimados.');
     var list = filtrados();
-    if (!list.length) {
+    // Referencia tomada de la placa compartida: no es SKU ni precio oficial.
+    // Desaparece cuando el catálogo ya incluye ArSen con precio real.
+    var existeArsen = productos().some(function (p) { return /\bARSEN\b/i.test(String(p.nombre || '')) && Number(p.precio) > 0; });
+    var textoBusqueda = busca.trim().toLowerCase();
+    var mostrarArsen = !existeArsen && (filtro === 'todos' || filtro === 'Purificadores') && (!textoBusqueda || 'psa arsen arsenico purificador'.indexOf(textoBusqueda) >= 0);
+    var fichaArsen = mostrarArsen ? '<div class="lp-item lp-arsen-pendiente" data-arsen-pendiente><div class="lp-item-foto-wrap"><img class="lp-item-foto" src="catalogo-img/psa-arsen-referencia.jpg" alt="PSA ArSen, imagen de la placa compartida"></div><div class="lp-item-txt"><b>PSA ArSen</b><span>Nuevo purificador · referencia de la placa compartida</span><em>Precio y costo pendientes</em><span>No disponible para presupuestar hasta contar con la lista oficial.</span></div></div>' : '';
+    if (!list.length && !mostrarArsen) {
       host.innerHTML = '<div class="lp-empty">Nada con esa búsqueda.</div>';
       return;
     }
-    var html = '';
+    var html = fichaArsen;
     var last = '';
     var enCanje = false;
     list.forEach(function (L) {

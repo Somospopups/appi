@@ -519,3 +519,24 @@ test('presupuesto compacto despliega ganancias y descuentos por producto', async
   await expect(gain).toBeHidden();
   await expect(line.locator('[data-toggle-desc]')).toContainText('10%');
 });
+
+test('ArSen aparece sin inventar precio ni permitir presupuestar', async ({ page }) => {
+  await entrar(page); await page.evaluate(() => openLista());
+  await page.waitForSelector('[data-arsen-pendiente]'); await continuarLista(page);
+  await page.fill('#lpSearch', 'ArSen');
+  const ficha=page.locator('[data-arsen-pendiente]');
+  await expect(ficha).toBeVisible(); await expect(ficha).toContainText('Precio y costo pendientes');
+  await expect(ficha.locator('button')).toHaveCount(0);
+  await expect(ficha).not.toContainText('$0');
+  await expect(ficha.locator('img')).toHaveJSProperty('naturalWidth',141);
+});
+
+test('referencia ArSen no duplica un producto de catálogo con precio', async ({page}) => {
+  const fs = require('fs'); const cat=JSON.parse(fs.readFileSync('psa-catalogo.json','utf8'));
+  cat.productos.push({sku:'SIMULADO',nombre:'PSA ARSEN PRUEBA',precio:1000,grupo:'Purificadores',seccion:'Purificadores'});
+  await page.route('**/psa-catalogo.json?*', route=>route.fulfill({json:cat}));
+  await entrar(page);await page.evaluate(()=>openLista());await page.waitForSelector('.lp-item');await continuarLista(page);
+  await page.fill('#lpSearch','ARSEN');
+  await expect(page.locator('[data-arsen-pendiente]')).toHaveCount(0);
+  await expect(page.locator('.lp-item').first()).toContainText('PSA ARSEN PRUEBA');
+});

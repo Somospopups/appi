@@ -1,7 +1,7 @@
 {
   "name": "appi",
-  "version": "961.0.0",
-  "cacheName": "appi-v961-novedades-psa",
+  "version": "962.0.0",
+  "cacheName": "appi-v962-arsen",
   "private": true,
   "description": "Pruebas de regresión de APPI",
   "scripts": {
