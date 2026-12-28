@@ -5299,6 +5299,36 @@
       },
       "publico_canje": null,
       "costos_canje": null
+    },
+    "n:psa arsen + kit posv.": {
+      "nombre": "PSA ARSEN + KIT POSV.",
+      "pb": 3.45,
+      "publico": 1064000.0,
+      "costos": {
+        "ri_j": 685731.2,
+        "ri_d": 665159.26,
+        "ri_c": 637730.02,
+        "nc_j": 757732.98,
+        "nc_d": 735000.99,
+        "nc_c": 704691.67
+      },
+      "publico_canje": 957600.0,
+      "costos_canje": null
+    },
+    "n:psa arsen bm + kit posv.": {
+      "nombre": "PSA ARSEN BM + KIT POSV.",
+      "pb": 3.45,
+      "publico": 1064000.0,
+      "costos": {
+        "ri_j": 685731.2,
+        "ri_d": 665159.26,
+        "ri_c": 637730.02,
+        "nc_j": 757732.98,
+        "nc_d": 735000.99,
+        "nc_c": 704691.67
+      },
+      "publico_canje": 957600.0,
+      "costos_canje": null
     }
   }
 }
